@@ -50,8 +50,43 @@ did or switched on:
 | You install Chrome Web Store extensions | Google's update server | The extensions' identifiers |
 | You type in the address bar with suggestions on | Your search engine | What you type |
 
-Every one of them sees your IP address, as any server you connect to does. **Settings > Web3** lists
-the Web3 servers and what each one learns.
+Every one of them sees your IP address, as any server you connect to does, unless the traffic goes
+through a tunnel (below). **Settings > Web3** lists the Web3 servers and what each one learns.
+
+## Routing through a tunnel
+
+An installed app, a website or the whole browser can send its connections through a tunnel, so the
+servers and peers it talks to see the tunnel's exit instead of your IP address. There are two:
+
+- **Nym**, the mixnet, built in. Each app gets a mixnet tunnel of its own.
+- **Your own SOCKS5 address**, such as a Tor client on `127.0.0.1:9050`.
+
+Set it in **Settings > Tunnels**, on an app's card in **Settings > Apps**, or with the tunnel button
+at the right end of the address bar. A route is off by default for an installed app and for a
+website. **Open a private window with Nym** in the main menu opens a private window whose browser
+goes through Nym from its first request.
+
+What goes through the route:
+
+- everything a routed app or website sends; an app's names are not looked up on this computer;
+- with **Send all of Orivon's traffic through the tunnel** on, also what Orivon sends for itself:
+  update checks, usage statistics you chose and search suggestions.
+
+If the tunnel cannot run, the app or page stops and says so. Nothing is sent directly instead.
+
+What does not:
+
+- The IPFS node, the Swarm node and the Ethereum light client connect directly, and the networks
+  they ask see this computer's address and what is asked for. This holds in a private window with
+  Nym too. **Use tunnel to run network nodes** in **Settings > Tunnels** moves them onto the
+  tunnel, off by default, and `ipfs://`, `bzz://` and `.eth` pages then load as slowly as the
+  tunnel is.
+- Nym's own gateways see your address, because Orivon connects to them directly.
+- Anything you have not routed, while the whole browser is not on a tunnel.
+
+A Nym tunnel is slow: about 30 to 45 KB a second for each connection. The **Balanced** privacy
+level, the default, sends less decoy traffic than **Strongest** and costs less processor time. With
+Balanced, someone watching your connection to Nym can see roughly when you are active.
 
 ## The full notice
 

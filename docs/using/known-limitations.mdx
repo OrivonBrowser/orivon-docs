@@ -24,9 +24,18 @@ and the [roadmap](/docs/project/roadmap) says which ones are expected to move.
 
 ## Network
 
-- **Peers see your IP address.** There is no Tor or proxy routing yet, so a peer-to-peer app
-  connects from your real address. When a system proxy is set, apps' sockets are refused rather than
-  routed around it.
+- **Peers see your IP address unless you route the app.** An app, a website or the whole browser
+  can go through a tunnel: Nym, built in, or your own SOCKS5 address, such as a Tor client's. An
+  installed app's route is off until you turn it on, so a peer-to-peer app you have not routed
+  connects from your real address. See [Routing through a tunnel](/docs/using/privacy#routing-through-a-tunnel).
+- **A tunnel is slow.** Nym carries about 30 to 45 KB a second for each connection, with about a
+  second of delay per round trip, so it suits what needs to be private more than what needs to be
+  fast.
+- **Nym sees your address.** Nym's gateways see this computer's address, because Orivon connects to
+  them directly. The sites and peers behind the tunnel see only its exit.
+- **A routed app has fewer network powers.** It resolves no name on this computer, cannot listen on
+  your network and is refused what the tunnel cannot carry. When a system proxy is set, apps that
+  are not routed get no sockets, rather than going around it.
 - **No automatic port forwarding.** There is no UPnP, so behind a router an app that listens for
   peers is reachable only through a port you forward yourself.
 - **No local peer discovery.** Apps cannot use multicast.
@@ -49,5 +58,6 @@ and the [roadmap](/docs/project/roadmap) says which ones are expected to move.
 
 ## Not built yet
 
-A wallet that holds funds, mobile, sync between devices, Tor, an app directory, Web3 search and
-code signing. The [roadmap](/docs/project/roadmap) lists them with no promise and no date.
+A wallet that holds funds, mobile, sync between devices, a built-in Tor route, an app directory,
+Web3 search and code signing. Tor already works as your own SOCKS5 address; the browser does not
+yet bring one. The [roadmap](/docs/project/roadmap) lists them with no promise and no date.
