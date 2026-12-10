@@ -28,12 +28,12 @@ Use the package manager the app already uses.
 
 ```text
 Electron app found
-  main      src/main/index.js         28 ipcMain handlers
-  preload   src/preload/main.js       window.ftElectron
+  main      src/main/index.js     28 ipcMain handlers
+  preload   src/preload/main.js   window.ftElectron
   page      dist/index.html
-  build     pnpm run pack:renderer
+  build     pnpm run pack
   start     none found
-  output    dist-orivon/              dist/ belongs to the desktop build
+  output    dist-orivon/          dist/ belongs to the desktop build
 Wrote orivon.json
 ```
 
@@ -48,7 +48,7 @@ Wrote orivon.json
     "main": "src/main/index.js",
     "preload": "src/preload/main.js",
     "page": "dist/index.html",
-    "build": "pnpm run pack:renderer"
+    "build": "pnpm run pack"
   }
 }
 ```
@@ -85,7 +85,7 @@ orivon-sdk puts the whole app in one page, in this order:
 1. **`build` makes the page.** The app's own command runs, so the page is the one the desktop app loads.
 2. **`main` runs first.** It runs in the page, and its `ipcMain` handlers answer the page directly.
 3. **`preload` runs next.** `contextBridge.exposeInMainWorld` puts its API on `window`, so FreeTube's page finds `window.ftElectron` as it does on the desktop. An app without a preload leaves it out.
-4. **`page` runs last**, with both already in place.
+4. **`page` runs last**, with both already in place. All three share one world, bounded by the Web3site's permissions.
 5. **The first window is the tab.** Its `loadURL` and `loadFile` answer the page already open. Another window throws an error that names it, unless `page` [lists its page](#apps-with-more-parts).
 6. **Desktop setup does nothing.** A menu bar, a tray icon, a single-instance lock or a scheme for the app's own files has no place in a tab, so the call does nothing and the report lists it.
 
@@ -98,11 +98,11 @@ Each of these is a default
 
 ```text
 Node and Electron support
-  ✕ unsupported   electron.session.setProxy    src/main/index.js:553            the route is Orivon's own setting
-  ◐ partial       child_process.spawn          src/main/externalPlayer.js:193   runs WebAssembly programs, not one installed on the computer
-  ◐ partial       electron.BrowserWindow       src/main/index.js:1011           the first window is the tab, another one throws
-  ≠ different     electron.protocol.handle     src/main/index.js:673            does nothing: imagecache:// is not served
-  ≠ different     electron.Tray                src/main/index.js:1091           does nothing: a tab has no tray icon
+  ✕ unsupported   electron.session.setProxy   src/main/index.js:553            the route is Orivon's own setting
+  ◐ partial       child_process.spawn         src/main/externalPlayer.js:193   runs WebAssembly programs, not one installed on the computer
+  ◐ partial       electron.BrowserWindow      src/main/index.js:1011           the first window is the tab, another one throws
+  ≠ different     electron.protocol.handle    src/main/index.js:673            does nothing: imagecache:// is not served
+  ≠ different     electron.Tray               src/main/index.js:1091           does nothing: a tab has no tray icon
 ```
 
 None of these lines stops FreeTube from starting  
@@ -175,6 +175,7 @@ A tab cannot do everything a desktop program does:
 - **A second window you can see.**
 - **Running while Orivon is closed**, or starting at login.
 - **A server on a port below 1024.**
+- **Events that never fire in a tab**, such as `before-quit` or a window's `close`.
 
 When the app's main job needs one of these, it is not a good fit.
 

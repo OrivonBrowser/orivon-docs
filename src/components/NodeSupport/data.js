@@ -398,9 +398,10 @@ export const ELECTRON_MODULES = [
       ['different', 'isReady', 'Answers `false` until `whenReady()` has resolved.'],
       ['different', 'getVersion', 'Answers the version in the manifest. Throws before `whenReady()` has resolved.'],
       ['different', 'getPath', 'Only `\'userData\'` answers, with the site’s private folder. Any other name throws, because it names a folder on the person’s computer.'],
+      ['different', 'isPackaged, getAppPath, getName, getLocale, getSystemLocale', '`isPackaged` reads `true`. `getAppPath` answers a folder inside the site’s private folder, `getName` the name in the manifest, and `getLocale` and `getSystemLocale` the browser’s language.'],
       ['different', 'setAsDefaultProtocolClient, isDefaultProtocolClient, removeAsDefaultProtocolClient', 'The person chooses which site opens a link. `setAsDefaultProtocolClient` asks them, after a click and for a scheme the manifest lists under `protocols`, and answers `true` only when the site already is the default. `removeAsDefaultProtocolClient` answers `false`.'],
       ['different', 'setName, quit, exit, relaunch, focus, hide, show, requestSingleInstanceLock, releaseSingleInstanceLock, setLoginItemSettings, setBadgeCount, setAppUserModelId, addRecentDocument, clearRecentDocuments, disableHardwareAcceleration, setAboutPanelOptions, commandLine, dock', 'Do nothing: each sets up the desktop app, and a tab has none of it. `requestSingleInstanceLock` answers `true`.'],
-      ['none', 'getAppPath, getName, isPackaged, hasSingleInstanceLock, getLocale, getSystemLocale, getPreferredSystemLanguages, getLoginItemSettings, getBadgeCount, getFileIcon, getAppMetrics, getGPUInfo, showAboutPanel, emit, listeners', 'These and every other member of `app` read `undefined`, so a call is a `TypeError`.'],
+      ['none', 'hasSingleInstanceLock, getPreferredSystemLanguages, getLoginItemSettings, getBadgeCount, getFileIcon, getAppMetrics, getGPUInfo, showAboutPanel, emit, listeners', 'These and every other member of `app` read `undefined`, so a call is a `TypeError`.'],
     ],
   },
   {
@@ -459,7 +460,7 @@ export const ELECTRON_MODULES = [
     name: 'electron.ipcMain',
     about: 'Shares the page with ipcRenderer',
     rows: [
-      ['different', 'handle, handleOnce, removeHandler, on, once, addListener, off, removeListener, removeAllListeners', 'Runs in the same page as `ipcRenderer`. Arguments arrive as the same objects, not as copies, and the event holds `returnValue` alone: no `sender`, no `reply`.'],
+      ['different', 'handle, handleOnce, removeHandler, on, once, addListener, off, removeListener, removeAllListeners', 'Runs in the same page as `ipcRenderer`. Arguments arrive as the same objects, not as copies. The event carries `sender`, `senderFrame`, `reply` and `returnValue`.'],
       ['none', 'emit, listenerCount, listeners, rawListeners, eventNames, prependListener, prependOnceListener, setMaxListeners, getMaxListeners', UNDEFINED],
     ],
   },
@@ -467,7 +468,7 @@ export const ELECTRON_MODULES = [
     name: 'electron.ipcRenderer',
     about: 'Shares the page with ipcMain',
     rows: [
-      ['different', 'invoke, send, on, once, addListener, off, removeListener, removeAllListeners', '`send` reaches the `ipcMain` and the `ipcRenderer` listeners of its channel at once, so a page that sends and listens on one channel hears itself. `invoke` rejects on a channel with no handler.'],
+      ['different', 'invoke, send, on, once, addListener, off, removeListener, removeAllListeners', '`send` reaches the `ipcMain` listeners of its channel, never the `ipcRenderer` ones. `invoke` rejects on a channel with no handler.'],
       ['different', 'sendSync', 'Runs the channel’s `ipcMain` listeners on the spot and answers what one set as `returnValue`. Throws when none set it.'],
       ['none', 'postMessage, sendToHost', UNDEFINED],
     ],
@@ -487,7 +488,7 @@ export const ELECTRON_MODULES = [
     about: '',
     rows: [
       ['different', 'shouldUseDarkColors, shouldUseHighContrastColors, shouldUseInvertedColorScheme, themeSource', 'Each reads as set, whatever theme the person uses. Ask `matchMedia(\'(prefers-color-scheme: dark)\')`.'],
-      ['none', 'on', 'The `updated` event has no listener to take.'],
+      ['different', 'on', 'The `updated` event fires when the person’s colour scheme changes.'],
     ],
   },
   {
@@ -496,8 +497,12 @@ export const ELECTRON_MODULES = [
     rows: [
       ['partial', 'constructor', 'The first window is the tab. Another one throws an error that names it, unless `orivon.json` lists its page under `page`: that page runs hidden beside the tab.'],
       ['different', 'loadURL, loadFile', 'Answer the page already open.'],
+      ['different', 'webContents.getURL', 'Answers the address `loadURL` or `loadFile` was given.'],
       ['different', 'webContents.send', 'Reaches the page’s `ipcRenderer` listeners of its channel.'],
-      ['different', 'setSize, setBounds, setTitle, setIcon, maximize, minimize, restore, show, hide, focus, setMenu, setMenuBarVisibility', 'Do nothing: the browser owns the tab.'],
+      ['different', 'webContents.ipc', 'Takes what the page sends, as `ipcMain` does.'],
+      ['different', 'on, once, webContents.on, webContents.once', '`ready-to-show` fires, and so do the load events of `webContents`, `dom-ready` and `did-finish-load` among them. A listener for any other event is kept and never fires, `close` included.'],
+      ['different', 'getAllWindows, getFocusedWindow, fromWebContents', 'Answer the window that is the tab.'],
+      ['different', 'setSize, setBounds, setTitle, setIcon, maximize, minimize, restore, show, hide, focus, setMenu, setMenuBarVisibility, webContents.setWindowOpenHandler', 'Do nothing: the browser owns the tab.'],
     ],
   },
   {
@@ -519,7 +524,7 @@ export const ELECTRON_MODULES = [
     name: 'electron.Tray',
     about: 'A tab has no tray icon',
     rows: [
-      ['different', 'constructor, setImage, setToolTip, setContextMenu, on, destroy', 'Do nothing.'],
+      ['different', 'constructor, setImage, setToolTip, setContextMenu, on, destroy', 'These and every other member of `Tray` do nothing.'],
     ],
   },
   {
@@ -541,25 +546,42 @@ export const ELECTRON_MODULES = [
     name: 'electron.session',
     about: 'The browser owns the session',
     rows: [
-      ['different', 'defaultSession.webRequest.onBeforeRequest, defaultSession.webRequest.onBeforeSendHeaders, defaultSession.webRequest.onHeadersReceived', 'The listener is kept and never called: requests leave as the browser sends them, unchanged and unblocked.'],
-      ['different', 'defaultSession.setPermissionRequestHandler, defaultSession.setPermissionCheckHandler, defaultSession.setUserAgent, defaultSession.on', 'Do nothing: permissions are the ones the person granted, and the user agent is the browser’s.'],
-      ['none', 'defaultSession.setProxy', 'Rejects with an error that names it: the route is Orivon’s own setting. It never does nothing, so that nobody believes a proxy is in use when it is not.'],
-      ['none', 'fromPartition, defaultSession.cookies, defaultSession.clearCache, defaultSession.clearStorageData', 'These and every other member of `session` throw an error that names the function.'],
+      ['different', 'webRequest.onBeforeRequest, webRequest.onBeforeSendHeaders, webRequest.onHeadersReceived', 'The listener is kept and never called: requests leave as the browser sends them, unchanged and unblocked.'],
+      ['different', 'setPermissionRequestHandler, setPermissionCheckHandler, setUserAgent, on', 'Do nothing: permissions are the ones the person granted, and the user agent is the browser’s.'],
+      ['different', 'getUserAgent', 'Answers the user agent the page reads, whatever `setUserAgent` was given.'],
+      ['none', 'setProxy', 'Rejects with an error that names it: the route is Orivon’s own setting. It never does nothing, so that nobody believes a proxy is in use when it is not.'],
+      ['none', 'fromPartition, cookies, clearCache, clearStorageData', 'Of these and every other member of `session`, one that returns a promise rejects with an error that names the function. The others do nothing.'],
+    ],
+  },
+  {
+    name: 'electron.screen',
+    about: 'The display the tab is on',
+    rows: [
+      ['different', 'getAllDisplays', 'Answers one display, the one the tab is on.'],
+      ['none', 'getPrimaryDisplay, getDisplayNearestPoint, getDisplayMatching, getCursorScreenPoint, dipToScreenPoint, screenToDipPoint', 'These and every other member of `screen` throw an error that names the function.'],
+    ],
+  },
+  {
+    name: 'electron.webFrame',
+    about: 'The page’s zoom',
+    rows: [
+      ['different', 'setZoomFactor, getZoomFactor, setZoomLevel, getZoomLevel', 'Set and read a CSS zoom of the page, apart from the zoom the person set for the tab.'],
+      ['none', 'insertCSS, removeInsertedCSS, executeJavaScript, setSpellCheckProvider, getResourceUsage, clearCache', 'These and every other member of `webFrame` throw an error that names the function.'],
     ],
   },
   {
     name: 'electron',
     about: 'Exports with no part that works',
     rows: [
-      ['none', 'webContents, webFrame, nativeImage, screen, crashReporter, powerMonitor, systemPreferences, globalShortcut', 'Present, and every call throws an error that names the function.'],
-      ['none', 'autoUpdater, BaseWindow, BrowserView, ClipboardItem, contentTracing, ImageView, inAppPurchase, IpcMainServiceWorker, MenuItem, MessageChannelMain, net, netLog, Notification, parentPort, pushNotifications, sharedTexture, ShareMenu, TouchBar, View, WebContentsView, webFrameMain, WebSocket, webUtils', 'Missing: a named import of one fails the build.'],
+      ['none', 'webContents, nativeImage, crashReporter, powerMonitor, systemPreferences, globalShortcut', 'Present, and every call throws an error that names the function.'],
+      ['none', 'autoUpdater, BaseWindow, BrowserView, ClipboardItem, contentTracing, ImageView, inAppPurchase, IpcMainServiceWorker, MenuItem, MessageChannelMain, net, netLog, Notification, parentPort, pushNotifications, sharedTexture, ShareMenu, TouchBar, View, WebContentsView, webFrameMain, WebSocket, webUtils', 'Can be imported by name. Every call throws an error that names the function.'],
     ],
   },
 ];
 
 // No part of these exists: importing one fails the build.
 export const ELECTRON_MISSING = [
-  'electron/main', 'electron/renderer', 'electron/common', 'electron/utility', 'original-fs', '@electron/remote',
+  'electron/main', 'electron/renderer', 'electron/common', 'electron/utility', 'original-fs',
 ];
 
 // Each runtime with its own modules, in the order the page shows them.

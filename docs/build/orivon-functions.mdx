@@ -2,7 +2,7 @@
 title: Orivon functions
 sidebar_label: Orivon functions
 sidebar_position: 3
-description: The functions window.orivon adds beside Node's and Electron's modules. Load any address, resolve names, ask for the person's addresses, and request payments, transactions and signatures.
+description: The functions window.orivon adds beside Node's and Electron's modules. Load any address, resolve names, and ask for the person's addresses.
 ---
 
 Beside Node's and Electron's modules, `window.orivon` adds more functions of its own  
@@ -71,6 +71,8 @@ const servers = await orivon.resolve('example.com')
 | `proven` | `true` when the browser proved the answer on the person's machine, as its light client does for a `.eth` name. `false` when it took a server's word, as with ordinary DNS |
 
 A name with no records resolves to an empty array.
+
+The first call asks the person.
 
 ## orivon.askCrypto() {/* #askcrypto */}
 

@@ -190,7 +190,7 @@ The manifest then holds exactly what `orivon.json` declares. `start` and `build`
 
 A network pattern is `host:port`:
 
-- **The host** is a name, an address or `*` for any host. `*.example.com` matches nothing.
+- **The host** is a name, an address or `*` for any host. `*.example.com` is refused.
 - **The port** is one number, a range such as `6660-6699`, or `*`.
 - **A wildcard has limits.** It never reaches a private or loopback address, or a reserved port such as mail or DNS. Name the address or the port to reach it: `127.0.0.1:6697`.
 - **A server listens on port 1024 or higher.** Under `local` only programs on the same computer reach it. Under `network` the local network does too.
@@ -213,7 +213,7 @@ Everything here is optional: what you leave out comes from your `package.json`.
 | `name` | The name people read. The prompt shows it as claimed, under the site's address |
 | `version` | Raise it every time you publish. Orivon refuses an update below the version a person already has |
 | `domain` | The one name the site calls home, such as `freetube.orivonstack.eth` |
-| `consentGranularity` | `"per-capability"` lets the person grant each permission on its own. Use it when your code works without one of them |
+| `consentGranularity` | The person always gets one switch per permission. `"per-capability"` removes the warning that turning one off may break the site. Use it when your code works without one of them |
 | `crossOriginIsolated` | `true` turns on what threaded WebAssembly needs. Some Node functions need it, and [Supported functions](./supported-functions) says which |
 | `identifyAsElectron` | `false` forces orivon-sdk to hide Electron detection so that the scripts will build assuming its off
 
@@ -223,10 +223,10 @@ Not every Node or Electron function works in a page the way it does in Node or E
 
 ```text
 Node and Electron support
-  ✕ unsupported   electron.globalShortcut  src/keys.ts:8      a tab cannot take keys from other apps
-  ◐ partial       fs.readFileSync        src/settings.ts:4    a read over 2 MiB is refused
-  ≠ different     os.hostname            src/About.tsx:9      answers a fixed placeholder
-  ! security      tls.connect            src/mail.ts:21       minVersion is dropped: the browser negotiates TLS
+  ✕ unsupported   electron.globalShortcut   src/keys.ts:8       a tab cannot take keys from other apps
+  ◐ partial       fs.readFileSync           src/settings.ts:4   a read over 2 MiB is refused
+  ≠ different     os.hostname               src/About.tsx:9     answers a fixed placeholder
+  ! security      tls.connect               src/mail.ts:21      minVersion is dropped: the browser negotiates TLS
 
 1 unsupported, 3 to review
 ```
@@ -267,5 +267,5 @@ Some ideas that could run already at Orivon are listed here, feel free to stimul
 
 - [Port an app](./port-an-app): an existing Electron app, from its own repository.
 - [Frontend frameworks](./frameworks): the settings for React, Next.js, Vue and Svelte.
-- [Orivon functions](./orivon-functions): load any address, resolve names, and ask for addresses and payments.
+- [Orivon functions](./orivon-functions): load any address, resolve names, and ask for addresses.
 - [Supported functions](./supported-functions): every Node and Electron function and how well it works.
