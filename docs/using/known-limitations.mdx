@@ -9,36 +9,37 @@ description: What Orivon does not do yet, written down so you meet it here rathe
 Orivon is in early access. These are the boundaries of what it does today. None of them is a bug,
 and the [roadmap](/docs/project/roadmap) says which ones are expected to move.
 
-## Apps
+## Web3sites
 
-- **Permission, not containment.** Orivon decides what an app may reach and enforces it on every
-  call. It does not yet isolate an app you allowed from misusing what you gave it. Allow apps you
-  would trust as desktop software.
-- **The first visit starts before your answer.** On an app's very first visit its code can start
-  before you answer the question. Anything it asks for in that moment is refused; after you accept,
-  the tab reloads with the grant in place.
-- **No native code.** Native modules and spawned programs run only as WebAssembly. An app that needs
-  a program installed on your system is refused by name.
-- **Not a wallet.** Orivon holds no funds. An app can get a signing key Orivon derives for it, which
-  holds nothing, has no seed phrase and cannot send or receive. A native wallet is on the way.
+- **Permission, not containment.** Orivon decides what a Web3site may reach and enforces it on
+  every call. It does not yet isolate a Web3site you allowed from misusing what you gave it. Allow
+  Web3sites you would trust as desktop software.
+- **The first visit starts before your answer.** On a Web3site's very first visit its code can
+  start before you answer the question. Anything it asks for in that moment is refused; after you
+  accept, the tab reloads with the grant in place.
+- **No native code.** Native modules and spawned programs run only as WebAssembly. A Web3site that
+  needs a program installed on your system is refused by name.
+- **Not a wallet.** Orivon holds no funds. A Web3site can get a signing key Orivon derives for it,
+  which holds nothing, has no seed phrase and cannot send or receive. A native wallet is on the
+  way.
 
 ## Network
 
-- **Peers see your IP address unless you route the app.** An app, a website or the whole browser
-  can go through a tunnel: Nym, built in, or your own SOCKS5 address, such as a Tor client's. An
-  installed app's route is off until you turn it on, so a peer-to-peer app you have not routed
-  connects from your real address. See [Routing through a tunnel](/docs/using/privacy#routing-through-a-tunnel).
+- **Peers see your IP address unless you route the Web3site.** A Web3site, a website or the whole
+  browser can go through a tunnel: Nym, built in, or your own SOCKS5 address, such as a Tor
+  client's. An installed Web3site's route is off until you turn it on, so a peer-to-peer Web3site
+  you have not routed connects from your real address. See [Routing through a tunnel](/docs/using/privacy#routing-through-a-tunnel).
 - **A tunnel is slow.** Nym carries about 30 to 45 KB a second for each connection, with about a
   second of delay per round trip, so it suits what needs to be private more than what needs to be
   fast.
 - **Nym sees your address.** Nym's gateways see this computer's address, because Orivon connects to
   them directly. The sites and peers behind the tunnel see only its exit.
-- **A routed app has fewer network powers.** It resolves no name on this computer, cannot listen on
-  your network and is refused what the tunnel cannot carry. When a system proxy is set, apps that
-  are not routed get no sockets, rather than going around it.
-- **No automatic port forwarding.** There is no UPnP, so behind a router an app that listens for
-  peers is reachable only through a port you forward yourself.
-- **No local peer discovery.** Apps cannot use multicast.
+- **A routed Web3site has fewer network powers.** It resolves no name on this computer, cannot
+  listen on your network and is refused what the tunnel cannot carry. When a system proxy is set,
+  Web3sites that are not routed get no sockets, rather than going around it.
+- **No automatic port forwarding.** There is no UPnP, so behind a router a Web3site that listens
+  for peers is reachable only through a port you forward yourself.
+- **No local peer discovery.** Web3sites cannot use multicast.
 
 ## Verification
 
@@ -58,6 +59,6 @@ and the [roadmap](/docs/project/roadmap) says which ones are expected to move.
 
 ## Not built yet
 
-A wallet that holds funds, mobile, sync between devices, a built-in Tor route, an app directory,
-Web3 search and code signing. Tor already works as your own SOCKS5 address; the browser does not
-yet bring one. The [roadmap](/docs/project/roadmap) lists them with no promise and no date.
+A wallet that holds funds, mobile, sync between devices, a built-in Tor route, a Web3site
+directory, Web3 search and code signing. Tor already works as your own SOCKS5 address; the browser
+does not yet bring one. The [roadmap](/docs/project/roadmap) lists them with no promise and no date.

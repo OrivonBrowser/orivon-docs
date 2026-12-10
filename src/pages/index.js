@@ -8,7 +8,7 @@ import styles from './index.module.css';
 const MAP = [
   {
     title: 'Get started',
-    blurb: 'What Orivon is, how to install it, and your first app.',
+    blurb: 'What Orivon is, how to install it, and your first Web3site.',
     to: '/docs/',
     pages: [
       ['Introduction', '/docs/'],
@@ -18,10 +18,9 @@ const MAP = [
   },
   {
     title: 'Using Orivon',
-    blurb: 'Apps, permissions, verified names, the Web3 Score and your data.',
-    to: '/docs/using/apps',
+    blurb: 'Permissions, verified names, the Web3 Score and your data.',
+    to: '/docs/using/permissions',
     pages: [
-      ['Apps from a link', '/docs/using/apps'],
       ['Permissions', '/docs/using/permissions'],
       ['Names and content', '/docs/using/names-and-content'],
       ['Web3 Score', '/docs/using/web3-score'],
@@ -32,15 +31,13 @@ const MAP = [
   },
   {
     title: 'Building for Orivon',
-    blurb: 'A web frontend and a manifest, the capability API, and porting.',
-    to: '/docs/build/overview',
+    blurb: 'A site in any framework that runs Node.js code, started with one command.',
+    to: '/docs/build/web3sites',
     pages: [
-      ['Overview', '/docs/build/overview'],
-      ['The manifest', '/docs/build/manifest'],
-      ['Capability API', '/docs/build/capabilities'],
-      ['Node.js and Electron', '/docs/build/node-and-electron'],
-      ['Publishing', '/docs/build/publishing'],
-      ['How it works', '/docs/build/how-it-works'],
+      ['Build a Web3site', '/docs/build/web3sites'],
+      ['Orivon functions', '/docs/build/orivon-functions'],
+      ['Supported functions', '/docs/build/supported-functions'],
+      ['Frontend frameworks', '/docs/build/frameworks'],
     ],
   },
   {
@@ -58,10 +55,10 @@ const MAP = [
 ];
 
 const STEPS = [
-  ['Open a name', 'Type a .eth name or follow a link. The app is an ordinary web page at an address.', '/docs/using/apps'],
+  ['Open a name', 'Type a .eth name or follow a link. The Web3site is an ordinary web page at an address.', '/docs/start/quick-start#2-open-a-web3site-by-its-name'],
   ['It is proven', 'A light client on your machine checks the name, and every block is hashed against its CID.', '/docs/using/names-and-content'],
-  ['You decide, once', 'The app lists what it needs. You read it in plain words and choose.', '/docs/using/permissions'],
-  ['It runs', 'Upstream code, in your tab, holding only what you granted. Next time, from your disk.', '/docs/build/how-it-works'],
+  ['You decide, once', 'The Web3site lists what it needs. You read it in plain words and choose.', '/docs/using/permissions'],
+  ['It runs', 'Upstream code, in your tab, holding only what you granted. Next time, from your disk.', '/docs/start/quick-start#4-use-it'],
 ];
 
 const HELP = [
@@ -76,15 +73,15 @@ export default function Home() {
   return (
     <Layout
       title="Documentation"
-      description="Documentation for Orivon, a browser built for owning: how to use it, how it works, and how to build apps for it.">
+      description="Documentation for Orivon, a browser built for owning: how to use it, how it works, and how to build Web3sites for it.">
       <main className={styles.page}>
         <header className={styles.hero}>
           <p className={styles.eyebrow}>Documentation</p>
           <h1 className={styles.title}>
-            Learn Orivon, use it, <span className={styles.own}>build on it</span>.
+            Learn Orivon, use it<br /><span className={styles.own}>build on it</span>.
           </h1>
           <p className={styles.lead}>
-            Orivon is a browser built for owning: apps open from a link, ask for what they need in
+            Orivon is a browser built for owning: Web3sites open from a link, ask for what they need in
             plain words, and run with names and content verified on your machine. These pages explain
             how it works and how to build for it.
           </p>
@@ -92,8 +89,8 @@ export default function Home() {
             <Link className={styles.primary} to="/docs/">
               Get started →
             </Link>
-            <Link className={styles.secondary} to="/docs/build/overview">
-              Build an app
+            <Link className={styles.secondary} to="/docs/build/web3sites">
+              Build a Web3site
             </Link>
           </div>
         </header>
@@ -120,7 +117,7 @@ export default function Home() {
           <div className={styles.sectionHead}>
             <h2 className={styles.h2}>How Orivon works</h2>
             <p>
-              From a link to a running app in four steps. Each one has its own page.
+              From a link to a running Web3site in four steps. Each one links to the page that covers it.
             </p>
           </div>
           <div className={styles.stepsGrid}>
@@ -146,7 +143,7 @@ export default function Home() {
                 decoding="async"
                 alt="Element asking, in plain words, for network access, the camera, the microphone and screen sharing before it runs"
               />
-              <figcaption>Step 3: one question, in plain words, before an app runs.</figcaption>
+              <figcaption>Step 3: one question, in plain words, before a Web3site runs.</figcaption>
             </figure>
           </div>
         </section>

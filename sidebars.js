@@ -14,7 +14,6 @@ const sidebars = {
       label: 'Using Orivon',
       collapsible: false,
       items: [
-        'using/apps',
         'using/permissions',
         'using/names-and-content',
         'using/web3-score',
@@ -28,12 +27,20 @@ const sidebars = {
       label: 'Building for Orivon',
       collapsible: false,
       items: [
-        'build/overview',
-        'build/manifest',
-        'build/capabilities',
-        'build/node-and-electron',
-        'build/publishing',
-        'build/how-it-works',
+        {
+          type: 'category',
+          label: 'Web3sites',
+          link: {type: 'doc', id: 'build/web3sites'},
+          collapsed: false,
+          items: ['build/orivon-functions', 'build/supported-functions'],
+        },
+        'build/port-an-app',
+        {
+          type: 'category',
+          label: 'Other',
+          collapsed: false,
+          items: ['build/frameworks'],
+        },
       ],
     },
     {

@@ -64,11 +64,20 @@ const config = {
           {from: '/docs/growth-contribution', to: '/docs/project/get-involved'},
           {from: '/docs/internal-docs', to: '/docs/project/get-involved'},
           {from: '/docs/roadmap', to: '/docs/project/roadmap'},
-          {from: '/docs/implementations/orivon-browser', to: '/docs/using/apps'},
-          {from: '/docs/implementations/native-ddoc-specs', to: '/docs/build/publishing'},
+          {from: '/docs/implementations/orivon-browser', to: '/docs/'},
+          {from: '/docs/implementations/native-ddoc-specs', to: '/docs/using/web3-score'},
           {from: '/docs/more/our-channels', to: '/docs/project/channels'},
           {from: '/docs/more/acknowledgements', to: '/docs/project/acknowledgements'},
           {from: '/docs/more/doc-changelog', to: '/docs/project/changelog'},
+          // The Building section before it was rebuilt around Web3sites.
+          {from: '/docs/build/overview', to: '/docs/build/web3sites'},
+          {from: '/docs/build/manifest', to: '/docs/build/web3sites'},
+          {from: '/docs/build/publishing', to: '/docs/build/web3sites'},
+          {from: '/docs/build/how-it-works', to: '/docs/build/web3sites'},
+          {from: '/docs/build/capabilities', to: '/docs/build/orivon-functions'},
+          {from: '/docs/build/node-and-electron', to: '/docs/build/supported-functions'},
+          // The Apps from a link page, removed when apps became Web3sites.
+          {from: '/docs/using/apps', to: '/docs/start/quick-start'},
         ],
       },
     ],
@@ -79,7 +88,7 @@ const config = {
     ({
       image: 'img/product/og.jpg',
       metadata: [
-        {name: 'description', content: 'Documentation for Orivon, a browser built for owning: apps from a link, permissions in plain words, and names and content verified on your machine.'},
+        {name: 'description', content: 'Documentation for Orivon, a browser built for owning: Web3sites from a link, permissions in plain words, and names and content verified on your machine.'},
       ],
       colorMode: {
         defaultMode: 'dark',
@@ -99,7 +108,7 @@ const config = {
         },
         items: [
           {type: 'doc', docId: 'intro', label: 'Docs', position: 'left'},
-          {type: 'doc', docId: 'build/overview', label: 'Developers', position: 'left'},
+          {type: 'doc', docId: 'build/web3sites', label: 'Developers', position: 'left'},
           {type: 'doc', docId: 'project/get-involved', label: 'Community', position: 'left'},
           {href: 'https://www.orivonstack.com', label: 'Website', position: 'right'},
           {href: 'https://github.com/OrivonBrowser/orivon-mvp', label: 'GitHub', position: 'right'},
@@ -121,7 +130,7 @@ const config = {
           {
             title: 'Developers',
             items: [
-              {label: 'Building for Orivon', to: '/docs/build/overview'},
+              {label: 'Build a Web3site', to: '/docs/build/web3sites'},
               {label: 'Source code', href: 'https://github.com/OrivonBrowser/orivon-mvp'},
               {label: 'App ports', href: 'https://github.com/OrivonBrowser/orivon-ports'},
               {label: 'Security policy', href: 'https://github.com/OrivonBrowser/orivon-mvp/blob/main/SECURITY.md'},

@@ -1,0 +1,78 @@
+.picker {
+  position: sticky;
+  top: calc(var(--ifm-navbar-height) + 0.6rem);
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  width: fit-content;
+  max-width: 100%;
+  margin: 1.5rem 0 2rem;
+  padding: 0.4rem;
+  border: 1px solid var(--orv-line);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--orv-sidebar-bg) 92%, transparent);
+  backdrop-filter: saturate(1.4) blur(8px);
+}
+
+.group {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--orv-radius-button);
+  background: var(--orv-surface);
+}
+
+.button {
+  padding: 0.3rem 0.8rem;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: var(--orv-ink-dim);
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 550;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.button:hover {
+  color: var(--orv-ink);
+}
+
+.button[aria-pressed='true'] {
+  background: var(--orv-cta-bg);
+  color: var(--orv-cta-ink);
+}
+
+@media (max-width: 720px) {
+  .picker {
+    position: static;
+  }
+
+  .button {
+    padding: 0.3rem 0.6rem;
+  }
+}
+
+/* The file name sits on the code block as its title bar. */
+.variant {
+  margin-bottom: var(--ifm-leading);
+}
+
+.file {
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--orv-line);
+  border-bottom: 0;
+  border-radius: var(--orv-radius-card) var(--orv-radius-card) 0 0;
+  background: var(--orv-surface);
+  color: var(--orv-ink-dim);
+  font-family: var(--orv-font-mono);
+  font-size: 0.8rem;
+}
+
+.variant :global(.theme-code-block) {
+  margin-bottom: 0;
+  border-top-left-radius: 0 !important;
+  border-top-right-radius: 0 !important;
+}

@@ -1,0 +1,461 @@
+/*
+ * Status colours are fixed in both colour modes and never stand alone: each ships with its
+ * shape (Icon) and its word. Checked as adjacent pairs for colour-blind separation.
+ */
+.root {
+  --st-full: #0aac23;
+  --st-partial: #fbb315;
+  --st-different: #5b8def;
+  --st-security: #f18a59;
+  --st-none: #dc3c3d;
+  margin: 1.5rem 0 2.5rem;
+}
+
+.full { --st: var(--st-full); }
+.partial { --st: var(--st-partial); }
+.different { --st: var(--st-different); }
+.security { --st: var(--st-security); }
+.none { --st: var(--st-none); }
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- Draft switch ---------- */
+.draft {
+  margin-bottom: 1.5rem;
+  padding: 0.9rem 1.1rem 1rem;
+  border: 1px dashed var(--orv-accent);
+  border-radius: var(--orv-radius-card);
+}
+
+.draft p {
+  margin: 0 0 0.7rem;
+  font-size: 0.93rem;
+}
+
+.draft .hint {
+  margin: 0.7rem 0 0;
+  color: var(--orv-ink-dim);
+}
+
+.tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--orv-line);
+  border-radius: var(--orv-radius-button);
+  background: var(--orv-surface);
+}
+
+.tab {
+  padding: 0.35rem 0.85rem;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: var(--orv-ink-dim);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 550;
+  cursor: pointer;
+}
+
+.tab:hover {
+  color: var(--orv-ink);
+}
+
+.tab[aria-selected='true'] {
+  background: var(--orv-highlight);
+  color: var(--orv-ink);
+}
+
+/* ---------- Status mark ---------- */
+.icon {
+  flex: none;
+  vertical-align: -0.18em;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--orv-ink);
+}
+
+.legend {
+  display: grid;
+  gap: 0.45rem;
+  margin: 0 0 1.5rem;
+  padding: 1rem 1.15rem !important;
+  list-style: none;
+  border: 1px solid var(--orv-line);
+  border-radius: var(--orv-radius-card);
+  background: var(--orv-surface);
+}
+
+.legend li {
+  display: grid;
+  grid-template-columns: 8.2rem 1fr;
+  gap: 0.75rem;
+  align-items: baseline;
+  margin: 0;
+}
+
+.means {
+  font-size: 0.92rem;
+  color: var(--orv-ink-dim);
+}
+
+@media (max-width: 560px) {
+  .legend li {
+    grid-template-columns: 1fr;
+    gap: 0.1rem;
+  }
+}
+
+/* ---------- Function names and notes ---------- */
+.names {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.names code {
+  font-size: 0.82rem;
+}
+
+.note {
+  margin: 0.45rem 0 0 !important;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: var(--orv-ink-dim);
+}
+
+.note code,
+.noteCell code {
+  font-size: 0.82rem;
+}
+
+/* ---------- A: by module ---------- */
+.runtime {
+  margin: 1.75rem 0 0.6rem !important;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.runtimeVersion {
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  color: var(--orv-ink-dim);
+}
+
+.modules {
+  border: 1px solid var(--orv-line);
+  border-radius: var(--orv-radius-card);
+  overflow: hidden;
+}
+
+.module + .module {
+  border-top: 1px solid var(--orv-line);
+}
+
+.module > summary {
+  display: grid;
+  grid-template-columns: minmax(15.5rem, 1.1fr) minmax(6rem, 1fr) auto;
+  gap: 1rem;
+  align-items: center;
+  padding: 0.7rem 1rem;
+  list-style: none;
+  cursor: pointer;
+}
+
+.module > summary::-webkit-details-marker {
+  display: none;
+}
+
+.module > summary:hover,
+.module[open] > summary {
+  background: var(--orv-surface);
+}
+
+.module > summary:focus-visible {
+  outline: 3px solid var(--orv-focus);
+  outline-offset: -3px;
+}
+
+.moduleName {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.6rem;
+  min-width: 0;
+}
+
+.moduleName code {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.about {
+  font-size: 0.84rem;
+  color: var(--orv-ink-dim);
+}
+
+.bar {
+  display: flex;
+  gap: 2px;
+  height: 8px;
+}
+
+.segment {
+  min-width: 3px;
+  background: var(--st);
+}
+
+.segment:first-child {
+  border-radius: 4px 0 0 4px;
+}
+
+.segment:last-child {
+  border-radius: 0 4px 4px 0;
+}
+
+.segment:only-child {
+  border-radius: 4px;
+}
+
+.counts {
+  display: grid;
+  grid-template-columns: repeat(5, 2.75rem);
+  font-size: 0.86rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--orv-ink-dim);
+}
+
+.count {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.count .icon {
+  width: 13px;
+  height: 13px;
+}
+
+.rows {
+  padding: 0.35rem 1rem 0.9rem;
+  border-top: 1px solid var(--orv-line);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 8.2rem 1fr;
+  gap: 0.75rem;
+  align-items: baseline;
+  padding: 0.7rem 0;
+}
+
+.row + .row {
+  border-top: 1px solid var(--orv-line);
+}
+
+/* Rows that continue the status above sit closer to it, with no line between. */
+.row:has(> .same) {
+  border-top: 0;
+  padding-top: 0;
+}
+
+@media (max-width: 720px) {
+  .module > summary {
+    grid-template-columns: 1fr auto;
+  }
+
+  .module > summary .bar {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .counts {
+    display: flex;
+    gap: 0.7rem;
+  }
+
+  .counts > span:empty,
+  .same {
+    display: none;
+  }
+
+  .row {
+    grid-template-columns: 1fr;
+    gap: 0.4rem;
+  }
+}
+
+/* ---------- B: search ---------- */
+.search {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--orv-line);
+  border-radius: var(--orv-radius-button);
+  background: var(--orv-surface);
+  color: var(--orv-ink);
+  font: inherit;
+  font-size: 1rem;
+}
+
+.search::placeholder {
+  color: var(--orv-ink-dim);
+}
+
+.search:focus-visible {
+  outline: 3px solid var(--orv-focus);
+  outline-offset: 2px;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: 0.75rem 0 1rem;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.7rem;
+  border: 1px solid var(--orv-line);
+  border-radius: 999px;
+  background: var(--orv-surface);
+  color: var(--orv-ink);
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 550;
+  cursor: pointer;
+}
+
+.chip[aria-pressed='false'] {
+  background: none;
+  color: var(--orv-ink-dim);
+  text-decoration: line-through;
+}
+
+.chip[aria-pressed='false'] .icon {
+  opacity: 0.35;
+}
+
+.chipCount {
+  font-variant-numeric: tabular-nums;
+  color: var(--orv-ink-dim);
+  font-weight: 450;
+}
+
+.results {
+  margin: 0 !important;
+}
+
+.results td:first-child,
+.results th:first-child {
+  white-space: nowrap;
+}
+
+.results code {
+  font-size: 0.84rem;
+}
+
+/* The note gets the room: the name and the status take only what they need. */
+.lookup th:nth-child(1) {
+  width: 1%;
+}
+
+.lookup th:nth-child(2) {
+  width: 9rem;
+}
+
+.dim {
+  color: var(--orv-ink-dim);
+}
+
+.noteCell {
+  font-size: 0.92rem;
+  color: var(--orv-ink-dim);
+}
+
+.empty {
+  padding: 1.5rem !important;
+  text-align: center;
+  color: var(--orv-ink-dim);
+}
+
+.more {
+  display: block;
+  margin: 0.9rem auto 0;
+  padding: 0.5rem 1.1rem;
+  border: 1px solid var(--orv-line);
+  border-radius: var(--orv-radius-button);
+  background: var(--orv-surface);
+  color: var(--orv-ink);
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 550;
+  cursor: pointer;
+}
+
+.more:hover,
+.chip:hover {
+  border-color: var(--orv-accent);
+}
+
+@media (max-width: 720px) {
+  .results td:first-child {
+    white-space: normal;
+    word-break: break-word;
+  }
+}
+
+/* ---------- C: by level ---------- */
+.level + .level {
+  margin-top: 2.25rem;
+}
+
+.levelTitle {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 0.3rem;
+}
+
+.levelTitle .icon {
+  width: 18px;
+  height: 18px;
+}
+
+.levelCount {
+  margin-left: 0.35rem;
+  font-family: var(--orv-font-body);
+  font-size: 0.86rem;
+  font-weight: 450;
+  letter-spacing: 0;
+  color: var(--orv-ink-dim);
+}
+
+.levelMeans {
+  margin: 0 0 0.9rem;
+  color: var(--orv-ink-dim);
+}
+
+.modCell {
+  width: 9.5rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+}

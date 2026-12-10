@@ -6,14 +6,14 @@ description: What stays on your machine, the one Orivon server and what reaches 
 
 # Privacy and your data
 
-Your history, bookmarks, passwords, keys and app data stay on your computer. There is no Orivon
-account, no cloud and no sync service, so there is nothing of yours on a server of ours to lose,
-sell or hand over.
+Your history, bookmarks, passwords, keys and Web3site data stay on your computer. There is no
+Orivon account, no cloud and no sync service, so there is nothing of yours on a server of ours to
+lose, sell or hand over.
 
 ## The one Orivon server
 
 Orivon runs a single small endpoint, `telemetry.orivonstack.com`, in the EU. It is not in the path of
-using any app or site, and it receives only two things, each after an explicit choice of yours.
+using any Web3site or website, and it receives only two things, each after an explicit choice of yours.
 
 ### Usage statistics, if you say yes
 
@@ -55,24 +55,25 @@ through a tunnel (below). **Settings > Web3** lists the Web3 servers and what ea
 
 ## Routing through a tunnel
 
-An installed app, a website or the whole browser can send its connections through a tunnel, so the
-servers and peers it talks to see the tunnel's exit instead of your IP address. There are two:
+An installed Web3site, a website or the whole browser can send its connections through a tunnel, so
+the servers and peers it talks to see the tunnel's exit instead of your IP address. There are two:
 
-- **Nym**, the mixnet, built in. Each app gets a mixnet tunnel of its own.
+- **Nym**, the mixnet, built in. Each Web3site gets a mixnet tunnel of its own.
 - **Your own SOCKS5 address**, such as a Tor client on `127.0.0.1:9050`.
 
-Set it in **Settings > Tunnels**, on an app's card in **Settings > Apps**, or with the tunnel button
-at the right end of the address bar. A route is off by default for an installed app and for a
-website. **Open a private window with Nym** in the main menu opens a private window whose browser
-goes through Nym from its first request.
+Set it in **Settings > Tunnels**, on a Web3site's card in **Settings > Apps**, or with the tunnel
+button at the right end of the address bar. A route is off by default for an installed Web3site and
+for a website. **Open a private window with Nym** in the main menu opens a private window whose
+browser goes through Nym from its first request.
 
 What goes through the route:
 
-- everything a routed app or website sends; an app's names are not looked up on this computer;
+- everything a routed Web3site or website sends; a Web3site's names are not looked up on this
+  computer;
 - with **Send all of Orivon's traffic through the tunnel** on, also what Orivon sends for itself:
   update checks, usage statistics you chose and search suggestions.
 
-If the tunnel cannot run, the app or page stops and says so. Nothing is sent directly instead.
+If the tunnel cannot run, the Web3site or page stops and says so. Nothing is sent directly instead.
 
 What does not:
 
