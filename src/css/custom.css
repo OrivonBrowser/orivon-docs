@@ -2,8 +2,11 @@
  * Orivon docs theme. Every colour, font and radius comes from the --orv-* tokens below;
  * Infima's own variables are mapped onto them at the end of each block.
  *
- * The look is "Graphite": the Orivon browser's own chrome. Dark by default (#1e1f24 with
- * #2b2c31 panels); light mode uses the browser's light chrome (#f2f2f7).
+ * The look is "Evergreen", inspired by MongoDB's docs: a deep forest-teal canvas, with one
+ * bright leaf green kept for actions and the page you are on. Dark by default (#001e2b with
+ * #112733 panels); light mode is a pale green-grey (#f6f9f8) with a darker green (#00684a).
+ * Links, inline code, code blocks and callouts each have their own colours, so they never
+ * look alike.
  */
 
 /* ---------- Fonts (self-hosted, SIL Open Font Licence) ---------- */
@@ -26,50 +29,102 @@
   --orv-font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', monospace;
 }
 
-/* ---------- Graphite, light: the browser's light chrome ---------- */
+/* ---------- Evergreen, light ---------- */
 :root {
-  --orv-bg: #f2f2f7;
-  --orv-sidebar-bg: #e9e9f0;
-  --orv-surface: #fafafc;
-  --orv-ink: #1b1b20;
-  --orv-ink-dim: #5a5a66;
-  --orv-line: #dcdce4;
-  --orv-accent: #4f46e5;
-  --orv-emphasis: linear-gradient(90deg, #4f46e5 0%, #7c6cf2 100%);
-  --orv-highlight: #e4e3f3;
-  --orv-cta-bg: #1b1b20;
-  --orv-cta-bg-hover: #34343c;
-  --orv-cta-ink: #f2f2f7;
-  --orv-cta-shadow: none;
-  --orv-focus: #4f46e5;
-  --orv-step-bg: #1b1b20;
-  --orv-step-ink: #f2f2f7;
-  --orv-shot-shadow: 0 2px 6px rgba(0, 0, 0, 0.06), 0 26px 52px -30px rgba(0, 0, 0, 0.3);
-  --orv-hero-shadow: 0 4px 10px rgba(0, 0, 0, 0.06), 0 50px 100px -50px rgba(0, 0, 0, 0.4);
-  --orv-landing-bg: #f2f2f7;
-}
-
-/* ---------- Graphite, dark (default): the browser's dark chrome ---------- */
-html[data-theme='dark'] {
-  --orv-bg: #1e1f24;
-  --orv-sidebar-bg: #1a1b1f;
-  --orv-surface: #2b2c31;
-  --orv-ink: #e6e7e8;
-  --orv-ink-dim: #a4a5af;
-  --orv-line: #34353c;
-  --orv-accent: #a5b4fc;
-  --orv-emphasis: linear-gradient(90deg, #a5b4fc 0%, #c4b5fd 100%);
-  --orv-highlight: #2f3040;
-  --orv-cta-bg: #4f46e5;
-  --orv-cta-bg-hover: #5b55ec;
+  --orv-bg: #f6f9f8;
+  --orv-sidebar-bg: #eaf1ee;
+  --orv-surface: #fbfcfc;
+  --orv-ink: #001e2b;
+  --orv-ink-dim: #4a5c62;
+  --orv-line: #d8e2de;
+  --orv-accent: #00684a;
+  --orv-link: #00684a;
+  --orv-link-hover: #023430;
+  --orv-emphasis: linear-gradient(90deg, #00684a 0%, #00a35c 100%);
+  --orv-highlight: #e3ebe7;
+  --orv-active-bg: #dcf7ee;
+  --orv-active-ink: #00593f;
+  --orv-cta-bg: #00684a;
+  --orv-cta-bg-hover: #00593f;
   --orv-cta-ink: #ffffff;
   --orv-cta-shadow: none;
-  --orv-focus: #a5b4fc;
-  --orv-step-bg: #2b2c31;
-  --orv-step-ink: #e6e7e8;
+  --orv-focus: #00684a;
+  --orv-step-bg: #001e2b;
+  --orv-step-ink: #f6f9f8;
+  --orv-th-bg: #eef3f1;
+  --orv-inline-bg: #e8efec;
+  --orv-inline-ink: #001e2b;
+  --orv-inline-line: #d5e0db;
+  --orv-code-bg: #eef3f1;
+  --orv-code-ink: #001e2b;
+  --orv-syn-comment: #5c6c75;
+  --orv-syn-keyword: #b3307a;
+  --orv-syn-string: #0b5ed7;
+  --orv-syn-fn: #00684a;
+  --orv-syn-number: #944f01;
+  --orv-syn-punct: #4a5c62;
+  --orv-syn-prop: #001e2b;
+  --orv-syn-tag: #00684a;
+  --orv-syn-attr: #944f01;
+  --orv-syn-type: #0b5ed7;
+  --orv-syn-op: #4a5c62;
+  --orv-adm-note: #0b5ed7;
+  --orv-adm-tip: #00684a;
+  --orv-adm-info: #0b5ed7;
+  --orv-adm-caution: #944f01;
+  --orv-adm-danger: #c7332a;
+  --orv-shot-shadow: 0 2px 6px rgba(0, 0, 0, 0.06), 0 26px 52px -30px rgba(0, 0, 0, 0.3);
+  --orv-hero-shadow: 0 4px 10px rgba(0, 0, 0, 0.06), 0 50px 100px -50px rgba(0, 0, 0, 0.4);
+  --orv-landing-bg: #f6f9f8;
+}
+
+/* ---------- Evergreen, dark (default) ---------- */
+html[data-theme='dark'] {
+  --orv-bg: #001e2b;
+  --orv-sidebar-bg: #00151f;
+  --orv-surface: #112733;
+  --orv-ink: #e8edeb;
+  --orv-ink-dim: #9fb1b3;
+  --orv-line: #1c3441;
+  --orv-accent: #00ed64;
+  --orv-link: #71f6ba;
+  --orv-link-hover: #c0fad6;
+  --orv-emphasis: linear-gradient(90deg, #00ed64 0%, #71f6ba 100%);
+  --orv-highlight: #0a2a37;
+  --orv-active-bg: #02332a;
+  --orv-active-ink: #71f6ba;
+  --orv-cta-bg: #00ed64;
+  --orv-cta-bg-hover: #71f6ba;
+  --orv-cta-ink: #001e2b;
+  --orv-cta-shadow: none;
+  --orv-focus: #00ed64;
+  --orv-step-bg: #112733;
+  --orv-step-ink: #e8edeb;
+  --orv-th-bg: #112733;
+  --orv-inline-bg: #112733;
+  --orv-inline-ink: #e8edeb;
+  --orv-inline-line: #21404e;
+  --orv-code-bg: #00151f;
+  --orv-code-ink: #e8edeb;
+  --orv-syn-comment: #8a9a9e;
+  --orv-syn-keyword: #ff8fd1;
+  --orv-syn-string: #9de6ff;
+  --orv-syn-fn: #71f6ba;
+  --orv-syn-number: #ffc75f;
+  --orv-syn-punct: #a5b6b5;
+  --orv-syn-prop: #e8edeb;
+  --orv-syn-tag: #71f6ba;
+  --orv-syn-attr: #ffc75f;
+  --orv-syn-type: #9de6ff;
+  --orv-syn-op: #a5b6b5;
+  --orv-adm-note: #3fa9f5;
+  --orv-adm-tip: #00ed64;
+  --orv-adm-info: #3fa9f5;
+  --orv-adm-caution: #ffc010;
+  --orv-adm-danger: #ff6960;
   --orv-shot-shadow: 0 26px 52px -30px rgba(0, 0, 0, 0.85);
   --orv-hero-shadow: 0 50px 100px -50px rgba(0, 0, 0, 0.9);
-  --orv-landing-bg: #1e1f24;
+  --orv-landing-bg: #001e2b;
 }
 
 /* ---------- Infima mapped onto the tokens ---------- */
@@ -88,8 +143,8 @@ html {
   --ifm-font-family-base: var(--orv-font-body);
   --ifm-heading-font-family: var(--orv-font-display);
   --ifm-font-family-monospace: var(--orv-font-mono);
-  --ifm-link-color: var(--orv-accent);
-  --ifm-link-hover-color: var(--orv-ink);
+  --ifm-link-color: var(--orv-link);
+  --ifm-link-hover-color: var(--orv-link-hover);
   --ifm-navbar-background-color: var(--orv-bg);
   --ifm-navbar-shadow: none;
   --ifm-navbar-link-color: var(--orv-ink-dim);
@@ -103,20 +158,28 @@ html {
   --ifm-hr-border-color: var(--orv-line);
   --ifm-table-border-color: var(--orv-line);
   --ifm-table-stripe-background: transparent;
-  --ifm-table-head-background: var(--orv-surface);
-  --ifm-code-background: var(--orv-surface);
+  --ifm-table-head-background: var(--orv-th-bg);
+  --ifm-code-background: var(--orv-inline-bg);
   --ifm-code-font-size: 88%;
   --ifm-menu-color: var(--orv-ink-dim);
-  --ifm-menu-color-active: var(--orv-ink);
-  --ifm-menu-color-background-active: var(--orv-highlight);
+  --ifm-menu-color-active: var(--orv-active-ink);
+  --ifm-menu-color-background-active: var(--orv-active-bg);
   --ifm-menu-color-background-hover: var(--orv-highlight);
+  --ifm-breadcrumb-item-background-active: var(--orv-active-bg);
+  --ifm-breadcrumb-color-active: var(--orv-active-ink);
+  --ifm-pagination-nav-color-hover: var(--orv-accent);
   --ifm-color-emphasis-200: var(--orv-line);
   --ifm-color-emphasis-300: var(--orv-line);
   --ifm-global-radius: var(--orv-radius-card);
   --ifm-line-height-base: 1.65;
   --ifm-h1-font-size: 2.6rem;
   --ifm-leading: 1.25rem;
-  --docusaurus-highlighted-code-line-bg: var(--orv-highlight);
+  --docusaurus-highlighted-code-line-bg: color-mix(in srgb, var(--orv-accent) 16%, transparent);
+}
+
+/* Infima sets its own inline-code background on html[data-theme='dark']; this puts the token back. */
+html[data-theme='dark'] {
+  --ifm-code-background: var(--orv-inline-bg);
 }
 
 body {
@@ -127,7 +190,7 @@ body {
 }
 
 ::selection {
-  background: var(--orv-highlight);
+  background: color-mix(in srgb, var(--orv-accent) 30%, transparent);
 }
 
 a:focus-visible,
@@ -218,7 +281,7 @@ button:focus-visible {
 }
 
 .markdown table thead tr {
-  background: var(--orv-surface);
+  background: var(--orv-th-bg);
 }
 
 .markdown table th,
@@ -244,10 +307,22 @@ button:focus-visible {
   padding: 0.1rem 0.35rem;
 }
 
+/* Inline code has its own quiet surface and is never link-coloured, so code and links never look alike. */
+.markdown :not(pre) > code {
+  background: var(--orv-inline-bg);
+  color: var(--orv-inline-ink);
+  border-color: var(--orv-inline-line);
+}
+
+.markdown a code {
+  color: inherit;
+}
+
+/* Code in a block drops the inline-code border and keeps the theme's own padding. */
 .markdown pre code,
 .prism-code code {
   border: 0;
-  padding: 0;
+  padding: var(--ifm-pre-padding);
 }
 
 .theme-code-block {
@@ -256,12 +331,60 @@ button:focus-visible {
   box-shadow: none;
 }
 
+/*
+ * Code blocks: their own surface and a syntax theme drawn from the tokens. Prism writes the
+ * colours of the block, each line and each token as inline styles, so these rules need !important.
+ * A token can carry several classes ("attr-value punctuation"), so the order of the rules matters.
+ */
+.theme-code-block {
+  --prism-background-color: var(--orv-code-bg) !important;
+  --prism-color: var(--orv-code-ink) !important;
+}
+.theme-code-block :is(pre, .token-line) { color: var(--orv-code-ink) !important; }
+.theme-code-block pre { background-color: var(--orv-code-bg) !important; }
+.theme-code-block .token.tag { color: var(--orv-syn-tag) !important; }
+.theme-code-block :is(.token.script, .token.plain-text, .token.imports) { color: var(--orv-code-ink) !important; }
+.theme-code-block :is(.token.attr-name, .token.selector, .token.char) { color: var(--orv-syn-attr) !important; }
+.theme-code-block :is(.token.string, .token.attr-value, .token.template-string, .token.url, .token.regex, .token.inserted) { color: var(--orv-syn-string) !important; }
+.theme-code-block :is(.token.property, .token.literal-property, .token.property-access) { color: var(--orv-syn-prop) !important; }
+.theme-code-block :is(.token.boolean, .token.number, .token.constant, .token.symbol) { color: var(--orv-syn-number) !important; }
+.theme-code-block :is(.token.keyword, .token.atrule, .token.important, .token.module, .token.control-flow) { color: var(--orv-syn-keyword) !important; }
+.theme-code-block :is(.token.function, .token.method, .token.function-variable) { color: var(--orv-syn-fn) !important; }
+.theme-code-block :is(.token.class-name, .token.builtin, .token.maybe-class-name, .token.known-class-name, .token.namespace) { color: var(--orv-syn-type) !important; }
+.theme-code-block :is(.token.operator, .token.entity, .token.arrow) { color: var(--orv-syn-op) !important; }
+.theme-code-block .token.punctuation { color: var(--orv-syn-punct) !important; }
+.theme-code-block :is(.token.comment, .token.prolog, .token.doctype, .token.cdata) { color: var(--orv-syn-comment) !important; }
+.theme-code-block .token.attr-value.punctuation { color: var(--orv-syn-string) !important; }
+.theme-code-block .token.attr-value.attr-equals { color: var(--orv-syn-punct) !important; }
+
 .theme-admonition {
   border-radius: var(--orv-radius-card);
   border-width: 1px;
   border-style: solid;
   border-left-width: 4px;
 }
+
+/* Callouts: the colour says what kind of note it is. */
+.theme-admonition-note,
+.theme-admonition-secondary { --orv-adm: var(--orv-adm-note); }
+.theme-admonition-tip,
+.theme-admonition-success { --orv-adm: var(--orv-adm-tip); }
+.theme-admonition-info { --orv-adm: var(--orv-adm-info); }
+.theme-admonition-caution,
+.theme-admonition-warning { --orv-adm: var(--orv-adm-caution); }
+.theme-admonition-danger { --orv-adm: var(--orv-adm-danger); }
+
+html .theme-admonition {
+  --ifm-alert-background-color: color-mix(in srgb, var(--orv-adm) 9%, var(--orv-bg));
+  --ifm-alert-background-color-highlight: color-mix(in srgb, var(--orv-adm) 16%, transparent);
+  --ifm-alert-foreground-color: var(--orv-ink);
+  --ifm-alert-border-color: var(--orv-adm);
+  border-color: color-mix(in srgb, var(--orv-adm) 35%, var(--orv-line));
+  border-left-color: var(--orv-adm);
+}
+
+.theme-admonition [class*='admonitionHeading'] { color: var(--orv-adm); }
+.theme-admonition [class*='admonitionIcon'] svg { fill: var(--orv-adm); }
 
 /* ---------- Sidebar and table of contents ---------- */
 .theme-doc-sidebar-container {
@@ -273,7 +396,6 @@ button:focus-visible {
   padding: 1.25rem 0.75rem !important;
 }
 
-.menu__list-item-collapsible .menu__link--sublist,
 .theme-doc-sidebar-item-category-level-1 > .menu__list-item-collapsible > .menu__link {
   font-family: var(--orv-font-eyebrow);
   font-size: 0.72rem;
@@ -295,6 +417,15 @@ button:focus-visible {
 }
 
 .menu__link--active:not(.menu__link--sublist) {
+  font-weight: 600;
+}
+
+/* A page that also opens a group (Web3sites) is marked like any other current page. */
+.menu__list-item-collapsible--active {
+  background: var(--ifm-menu-color-background-active);
+}
+
+.menu__list-item-collapsible--active > .menu__link {
   font-weight: 600;
 }
 
