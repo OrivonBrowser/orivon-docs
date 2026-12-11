@@ -39,9 +39,13 @@ const BEHAVIOUR_LEVEL = {
   throws: 'unsupported',
 };
 
-// `missing.electron` names exports no row speaks for. Each can still be imported, so the page
-// shows them as one row of the `electron` module, the way it shows every export by name.
+// An export with no working function is one row of the `electron` module, the way the page shows
+// every export by name: the exports `missing.electron` names, which no row speaks for, and a
+// module of the table whose every row is unsupported. Each can still be imported.
 const ELECTRON_MISSING_NOTE = 'Can be imported by name, and throws an error that names it when it is used.';
+const EXPORT_OF = 'electron.';
+// The order of the exports in that row: by name, capitals beside their small letters, the same on every machine.
+const byName = (a, b) => (a.toLowerCase() < b.toLowerCase() ? -1 : a.toLowerCase() > b.toLowerCase() ? 1 : a < b ? -1 : a > b ? 1 : 0);
 
 class TableError extends Error {}
 
@@ -116,16 +120,20 @@ function pageRows(rows) {
 }
 
 function pageModules(table, runtime) {
-  const modules = table.modules
+  const listed = table.modules
     .filter((mod) => mod.runtime === runtime)
     .map((mod) => ({ name: mod.name, about: mod.about, rows: [...mod.rows] }));
-  if (runtime === 'electron' && table.missing.electron.length > 0) {
+  if (runtime !== 'electron') return listed.map((mod) => ({ ...mod, rows: pageRows(mod.rows) }));
+  const whole = (mod) => mod.name.startsWith(EXPORT_OF) && mod.rows.length > 0 && mod.rows.every((row) => pageLevel(row) === KEY.unsupported);
+  const modules = listed.filter((mod) => !whole(mod));
+  const names = [...table.missing.electron, ...listed.filter(whole).map((mod) => mod.name.slice(EXPORT_OF.length))];
+  if (names.length > 0) {
     let bare = modules.find((mod) => mod.name === 'electron');
     if (!bare) {
       bare = { name: 'electron', about: '', rows: [] };
       modules.unshift(bare);
     }
-    bare.rows.push({ level: 'unsupported', members: table.missing.electron, note: ELECTRON_MISSING_NOTE });
+    bare.rows.push({ level: 'unsupported', members: names.sort(byName), note: ELECTRON_MISSING_NOTE });
   }
   return modules.map((mod) => ({ ...mod, rows: pageRows(mod.rows) }));
 }
