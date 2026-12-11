@@ -5,8 +5,11 @@
   "scripts": {
     "docusaurus": "docusaurus",
     "start": "docusaurus start",
+    "prebuild": "node scripts/support-table.mjs --check",
     "build": "docusaurus build",
+    "prebuild:web3": "node scripts/support-table.mjs --check",
     "build:web3": "docusaurus build && node scripts/web3-links.mjs build build-web3",
+    "support-table": "node scripts/support-table.mjs",
     "swizzle": "docusaurus swizzle",
     "deploy": "docusaurus deploy",
     "clear": "docusaurus clear",

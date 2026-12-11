@@ -156,7 +156,11 @@ function RuntimeModules({runtime}) {
               <summary>
                 <span className={styles.moduleName}>
                   <code>{mod.name}</code>
-                  {mod.about && <span className={styles.about}>{mod.about}</span>}
+                  {mod.about && (
+                    <span className={styles.about}>
+                      <Rich text={mod.about} />
+                    </span>
+                  )}
                 </span>
                 <Bar counts={counts} total={records.length} />
                 <Counts counts={counts} />
@@ -180,25 +184,27 @@ function RuntimeModules({runtime}) {
             </details>
           );
         })}
-        <details className={styles.module}>
-          <summary>
-            <span className={styles.moduleName}>
-              <code>{runtime.missing.length} modules</code>
-              <span className={styles.about}>Missing whole</span>
-            </span>
-            <Bar counts={{none: 1}} total={1} />
-            <Counts counts={{none: runtime.missing.length}} />
-          </summary>
-          <div className={styles.rows}>
-            <div className={styles.row}>
-              <Badge status="none" />
-              <div>
-                <Names names={runtime.missing} />
-                <p className={styles.note}>No part of these modules exists: importing one fails the build.</p>
+        {runtime.missing.length > 0 && (
+          <details className={styles.module}>
+            <summary>
+              <span className={styles.moduleName}>
+                <code>{runtime.missing.length} modules</code>
+                <span className={styles.about}>Missing whole</span>
+              </span>
+              <Bar counts={{none: 1}} total={1} />
+              <Counts counts={{none: runtime.missing.length}} />
+            </summary>
+            <div className={styles.rows}>
+              <div className={styles.row}>
+                <Badge status="none" />
+                <div>
+                  <Names names={runtime.missing} />
+                  <p className={styles.note}>No part of these modules exists: importing one fails the build.</p>
+                </div>
               </div>
             </div>
-          </div>
-        </details>
+          </details>
+        )}
       </div>
     </>
   );
@@ -333,7 +339,7 @@ function ByStatus() {
                     </tr>
                   )),
                 )}
-                {s.key === 'none' && (
+                {s.key === 'none' && ALL_MISSING.length > 0 && (
                   <tr>
                     <td className={styles.modCell}>Whole modules</td>
                     <td>
