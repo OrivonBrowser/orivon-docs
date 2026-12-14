@@ -66,13 +66,13 @@ const servers = await orivon.resolve('example.com')
 
 | Field | What it holds |
 |---|---|
-| `type` | What the record points to: `ipv4` or `ipv6` for a server, `ipfs`, `bzz`, `arw`, `ethfs` or `magnet` for content, `web3` for a contract that serves the site, `https` or `http` for another address |
+| `type` | What the record points to, as the browser names it: for example `ipv4` or `ipv6` for a server, `ipfs` for content, `https` for another address. A browser can return types your site does not know: use the ones it knows and skip the rest |
 | `value` | The address, in the form its protocol writes it |
 | `proven` | `true` when the browser proved the answer on the person's machine, as its light client does for a `.eth` name. `false` when it took a server's word, as with ordinary DNS. The records of one answer share one value, `true` only when the whole answer was proven |
 
 A name with no records resolves to an empty array.
 
-The first call asks the person. If they decline, it rejects with the code `denied`.
+The first call asks the person. If they decline, it rejects with the code `denied`; a question left unanswered rejects with `closed`.
 
 ## orivon.askCrypto() {/* #askcrypto */}
 
