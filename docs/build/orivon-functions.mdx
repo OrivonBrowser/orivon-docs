@@ -205,7 +205,7 @@ Lists the standards the person's browser supports: the protocols and services it
 
 ```ts
 const standards = await orivon.getStandards()
-// ['BTC_0_1', 'ETH_0_1', 'IPFS_0_3', 'SWARM_0_3', …]
+// ['BTC_0_1', 'ETH_0_1', 'IPFS_0_3', 'NAMES_0_2', 'SWARM_0_3', …]
 
 const hasSwarm = standards.some((code) => code.startsWith('SWARM_'))
 ```
