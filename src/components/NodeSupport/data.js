@@ -674,10 +674,11 @@ export const ELECTRON_MODULES = [
   },
   {
     name: "electron.shell",
-    about: "Opening a link",
+    about: "Opening a link, and deleting a file of the site's own",
     rows: [
       ["partial", "openExternal", "Opens a web address in a new tab, and asks the person before handing any other address (`mailto:`, `magnet:`) to another program. The promise resolves either way, and `options` is ignored."],
-      ["none", "openPath, showItemInFolder, trashItem, beep, readShortcutLink, writeShortcutLink", "Throw an error that names the function: each acts on the desktop or on the person's files, which a tab does not reach."],
+      ["different", "trashItem", "Deletes the file, or the folder with what it holds, for good: a Web3site's files have no trash, so nothing can be restored. It reaches the site's own files only: a path with nothing there, a path outside them, one the person picked and the site's own folder reject."],
+      ["none", "openPath, showItemInFolder, beep, readShortcutLink, writeShortcutLink", "Throw an error that names the function: each acts on the desktop or on the person's files, which a tab does not reach."],
     ],
   },
   {
