@@ -22,7 +22,7 @@ const SCHEMA = 1;
 const STATUSES = [
   { level: 'full', key: 'full', label: 'Full', means: 'Works as it does in Node or Electron.' },
   { level: 'partial', key: 'partial', label: 'Partial', means: 'Works, with a limit you will hit. The note says which.' },
-  { level: 'different', key: 'different', label: 'Different', means: 'Runs without an error, but not the way Node or Electron does it.' },
+  { level: 'different', key: 'different', label: 'Different', means: 'Runs, but not the way Node or Electron does it. A few throw, as process.exit does after emitting exit.' },
   { level: 'security', key: 'security', label: 'Security', means: 'Works, but something other than your code, Node or Electron does the sensitive part. Read the note before you rely on it.' },
   { level: 'unsupported', key: 'none', label: 'Unsupported', means: 'Throws an error that names it, rejects with one, or reads undefined.' },
 ];
