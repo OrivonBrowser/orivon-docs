@@ -46,8 +46,15 @@
         {
           "level": "partial",
           "members": ["open", "write"],
-          "note": "Descriptors start at 4 and belong to the callback functions only: one from `openSync` fails `EBADF` here. `open` ignores `mode`, and `write` has no options-object form.",
+          "note": "Descriptors start at 4 and belong to the callback functions only: one from `openSync` fails `EBADF` here, except in `closeSync`, which takes either. `open` ignores `mode`, and `write` has no options-object form.",
           "report": "descriptors are not shared with openSync",
+          "absent": false
+        },
+        {
+          "level": "partial",
+          "members": ["writev"],
+          "note": "Works on a descriptor from `open`, not one from `openSync`. The buffers are joined into one write, so they are held in memory a second time.",
+          "report": "the buffers are joined into one write",
           "absent": false
         },
         {
@@ -84,30 +91,44 @@
         {
           "level": "partial",
           "members": [
-            "appendFileSync", "openSync", "closeSync", "readSync", "writeSync", "fstatSync", "fchmodSync"
+            "appendFileSync", "openSync", "readSync", "writeSync", "writevSync", "fstatSync", "fchmodSync"
           ],
-          "note": "Works only in a Worker of a site whose manifest sets `crossOriginIsolated`.",
+          "note": "Works only in a Worker of a site whose manifest sets `crossOriginIsolated`. `writevSync` joins the buffers into one write.",
           "report": "works only in a cross-origin isolated Worker",
+          "absent": false
+        },
+        {
+          "level": "partial",
+          "members": ["closeSync"],
+          "note": "Closes a descriptor from `open` on the page and in a Worker, at once: the descriptor is gone, and the file closes behind the calls already started on it. A failed close is raised later as an uncaught error, not thrown. A descriptor from `openSync` closes in a Worker of a site whose manifest sets `crossOriginIsolated`.",
+          "report": "a failed close is raised later, not thrown",
+          "absent": false
+        },
+        {
+          "level": "partial",
+          "members": ["opendir", "opendirSync", "Dir"],
+          "note": "The folder is listed whole when it opens, each entry's kind from a `stat` taken then, so a change made afterwards is not seen. `recursive` is ignored, as in `readdir`, `bufferSize` changes nothing, and `encoding` does not change the names, which stay strings. A `Dir` yields plain objects, so `instanceof fs.Dirent` fails. `opendirSync` works on the page, and in a Worker it needs `crossOriginIsolated`, as `readdirSync` does.",
+          "report": "the folder is listed whole when it opens",
           "absent": false
         },
         {
           "level": "different",
           "members": ["stat", "lstat", "fstat"],
-          "note": "Only `size`, `mtime`, `isFile` and `isDirectory` are real. Every other field is a fixed value.",
+          "note": "Only `size`, `mtime`, `isFile` and `isDirectory` are real. Every other field is a fixed value. `stat` follows a link the shim keeps, and `lstat` reports it as one: `isSymbolicLink()` is true and `size` is the length of its target.",
           "report": "most Stats fields are fixed answers",
           "absent": false
         },
         {
           "level": "different",
           "members": ["statSync", "lstatSync"],
-          "note": "Only `size`, `mtime`, `isFile` and `isDirectory` are real. Every other field is a fixed value. In a Worker it needs `crossOriginIsolated`.",
+          "note": "Only `size`, `mtime`, `isFile` and `isDirectory` are real. Every other field is a fixed value. `statSync` follows a link the shim keeps, and `lstatSync` reports it as one: `isSymbolicLink()` is true and `size` is the length of its target. In a Worker it needs `crossOriginIsolated`.",
           "report": "most Stats fields are fixed answers",
           "absent": false
         },
         {
           "level": "different",
           "members": ["access", "realpath"],
-          "note": "`access` only checks that the path exists, whatever the mode. `realpath` answers the confined path and never resolves a link.",
+          "note": "`access` only checks that the path exists, whatever the mode. `realpath` follows the links the shim keeps and answers the confined path.",
           "report": "only checks that the path exists",
           "absent": false
         },
@@ -142,8 +163,15 @@
         {
           "level": "different",
           "members": ["readlink"],
-          "note": "Always answers as a disk with no links would.",
-          "report": "no link is ever read",
+          "note": "Answers the target of a link the shim keeps, as written (`symlink` says where those live). A path that exists and is not one is `EINVAL`, and a link made outside the shim is not one.",
+          "report": "only links made through this fs are read",
+          "absent": false
+        },
+        {
+          "level": "different",
+          "members": ["symlink", "symlinkSync"],
+          "note": "The shim keeps a link itself, as an empty file and an entry file of its own in `.orivon-shim-links/` at the site's root, so only the shim's own `fs` sees it: a WASI program, a child process and the disk see an empty file. A link that leads outside the site's files fails `EACCES` when it is followed, one that leads to a picked path is refused when followed, and none can be made under `/orivon/picked` (`EPERM`). `type` is accepted and changes nothing. A link another Worker or the page made is learnt when a `stat` or `lstat` meets its empty file. `symlinkSync` works on the page, and in a Worker it needs `crossOriginIsolated`.",
+          "report": "links exist only for this site's own fs calls",
           "absent": false
         },
         {
@@ -176,9 +204,9 @@
         },
         {
           "level": "unsupported",
-          "members": ["link", "symlink", "linkSync", "symlinkSync"],
-          "note": "Links.",
-          "report": "links cannot be made",
+          "members": ["link", "linkSync"],
+          "note": "Hard links.",
+          "report": "hard links cannot be made",
           "absent": false
         },
         {
@@ -192,9 +220,8 @@
           "level": "unsupported",
           "members": [
             "truncate", "truncateSync", "ftruncateSync", "fsyncSync", "fdatasync", "fdatasyncSync", "cpSync",
-            "exists", "glob", "globSync", "opendir", "opendirSync", "readv", "readvSync", "writev",
-            "writevSync", "statfs", "statfsSync", "watchFile", "unwatchFile", "openAsBlob",
-            "mkdtempDisposableSync", "_toUnixTimestamp"
+            "exists", "glob", "globSync", "readv", "readvSync", "statfs", "statfsSync", "watchFile",
+            "unwatchFile", "openAsBlob", "mkdtempDisposableSync", "_toUnixTimestamp"
           ],
           "note": "The last one is a Node internal.",
           "report": "not built: a call throws by name",
@@ -203,10 +230,9 @@
         {
           "level": "unsupported",
           "members": [
-            "Dir", "Dirent", "Stats", "ReadStream", "WriteStream", "FileReadStream", "FileWriteStream",
-            "Utf8Stream"
+            "Dirent", "Stats", "ReadStream", "WriteStream", "FileReadStream", "FileWriteStream", "Utf8Stream"
           ],
-          "note": "Classes. A `Stats` or `Dirent` a function returns is a plain object, so `instanceof` fails.",
+          "note": "Classes. A `Stats` or `Dirent` a function returns is a plain object, so `instanceof` fails. Its `isSymbolicLink()` is true for a link the shim keeps (see `symlink`) and false for everything else.",
           "report": "the class is not built",
           "absent": false
         }
@@ -255,21 +281,28 @@
         {
           "level": "partial",
           "members": ["open"],
-          "note": "The `FileHandle` lacks `readLines`, `readv`, `writev`, `utimes`, `chown`, `getAsyncId` and `readableWebStream`, and refuses `createReadStream` and `createWriteStream`.",
+          "note": "The `FileHandle` lacks `readLines`, `readv`, `utimes`, `chown`, `getAsyncId` and `readableWebStream`, and refuses `createReadStream` and `createWriteStream`. Its `writev` joins the buffers into one write.",
           "report": "the FileHandle lacks readLines and other methods",
+          "absent": false
+        },
+        {
+          "level": "partial",
+          "members": ["opendir"],
+          "note": "As `fs.opendir`: the folder is listed whole when it opens, each entry's kind from a `stat` taken then, so a change made afterwards is not seen. `recursive` is ignored, as in `readdir`, `bufferSize` changes nothing, and `encoding` does not change the names, which stay strings. The `Dir` yields plain objects, so `instanceof fs.Dirent` fails.",
+          "report": "the folder is listed whole when it opens",
           "absent": false
         },
         {
           "level": "different",
           "members": ["stat", "lstat"],
-          "note": "Only `size`, `mtime`, `isFile` and `isDirectory` are real. Every other field is a fixed value.",
+          "note": "Only `size`, `mtime`, `isFile` and `isDirectory` are real. Every other field is a fixed value. `stat` follows a link the shim keeps, and `lstat` reports it as one: `isSymbolicLink()` is true and `size` is the length of its target.",
           "report": "most Stats fields are fixed answers",
           "absent": false
         },
         {
           "level": "different",
           "members": ["access", "realpath"],
-          "note": "`access` only checks that the path exists, whatever the mode. `realpath` answers the confined path and never resolves a link.",
+          "note": "`access` only checks that the path exists, whatever the mode. `realpath` follows the links the shim keeps and answers the confined path.",
           "report": "only checks that the path exists",
           "absent": false
         },
@@ -304,8 +337,15 @@
         {
           "level": "different",
           "members": ["readlink"],
-          "note": "Always answers as a disk with no links would.",
-          "report": "no link is ever read",
+          "note": "Answers the target of a link the shim keeps, as written (`symlink` says where those live). A path that exists and is not one is `EINVAL`, and a link made outside the shim is not one.",
+          "report": "only links made through this fs are read",
+          "absent": false
+        },
+        {
+          "level": "different",
+          "members": ["symlink"],
+          "note": "The shim keeps a link itself, as an empty file and an entry file of its own in `.orivon-shim-links/` at the site's root, so only the shim's own `fs` sees it: a WASI program, a child process and the disk see an empty file. A link that leads outside the site's files fails `EACCES` when it is followed, one that leads to a picked path is refused when followed, and none can be made under `/orivon/picked` (`EPERM`). `type` is accepted and changes nothing. A link another Worker or the page made is learnt when a `stat` or `lstat` meets its empty file.",
+          "report": "links exist only for this site's own fs calls",
           "absent": false
         },
         {
@@ -318,8 +358,7 @@
         {
           "level": "unsupported",
           "members": [
-            "chown", "lchown", "link", "symlink", "utimes", "lutimes", "truncate", "glob", "opendir",
-            "statfs", "mkdtempDisposable"
+            "chown", "lchown", "link", "utimes", "lutimes", "truncate", "glob", "statfs", "mkdtempDisposable"
           ],
           "note": "Called through `fs.promises` each refuses by name. A named import of one of these fails the build.",
           "report": "not built: a named import fails the build",
@@ -1371,8 +1410,8 @@
         {
           "level": "different",
           "members": ["setTimeout", "setInterval", "setImmediate"],
-          "note": "Return numbers as handles, so `.unref()` throws.",
-          "report": "handles are numbers: unref() throws",
+          "note": "Return Node's `Timeout` and `Immediate`, but `ref` and `unref` change only `hasRef()`: a page has no event loop to hold open, so an unref'd timer still fires. A forked child counts what is pending itself, and there an unref'd timer does not keep it alive.",
+          "report": "unref() changes only hasRef(): nothing to hold open",
           "absent": false
         },
         {
@@ -5648,7 +5687,7 @@
         {
           "level": "partial",
           "members": ["showOpenDialog"],
-          "note": "Opens Orivon's picker, and needs a click or a key press just before. The paths it answers are stand-ins (`/orivon/picked/...`) that the asynchronous `fs` calls read and write. The synchronous ones throw `ENOSYS`, apart from `existsSync`, which says `true` for the picked path and `false` for any other, and `readlinkSync` of the picked path, which answers `EINVAL`, as Node does for a file, or `ENOENT` once the pick is gone. `filters`, `defaultPath`, `title`, `buttonLabel` and `message` are not applied.",
+          "note": "Opens Orivon's picker, and needs a click or a key press just before. The paths it answers are stand-ins (`/orivon/picked/...`) that the asynchronous `fs` calls read and write. The synchronous ones throw `ENOSYS`, apart from `existsSync`, which says `true` for the picked path and `false` for any other, and `readlinkSync` of the picked path, which answers `EINVAL`, as Node does for a file, or `ENOENT` once the pick is gone, and `symlinkSync` on a picked path, which is `EPERM`, since a pick holds no links. `filters`, `defaultPath`, `title`, `buttonLabel` and `message` are not applied.",
           "report": "opens Orivon's picker; needs a click just before",
           "absent": false,
           "behaviour": "partial",
