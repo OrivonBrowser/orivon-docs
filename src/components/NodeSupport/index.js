@@ -1,8 +1,17 @@
 import React from 'react';
-import {RUNTIMES, FUNCTIONS, STATUSES, namesOf, countByStatus} from './data';
+import {RUNTIMES, STATUSES, namesOf, countByStatus} from './data';
+import {WASIX_GROUPS, WASIX_VERSION} from './wasix-data';
 import styles from './styles.module.css';
 
 const STATUS = Object.fromEntries(STATUSES.map((s) => [s.key, s]));
+
+// What each status means on the WASIX page. No row of its table is `security`.
+const WASIX_STATUSES = [
+  {key: 'full', means: 'Works as WASIX and WASI say it does.'},
+  {key: 'partial', means: 'Works, with a limit you will hit. The note says which.'},
+  {key: 'different', means: 'Runs, but not the way other runtimes do it. The note says how.'},
+  {key: 'none', means: 'Not there: a program that needs it does not start. Where the note names an error, the function is there and always fails with it.'},
+];
 
 // `code` between backticks, the rest as text.
 function Rich({text}) {
@@ -60,10 +69,10 @@ function Badge({status}) {
   );
 }
 
-function Legend() {
+function Legend({statuses}) {
   return (
     <ul className={styles.legend}>
-      {STATUSES.map((s) => (
+      {statuses.map((s) => (
         <li key={s.key}>
           <Badge status={s.key} />
           <span className={styles.means}>{s.means}</span>
@@ -127,13 +136,13 @@ function RuntimeModules({runtime}) {
       </p>
       <div className={styles.modules}>
         {runtime.modules.map((mod) => {
-          const records = FUNCTIONS.filter((f) => f.module === mod.name);
+          const records = mod.rows.flatMap((row) => namesOf(row).map(() => ({status: row[0]})));
           const counts = countByStatus(records);
           return (
             <details key={mod.name} className={styles.module}>
               <summary>
                 <span className={styles.moduleName}>
-                  <code>{mod.name}</code>
+                  {runtime.topics ? mod.name : <code>{mod.name}</code>}
                   {mod.about && (
                     <span className={styles.about}>
                       <Rich text={mod.about} />
@@ -191,10 +200,20 @@ function RuntimeModules({runtime}) {
 export default function NodeSupport() {
   return (
     <div className={styles.root}>
-      <Legend />
+      <Legend statuses={STATUSES} />
       {RUNTIMES.map((runtime) => (
         <RuntimeModules key={runtime.key} runtime={runtime} />
       ))}
+    </div>
+  );
+}
+
+/* The same table for WASIX. Its lines are topics, not modules a program names. */
+export function WasixSupport() {
+  return (
+    <div className={styles.root}>
+      <Legend statuses={WASIX_STATUSES} />
+      <RuntimeModules runtime={{label: 'WASIX', version: WASIX_VERSION, modules: WASIX_GROUPS, missing: [], topics: true}} />
     </div>
   );
 }

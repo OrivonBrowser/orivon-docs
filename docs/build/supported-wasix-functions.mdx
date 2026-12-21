@@ -1,0 +1,27 @@
+---
+title: Supported WASIX functions
+sidebar_label: Supported WASIX functions
+sidebar_position: 5
+description: Every function a WebAssembly program built with WASI preview 1 or WASIX can call, and how well each works in a Web3site, as full, partial, different or unsupported.
+---
+
+A program written in C, C++, Rust or Go reaches files, the network and other programs through a fixed list of functions once it is compiled to WebAssembly. WASI preview 1 has 46 of them, for files, clocks and output. WASIX keeps those and adds 94, for processes, threads, sockets and signals. This page lists all 140, and how well each works in a Web3site.
+
+:::warning[A WASIX program does not start in Orivon today]
+
+The C library of WASIX puts eight functions that Orivon does not have in every program, even one that prints a single line. A program built for WASI preview 1 does start, and the levels below are what it gets.
+
+:::
+
+<WasixSupport />
+
+## What runs today
+
+- **A program for WASI preview 1.** The target is `wasm32-wasip1` in Rust, C and C++, and `GOOS=wasip1` in Go. Start it with `child_process.spawn`, as [Supported functions](./supported-functions) says. It has files, clocks and output, and no sockets, threads or programs of its own.
+- **A program for WASI 0.2, when it needs the network.** The target is `wasm32-wasip2`. It opens TCP and UDP sockets and looks names up. Its file must first be turned into JavaScript with `jco`: start it once with `child_process.spawn`, and the error gives you the exact command.
+
+## What holds for every function
+
+- **A permission comes first.** A call that reaches a file also needs the site's [permission](./web3sites#permissions). Without it the call fails, whatever its level here.
+- **Files live in one folder.** The program sees the site's private folder as `/`, and as `/orivon/app`, the path the site's own code uses.
+- **Nothing runs as machine code.** The program runs in a Web Worker, inside the site's own sandbox, and holds no more permissions than the site does.
