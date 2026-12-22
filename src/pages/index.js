@@ -37,7 +37,7 @@ const MAP = [
       ['Build a Web3site', '/docs/build/web3sites'],
       ['Orivon functions', '/docs/build/orivon-functions'],
       ['Supported functions', '/docs/build/supported-functions'],
-      ['Supported WASIX functions', '/docs/build/supported-wasix-functions'],
+      ['WASIX support', '/docs/build/supported-wasix-functions'],
       ['Frontend frameworks', '/docs/build/frameworks'],
     ],
   },

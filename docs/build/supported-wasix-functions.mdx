@@ -1,15 +1,15 @@
 ---
-title: Supported WASIX functions
-sidebar_label: Supported WASIX functions
+title: WASIX support
+sidebar_label: WASIX support
 sidebar_position: 5
-description: Every function a WebAssembly program built with WASI preview 1 or WASIX can call, and how well each works in a Web3site, as full, partial, different or unsupported.
+description: Everything a Linux program can ask for, and what it gets when it is compiled with WASIX and runs in a Web3site. C functions, options, files, headers, WASIX functions and limits.
 ---
 
-A program written in C, C++, Rust or Go reaches files, the network and other programs through a fixed list of functions once it is compiled to WebAssembly. WASI preview 1 has 46 of them, for files, clocks and output. WASIX keeps those and adds 94, for processes, threads, sockets and signals. This page lists all 140, and how well each works in a Web3site.
+A program written in C, C++, Rust or Go for Linux runs in a Web3site once it is compiled to WebAssembly with WASIX. This page lists what such a program can ask for on Linux, and what it gets here: the functions it calls, the options it passes, the files it opens, and the limits no function shows.
 
-:::warning[WASIX programs need the next release]
+:::warning[WASIX programs need the next Orivon release]
 
-They run from `@orivon/shim` 0.6.0 and the Orivon version that comes with it. In an earlier one, a program built for WASIX does not start. Neither is out yet.
+They run from `@orivon/shim` 0.6.0, which is out, and the Orivon version that comes with it, which is not. In an earlier one, a program built for WASIX does not start.
 
 :::
 
@@ -18,6 +18,66 @@ They run from `@orivon/shim` 0.6.0 and the Orivon version that comes with it. In
 Set `"crossOriginIsolated": true` in the site's [`orivon.json`](./web3sites#manifest-metadata). Threads and processes share memory, and a browser gives shared memory only to a site that asks for it this way. Without the line the program does not start, and the error says so.
 
 :::
+
+## The whole picture
+
+<LinuxLegend />
+
+<LinuxOverview />
+
+## Look up a program
+
+Type a name, or paste the list of functions a Linux program or library uses. This command prints the list:
+
+```bash
+nm -D --undefined-only ./program
+```
+
+<LinuxCheck />
+
+The list names functions only. The options a program passes, the files it opens under `/proc` and the calls it makes straight to Linux are not in it.
+
+## Limits of every program
+
+These come first when you judge a program: no list of functions shows them.
+
+<LinuxLimits />
+
+## C functions
+
+The functions of the C library, by what they are for. Open a line to read them. The small number beside a missing function says how many of the 3,920 programs and libraries of a Linux laptop use it, and the most used come first.
+
+<LinuxSupport part="functions" />
+
+### Why a function is missing
+
+A program that calls a missing function does not compile. Each is missing for one of these reasons:
+
+<LinuxReasons />
+
+## Options and flags
+
+Functions that are there and refuse some of what Linux accepts. The table lists each option that works on Linux.
+
+<LinuxSupport part="options" />
+
+## Behaviour
+
+Small programs that check one thing each, run on Linux and here. Each passes on Linux.
+
+<LinuxSupport part="behaviour" />
+
+## Files every Linux has
+
+<LinuxSupport part="paths" />
+
+## Header files
+
+<LinuxSupport part="headers" />
+
+## WASIX functions
+
+Underneath, the C library reaches files, the network and other programs through a fixed list of 140 functions. WASI preview 1 has 46 of them, for files, clocks and output. WASIX keeps those and adds 94, for processes, threads, sockets and signals. Here **Full** means as WASIX and WASI say, and a difference is one from [Wasmer](https://wasmer.io), the reference runtime of WASIX.
 
 <WasixSupport />
 
@@ -37,7 +97,11 @@ tool.on('exit', (code, signal) => console.log('ended', code, signal))
 
 The program finds the other programs the site serves through its `PATH`, so a shell can start them: put one at `/bin/sh.wasm` and `system` and `popen` work too.
 
-## Show it in a terminal
+### Options of spawn
+
+<LinuxSupport part="spawn" />
+
+### Show it in a terminal
 
 `spawn` takes one option that Node does not have. With `terminal` the program sees a real terminal: line editing, Ctrl-C and the size of the window.
 
@@ -48,10 +112,17 @@ shell.stdout.on('data', (bytes) => term.write(bytes))
 term.onResize(({ cols, rows }) => shell.resize(cols, rows))
 ```
 
-## What holds for every function
+## What holds for every program
 
 - **A permission comes first.** A call that reaches a file or the network also needs the site's [permission](./web3sites#permissions). Without it the call fails, whatever its level here.
 - **Files live in one folder.** The program sees the site's private folder as `/`, and as `/orivon/app`, the path the site's own code uses.
 - **Nothing runs as machine code.** Each program runs in Web Workers inside the site's own sandbox, and holds no more permissions than the site does. It never sees the programs of the computer, nor those of another site.
 - **A program built for WASI preview 1 runs too**, alone or started by another program: `wasm32-wasip1` in Rust, C and C++, and `GOOS=wasip1` in Go.
 - **A program for WASI 0.2** must first be turned into JavaScript with `jco`: start it once with `child_process.spawn`, and the error gives you the exact command.
+
+## How this was checked
+
+- **What is compared.** The functions are those of musl, the C library WASIX is built on. The same tests ran on Linux and here, compiled with `wasixcc` 0.4.7. Here they ran in Node with the code of `@orivon/shim` 0.6.0, not in a tab.
+- **Full is not a promise about every corner.** A function is **Full** when it is there and no test found a difference. Not each one has a test of its own, and an option that is accepted was not always checked for its effect.
+- **Public test suites pass too**, counted against what Wasmer passes: Wasmer's own C tests 324 of 331, musl's `libc-test` 101 of 101, and the Open POSIX tests 727 of 740.
+- **Left out:** functions that only glibc has, such as `backtrace`, `error` and `argp_parse`, and requests to a real terminal through `ioctl`.
