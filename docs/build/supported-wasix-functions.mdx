@@ -7,21 +7,51 @@ description: Every function a WebAssembly program built with WASI preview 1 or W
 
 A program written in C, C++, Rust or Go reaches files, the network and other programs through a fixed list of functions once it is compiled to WebAssembly. WASI preview 1 has 46 of them, for files, clocks and output. WASIX keeps those and adds 94, for processes, threads, sockets and signals. This page lists all 140, and how well each works in a Web3site.
 
-:::warning[A WASIX program does not start in Orivon today]
+:::warning[WASIX programs need the next release]
 
-The C library of WASIX puts eight functions that Orivon does not have in every program, even one that prints a single line. A program built for WASI preview 1 does start, and the levels below are what it gets.
+They run from `@orivon/shim` 0.6.0 and the Orivon version that comes with it. In an earlier one, a program built for WASIX does not start. Neither is out yet.
+
+:::
+
+:::info[One line in `orivon.json`]
+
+Set `"crossOriginIsolated": true` in the site's [`orivon.json`](./web3sites#manifest-metadata). Threads and processes share memory, and a browser gives shared memory only to a site that asks for it this way. Without the line the program does not start, and the error says so.
 
 :::
 
 <WasixSupport />
 
-## What runs today
+## Start a program
 
-- **A program for WASI preview 1.** The target is `wasm32-wasip1` in Rust, C and C++, and `GOOS=wasip1` in Go. Start it with `child_process.spawn`, as [Supported functions](./supported-functions) says. It has files, clocks and output, and no sockets, threads or programs of its own.
-- **A program for WASI 0.2, when it needs the network.** The target is `wasm32-wasip2`. It opens TCP and UDP sockets and looks names up. Its file must first be turned into JavaScript with `jco`: start it once with `child_process.spawn`, and the error gives you the exact command.
+1. **Compile it.** Use [`wasixcc`](https://github.com/wasix-org/wasixcc) for C and C++, and [`cargo wasix`](https://github.com/wasix-org/cargo-wasix) for Rust. A program that calls `fork` needs `WASIXCC_WASM_EXCEPTIONS=no`.
+2. **Put the `.wasm` file with the site's files**, for example at `/bin/tool.wasm`.
+3. **Start it** with Node's `child_process`:
+
+```js
+import { spawn } from 'node:child_process'
+
+const tool = spawn('/bin/tool', ['--port', '8080'], { env: { PATH: '/bin' } })
+tool.stdout.on('data', (text) => console.log(String(text)))
+tool.on('exit', (code, signal) => console.log('ended', code, signal))
+```
+
+The program finds the other programs the site serves through its `PATH`, so a shell can start them: put one at `/bin/sh.wasm` and `system` and `popen` work too.
+
+## Show it in a terminal
+
+`spawn` takes one option that Node does not have. With `terminal` the program sees a real terminal: line editing, Ctrl-C and the size of the window.
+
+```js
+const shell = spawn('/bin/bash', ['-i'], { terminal: { columns: 80, rows: 24 } })
+term.onData((keys) => shell.stdin.write(keys))
+shell.stdout.on('data', (bytes) => term.write(bytes))
+term.onResize(({ cols, rows }) => shell.resize(cols, rows))
+```
 
 ## What holds for every function
 
-- **A permission comes first.** A call that reaches a file also needs the site's [permission](./web3sites#permissions). Without it the call fails, whatever its level here.
+- **A permission comes first.** A call that reaches a file or the network also needs the site's [permission](./web3sites#permissions). Without it the call fails, whatever its level here.
 - **Files live in one folder.** The program sees the site's private folder as `/`, and as `/orivon/app`, the path the site's own code uses.
-- **Nothing runs as machine code.** The program runs in a Web Worker, inside the site's own sandbox, and holds no more permissions than the site does.
+- **Nothing runs as machine code.** Each program runs in Web Workers inside the site's own sandbox, and holds no more permissions than the site does. It never sees the programs of the computer, nor those of another site.
+- **A program built for WASI preview 1 runs too**, alone or started by another program: `wasm32-wasip1` in Rust, C and C++, and `GOOS=wasip1` in Go.
+- **A program for WASI 0.2** must first be turned into JavaScript with `jco`: start it once with `child_process.spawn`, and the error gives you the exact command.
