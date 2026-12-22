@@ -1,11 +1,13 @@
 #!/usr/bin/env node
-// Writes the data of the "Supported functions" page, src/components/NodeSupport/data.js, from
-// support.json in the same folder: a copy of the support table that @orivon/shim ships, the one
-// orivon-sdk's report reads.
+// Writes the data of the two support pages, in src/components/NodeSupport/, from copies in the same
+// folder of the two support tables that @orivon/shim ships:
 //
-//   node scripts/support-table.mjs --sync <support.json>   copy that table in, then write data.js
-//   node scripts/support-table.mjs                         write data.js from the copy
-//   node scripts/support-table.mjs --check                 exit 1 when data.js is not what a write gives
+//   "Supported functions"          data.js        from support.json, the one orivon-sdk's report reads
+//   "Supported WASIX functions"    wasix-data.js  from wasix-support.json, the shim's wasi/support.json
+//
+//   node scripts/support-table.mjs --sync <support.json>   copy a table in (either one), then write
+//   node scripts/support-table.mjs                         write both data files from the copies
+//   node scripts/support-table.mjs --check                 exit 1 when one is not what a write gives
 //
 // The same table always gives the same bytes. Reads nothing outside this repository but the file
 // given to --sync. Plain Node, no dependencies.
@@ -15,6 +17,8 @@ import { fileURLToPath } from 'node:url';
 const FOLDER = new URL('../src/components/NodeSupport/', import.meta.url);
 const TABLE = fileURLToPath(new URL('support.json', FOLDER));
 const DATA = fileURLToPath(new URL('data.js', FOLDER));
+const WASIX_TABLE = fileURLToPath(new URL('wasix-support.json', FOLDER));
+const WASIX_DATA = fileURLToPath(new URL('wasix-data.js', FOLDER));
 const SCHEMA = 1;
 
 // The page's levels, in the order of the legend, the bars and the lists. `key` is the table's
@@ -61,8 +65,7 @@ function isTextList(value) {
   return Array.isArray(value) && value.every(isText);
 }
 
-// Parses a table and refuses one this script cannot read, naming what is wrong.
-function readTable(text, source) {
+function parseTable(text, source) {
   let table;
   try {
     table = JSON.parse(text);
@@ -73,6 +76,39 @@ function readTable(text, source) {
   if (table.schema !== SCHEMA) {
     fail(`${source} has schema ${JSON.stringify(table.schema)}; this script reads schema ${SCHEMA} only.`);
   }
+  return table;
+}
+
+const isWasix = (table) => Object.hasOwn(table, 'wasix');
+
+// Parses the WASIX table and refuses one this script cannot read, naming what is wrong.
+function readWasixTable(text, source) {
+  const table = parseTable(text, source);
+  if (!isText(table.wasix)) fail(`${source} lacks the "wasix" version.`);
+  if (!Array.isArray(table.groups)) fail(`${source} lacks "groups".`);
+  for (const group of table.groups) {
+    const where = `${source}, group ${JSON.stringify(group?.name)}`;
+    if (!isText(group?.name) || !group.name || !isText(group.about)) fail(`${where}: no name or no "about".`);
+    checkRows(group.rows, where);
+  }
+  return table;
+}
+
+function checkRows(rows, where) {
+  if (!Array.isArray(rows)) fail(`${where}: no rows.`);
+  rows.forEach((row, i) => {
+    const at = `${where}, row ${i + 1}`;
+    if (!pageLevel(row)) fail(`${at}: level ${JSON.stringify(row?.level ?? row?.behaviour)} is not one the page shows.`);
+    if (!isTextList(row.members) || row.members.length === 0) fail(`${at}: no members.`);
+    const bad = row.members.find((m) => !m || m.includes(','));
+    if (bad !== undefined) fail(`${at}: member ${JSON.stringify(bad)} cannot be listed.`);
+    if (!isText(row.note)) fail(`${at}: "note" is not text.`);
+  });
+}
+
+// Parses a table and refuses one this script cannot read, naming what is wrong.
+function readTable(text, source) {
+  const table = parseTable(text, source);
   if (!isText(table.node) || !isText(table.electron)) fail(`${source} lacks the "node" or "electron" version.`);
   if (!Array.isArray(table.modules)) fail(`${source} lacks "modules".`);
   if (!table.missing || !isTextList(table.missing.node) || !isTextList(table.missing.electron)) {
@@ -88,15 +124,7 @@ function readTable(text, source) {
     if (names.has(mod.name)) fail(`${where}: the name is used twice.`);
     names.add(mod.name);
     if (!isText(mod.about)) fail(`${where}: "about" is not text.`);
-    if (!Array.isArray(mod.rows)) fail(`${where}: no rows.`);
-    mod.rows.forEach((row, i) => {
-      const at = `${where}, row ${i + 1}`;
-      if (!pageLevel(row)) fail(`${at}: level ${JSON.stringify(row?.level ?? row?.behaviour)} is not one the page shows.`);
-      if (!isTextList(row.members) || row.members.length === 0) fail(`${at}: no members.`);
-      const bad = row.members.find((m) => !m || m.includes(','));
-      if (bad !== undefined) fail(`${at}: member ${JSON.stringify(bad)} cannot be listed.`);
-      if (!isText(row.note)) fail(`${at}: "note" is not text.`);
-    });
+    checkRows(mod.rows, where);
   }
   return table;
 }
@@ -216,6 +244,20 @@ export const ELECTRON_MISSING = [];
 ${HELPERS}`;
 }
 
+// The whole of wasix-data.js for a table.
+function wasixDataSource(table) {
+  const groups = table.groups.map((group) => ({ name: group.name, about: group.about, rows: pageRows(group.rows) }));
+  return `// Generated by scripts/support-table.mjs from wasix-support.json in this folder, a copy of the WASIX
+// support table of @orivon/shim (its wasi/support.json). Do not edit it by hand. To refresh both files:
+//   node scripts/support-table.mjs --sync <the wasi/support.json of @orivon/shim>
+
+export const WASIX_VERSION = ${text(table.wasix)};
+
+// A row is [status, 'names, comma separated', 'note'].
+export const WASIX_GROUPS = ${modulesSource(groups)};
+`;
+}
+
 // The first line where two texts differ, for a reader to find it.
 function firstDifference(expected, actual) {
   const want = expected.split('\n');
@@ -236,22 +278,22 @@ function readFile(path, what) {
   }
 }
 
-function check(source) {
+function check(path, name, from, source) {
   let current;
   try {
     // A checkout that writes CRLF line ends still holds the same file.
-    current = readFileSync(DATA, 'utf8').replace(/\r\n/g, '\n');
+    current = readFileSync(path, 'utf8').replace(/\r\n/g, '\n');
   } catch {
     current = undefined;
   }
   if (current === source) {
-    console.log('data.js follows from support.json.');
+    console.log(`${name} follows from ${from}.`);
     return 0;
   }
   console.error(
     current === undefined
-      ? 'src/components/NodeSupport/data.js is missing.'
-      : `src/components/NodeSupport/data.js is not what support.json gives, from ${firstDifference(source, current)}`,
+      ? `src/components/NodeSupport/${name} is missing.`
+      : `src/components/NodeSupport/${name} is not what ${from} gives, from ${firstDifference(source, current)}`,
   );
   console.error('Run `node scripts/support-table.mjs` to write it. It is never edited by hand.');
   return 1;
@@ -266,14 +308,20 @@ function main(args) {
   }
   if (sync) {
     const copy = readFile(args[1], args[1]);
-    readTable(copy, args[1]);
-    writeFileSync(TABLE, copy);
-    console.log(`Copied ${args[1]} to src/components/NodeSupport/support.json.`);
+    const wasix = isWasix(parseTable(copy, args[1]));
+    (wasix ? readWasixTable : readTable)(copy, args[1]);
+    writeFileSync(wasix ? WASIX_TABLE : TABLE, copy);
+    console.log(`Copied ${args[1]} to src/components/NodeSupport/${wasix ? 'wasix-support.json' : 'support.json'}.`);
   }
-  const source = dataSource(readTable(readFile(TABLE, 'src/components/NodeSupport/support.json'), 'support.json'));
-  if (checking) return check(source);
-  writeFileSync(DATA, source);
-  console.log('Wrote src/components/NodeSupport/data.js.');
+  const files = [
+    [DATA, 'data.js', 'support.json', dataSource(readTable(readFile(TABLE, 'src/components/NodeSupport/support.json'), 'support.json'))],
+    [WASIX_DATA, 'wasix-data.js', 'wasix-support.json', wasixDataSource(readWasixTable(readFile(WASIX_TABLE, 'src/components/NodeSupport/wasix-support.json'), 'wasix-support.json'))],
+  ];
+  if (checking) return Math.max(...files.map(([path, name, from, source]) => check(path, name, from, source)));
+  for (const [path, name, , source] of files) {
+    writeFileSync(path, source);
+    console.log(`Wrote src/components/NodeSupport/${name}.`);
+  }
   return 0;
 }
 

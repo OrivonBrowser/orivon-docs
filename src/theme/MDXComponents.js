@@ -3,7 +3,7 @@ import Shot from '@site/src/components/Shot';
 import {Cards, Card} from '@site/src/components/Cards';
 import {DownloadTable} from '@site/src/components/Download';
 import {StackPicker, Variant, Framework, AppFile} from '@site/src/components/Stack';
-import NodeSupport from '@site/src/components/NodeSupport';
+import NodeSupport, {WasixSupport} from '@site/src/components/NodeSupport';
 
 // Available in every page without an import.
 export default {
@@ -17,4 +17,5 @@ export default {
   Framework,
   AppFile,
   NodeSupport,
+  WasixSupport,
 };

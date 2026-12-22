@@ -13,7 +13,7 @@ Every function of Node 24's modules and every export of Electron 44, and how wel
 
 - **A permission comes first.** A call that reaches a file or the network also needs its [permission](./web3sites#permissions). Without it the call is refused, whatever its level here.
 - **Files live in one folder.** Paths resolve inside the site's private folder, which Node code sees as `/orivon/app`. `process.cwd()`, `os.homedir()` and `os.tmpdir()` all answer inside it.
-- **Nothing runs as machine code.** A child process is a Web Worker or a WebAssembly program, and a native addon loads as its WebAssembly build.
+- **Nothing runs as machine code.** A child process is a Web Worker or a WebAssembly program, and a native addon loads as its WebAssembly build. [Supported WASIX functions](./supported-wasix-functions) lists what such a program can call.
 - **A missing function fails by name.** Most are still there as functions that throw an error naming themselves when called, so a check such as `if (crypto.scrypt)` passes: wrap the call in `try` to find out. An Electron one that answers a promise rejects with that error instead. Some read `undefined`, and the table says which.
 - **The `node:` form is the same module.** `node:fs` and `fs` have the same support.
 
