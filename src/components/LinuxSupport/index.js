@@ -88,10 +88,10 @@ export function LinuxLimits() {
 /* Why a function is missing, with how many are missing for that reason. */
 export function LinuxReasons() {
   return (
-    <table>
+    <table className={styles.reasons}>
       <thead>
         <tr>
-          <th>What stands in the way</th>
+          <th>Reason</th>
           <th>Functions</th>
           <th>Why</th>
         </tr>
