@@ -1,0 +1,1792 @@
+{
+ "reasons": [
+  {
+   "name": "The C library",
+   "members": 176,
+   "means": "It leaves them out, and nothing else stands in the way."
+  },
+  {
+   "name": "The host",
+   "members": 63,
+   "means": "The code of `@orivon/shim` that runs the program has no answer for them."
+  },
+  {
+   "name": "The browser",
+   "members": 6,
+   "means": "They need a function that `window.orivon` does not have."
+  },
+  {
+   "name": "WebAssembly",
+   "members": 1,
+   "means": "It cannot do it: memory is always readable and writable, and never runs as code."
+  },
+  {
+   "name": "The site's limits",
+   "members": 44,
+   "means": "They act on the computer itself, which no site may do."
+  }
+ ],
+ "uses": {
+  "addmntent": 2,
+  "bind_textdomain_codeset": 206,
+  "capget": 5,
+  "capset": 7,
+  "chroot": 67,
+  "clone": 8,
+  "copy_file_range": 26,
+  "ctermid": 14,
+  "cuserid": 1,
+  "daemon": 31,
+  "delete_module": 2,
+  "dladdr": 72,
+  "dl_iterate_phdr": 53,
+  "dn_comp": 1,
+  "dn_expand": 10,
+  "dn_skipname": 5,
+  "eaccess": 12,
+  "endhostent": 6,
+  "endmntent": 43,
+  "endnetent": 5,
+  "endservent": 9,
+  "endusershell": 3,
+  "endutent": 4,
+  "endutxent": 13,
+  "err": 104,
+  "errx": 93,
+  "ether_aton": 3,
+  "ether_hostton": 2,
+  "ether_ntoa": 3,
+  "ether_ntoa_r": 1,
+  "ether_ntohost": 2,
+  "euidaccess": 4,
+  "fallocate": 13,
+  "fchdir": 46,
+  "fgetxattr": 16,
+  "flistxattr": 10,
+  "flock": 81,
+  "forkpty": 2,
+  "freeifaddrs": 45,
+  "fremovexattr": 7,
+  "fsetxattr": 16,
+  "fstatfs": 35,
+  "ftok": 4,
+  "ftw": 4,
+  "futimes": 4,
+  "getauxval": 33,
+  "get_current_dir_name": 11,
+  "getdtablesize": 9,
+  "getgroups": 39,
+  "gethostent": 2,
+  "getifaddrs": 46,
+  "getloadavg": 13,
+  "getlogin": 19,
+  "getlogin_r": 7,
+  "getmntent": 38,
+  "getmntent_r": 9,
+  "getnetbyaddr": 6,
+  "getnetbyname": 8,
+  "getnetent": 2,
+  "getpriority": 23,
+  "getresgid": 14,
+  "getresuid": 16,
+  "getservbyport_r": 6,
+  "getservent": 5,
+  "gettid": 24,
+  "getusershell": 3,
+  "getutent": 4,
+  "getutxent": 10,
+  "getutxid": 2,
+  "getutxline": 1,
+  "getxattr": 21,
+  "grantpt": 8,
+  "hasmntopt": 13,
+  "herror": 4,
+  "if_freenameindex": 5,
+  "if_indextoname": 34,
+  "if_nameindex": 5,
+  "if_nametoindex": 56,
+  "init_module": 2,
+  "inotify_add_watch": 47,
+  "inotify_init": 18,
+  "inotify_init1": 38,
+  "inotify_rm_watch": 36,
+  "ioperm": 17,
+  "iopl": 10,
+  "klogctl": 5,
+  "lchmod": 8,
+  "lgetxattr": 22,
+  "listxattr": 13,
+  "llistxattr": 17,
+  "lockf": 8,
+  "login_tty": 2,
+  "lremovexattr": 7,
+  "lsetxattr": 14,
+  "lutimes": 7,
+  "madvise": 48,
+  "memalign": 19,
+  "memfd_create": 41,
+  "mincore": 22,
+  "mkfifo": 25,
+  "mkfifoat": 12,
+  "mknod": 35,
+  "mknodat": 15,
+  "mlock": 41,
+  "mlockall": 15,
+  "mount": 21,
+  "mprotect": 64,
+  "mq_close": 1,
+  "mq_getattr": 1,
+  "mq_open": 1,
+  "mq_receive": 1,
+  "mq_send": 1,
+  "mq_unlink": 1,
+  "mremap": 34,
+  "msgctl": 8,
+  "msgget": 6,
+  "msgrcv": 4,
+  "msgsnd": 4,
+  "munlock": 31,
+  "munlockall": 8,
+  "name_to_handle_at": 9,
+  "nice": 11,
+  "ns_get16": 1,
+  "ns_initparse": 2,
+  "ns_name_uncompress": 1,
+  "ns_parserr": 2,
+  "open_by_handle_at": 2,
+  "openpty": 14,
+  "pause": 30,
+  "personality": 5,
+  "posix_madvise": 14,
+  "posix_openpt": 7,
+  "ppoll": 51,
+  "prctl": 91,
+  "prlimit": 1,
+  "process_vm_readv": 3,
+  "process_vm_writev": 2,
+  "pthread_attr_getschedparam": 1,
+  "pthread_attr_getschedpolicy": 3,
+  "pthread_getaffinity_np": 30,
+  "pthread_getname_np": 21,
+  "pthread_setaffinity_np": 32,
+  "ptrace": 17,
+  "ptsname": 10,
+  "ptsname_r": 2,
+  "pututline": 2,
+  "pututxline": 5,
+  "qsort_r": 32,
+  "quotactl": 1,
+  "readdir_r": 4,
+  "reboot": 3,
+  "recvmmsg": 5,
+  "removexattr": 11,
+  "renameat2": 9,
+  "res_mkquery": 1,
+  "res_query": 6,
+  "res_querydomain": 1,
+  "res_search": 12,
+  "res_send": 1,
+  "sched_getaffinity": 64,
+  "sched_getcpu": 26,
+  "sched_getparam": 9,
+  "sched_get_priority_max": 40,
+  "sched_get_priority_min": 36,
+  "sched_getscheduler": 7,
+  "sched_rr_get_interval": 2,
+  "sched_setaffinity": 10,
+  "sched_setparam": 2,
+  "sched_setscheduler": 13,
+  "semctl": 19,
+  "semget": 17,
+  "semop": 15,
+  "sendmmsg": 3,
+  "setdomainname": 1,
+  "setfsgid": 3,
+  "setfsuid": 4,
+  "sethostent": 12,
+  "sethostname": 5,
+  "setmntent": 41,
+  "setnetent": 5,
+  "setns": 21,
+  "setpriority": 42,
+  "setregid": 40,
+  "setresgid": 29,
+  "setresuid": 31,
+  "setreuid": 48,
+  "setservent": 8,
+  "settimeofday": 1,
+  "setusershell": 3,
+  "setutent": 4,
+  "setutxent": 11,
+  "setxattr": 16,
+  "shmat": 44,
+  "shmctl": 45,
+  "shmdt": 45,
+  "shmget": 44,
+  "signalfd": 43,
+  "splice": 14,
+  "statfs": 37,
+  "statx": 30,
+  "swapoff": 2,
+  "swapon": 2,
+  "sync": 31,
+  "sync_file_range": 7,
+  "syncfs": 6,
+  "syscall": 236,
+  "sysinfo": 24,
+  "tempnam": 3,
+  "timer_create": 12,
+  "timer_delete": 10,
+  "timerfd_create": 34,
+  "timerfd_settime": 34,
+  "timer_gettime": 1,
+  "timer_settime": 11,
+  "tmpnam": 2,
+  "umount": 4,
+  "umount2": 15,
+  "unlockpt": 9,
+  "unshare": 18,
+  "updwtmp": 1,
+  "updwtmpx": 6,
+  "utmpname": 1,
+  "utmpxname": 8,
+  "vhangup": 1,
+  "vmsplice": 2,
+  "vwarnx": 1,
+  "waitid": 20,
+  "warn": 103,
+  "warnx": 109,
+  "wordexp": 5,
+  "wordfree": 4
+ },
+ "limits": [
+  {
+   "name": "Machine code",
+   "about": "Code for the computer's own processor",
+   "rows": [
+    {
+     "level": "none",
+     "items": ["Compilers that make code while they run (V8, LuaJIT)", "Inline assembly", "x86 or ARM vector code without a plain version beside it", "The computer's own libraries"],
+     "note": "Only WebAssembly runs. An interpreter, or a build with its compiler switched off, works."
+    }
+   ]
+  },
+  {
+   "name": "32-bit memory",
+   "about": "How much a program can hold",
+   "rows": [
+    {
+     "level": "different",
+     "items": ["4 GiB of memory at most", "`long` and pointers take 4 bytes"],
+     "note": "Code that assumes 8 bytes breaks without a message."
+    }
+   ]
+  },
+  {
+   "name": "Crashes",
+   "about": "What a bad pointer does",
+   "rows": [
+    {
+     "level": "different",
+     "items": ["Reading a null pointer gives a value instead of a crash"]
+    },
+    {
+     "level": "none",
+     "items": ["A handler for a bad memory access"],
+     "note": "The program ends, and no code of its own runs first."
+    }
+   ]
+  },
+  {
+   "name": "Linux without the C library",
+   "about": "Calls straight to the kernel",
+   "rows": [
+    {
+     "level": "none",
+     "members": ["syscall()", "io_uring", "netlink", "namespaces", "seccomp"],
+     "note": "There is no Linux kernel underneath."
+    }
+   ]
+  },
+  {
+   "name": "Devices and the desktop",
+   "about": "Hardware and windows",
+   "rows": [
+    {
+     "level": "none",
+     "members": ["sound", "USB", "serial ports", "graphics cards", "X11", "Wayland", "D-Bus"],
+     "note": "The page can use what the browser offers for these. The Electron parts of an app are on the page Supported functions."
+    }
+   ]
+  },
+  {
+   "name": "Speed and numbers",
+   "about": "The most a site's programs can have",
+   "rows": [
+    {
+     "level": "partial",
+     "items": ["100 calls a second that name a file", "64 files open in the browser at once", "64 programs at once", "512 threads at once"],
+     "note": "The files are counted for the whole site, programs and threads for one program and those it starts."
+    }
+   ]
+  }
+ ],
+ "functions": [
+  {
+   "name": "Files and folders",
+   "about": "Opening, reading, writing, locking, naming and listing files",
+   "rows": [
+    {
+     "level": "full",
+     "members": ["alphasort", "chdir", "close", "closedir", "creat", "dirfd", "dirname", "dup", "dup2", "dup3", "fdatasync", "fdopendir", "fnmatch", "fpathconf", "fsync", "ftruncate", "getcwd", "glob", "globfree", "mkdir", "mkdirat", "mkdtemp", "mkostemp", "mkostemps", "mkstemp", "mkstemps", "mktemp", "nftw", "opendir", "pathconf", "posix_close", "posix_fadvise", "posix_fallocate", "pread", "preadv", "pwrite", "pwritev", "read", "readv", "realpath", "remove", "rename", "renameat", "rewinddir", "rmdir", "seekdir", "sendfile", "telldir", "tmpfile", "truncate", "unlink", "unlinkat", "versionsort", "write", "writev"],
+     "note": ""
+    },
+    {
+     "level": "partial",
+     "members": ["open", "openat"],
+     "note": "Seven flags are missing: see Options and flags."
+    },
+    {
+     "level": "partial",
+     "members": ["fcntl"],
+     "note": "Copies, flags and non-blocking mode. No file locks and no signals: see Options and flags."
+    },
+    {
+     "level": "partial",
+     "members": ["lseek"],
+     "note": "`SEEK_HOLE` answers `EINVAL`."
+    },
+    {
+     "level": "partial",
+     "members": ["link", "linkat"],
+     "note": "Hard links work in `/dev/shm`. On the site's files they answer `EPERM`."
+    },
+    {
+     "level": "different",
+     "members": ["chmod", "fchmod", "fchmodat", "umask"],
+     "note": "Say yes and change nothing: a file has no permission bits."
+    },
+    {
+     "level": "different",
+     "members": ["access", "faccessat"],
+     "note": "`X_OK` is true for every file."
+    },
+    {
+     "level": "different",
+     "members": ["stat", "fstat", "lstat", "fstatat"],
+     "note": "No permission bits, no space used (`st_blocks` is 0), one device (`st_dev` is 0). The access and change times equal the modification time until the program sets them."
+    },
+    {
+     "level": "different",
+     "members": ["utime", "utimes", "futimens", "utimensat", "futimesat"],
+     "note": "The times are kept while the site runs. A later visit sees when the file was last written."
+    },
+    {
+     "level": "different",
+     "members": ["readdir", "scandir"],
+     "note": "The top folder of the site's files leaves out a file only the page wrote, until something opens it. Every other folder lists all."
+    },
+    {
+     "level": "different",
+     "members": ["symlink", "symlinkat", "readlink", "readlinkat"],
+     "note": "Links are kept by the site's code. Every program follows them; the page's own `orivon.fs` sees an empty file."
+    },
+    {
+     "level": "different",
+     "members": ["chown", "lchown", "fchown", "fchownat"],
+     "note": "Every file belongs to user 0 and group 0. Any other owner is refused with `ENOSYS`."
+    },
+    {
+     "level": "none",
+     "members": ["statvfs", "fstatvfs"],
+     "note": "Always fail with `ENOTSUP`: the free space is not known."
+    },
+    {
+     "level": "none",
+     "members": ["sync", "statx", "copy_file_range", "eaccess", "get_current_dir_name", "lutimes", "sync_file_range", "syncfs", "euidaccess", "ftw", "futimes", "readdir_r", "tempnam", "tmpnam", "getdents", "posix_getdents", "preadv2", "pwritev2", "readahead"],
+     "note": "The C library leaves these out. Nothing else stands in the way."
+    },
+    {
+     "level": "none",
+     "members": ["flock", "fchdir", "statfs", "fstatfs", "mkfifo", "splice", "fallocate", "mkfifoat", "renameat2", "lchmod", "lockf", "tee"],
+     "note": "The code that runs the program has no answer for these."
+    },
+    {
+     "level": "none",
+     "members": ["mknod", "mknodat", "name_to_handle_at", "open_by_handle_at", "vmsplice"],
+     "note": "These change the computer itself or reach into another program, which no site may do."
+    }
+   ]
+  },
+  {
+   "name": "Extended attributes",
+   "about": "Extra data kept beside a file",
+   "rows": [
+    {
+     "level": "none",
+     "members": ["lgetxattr", "getxattr", "llistxattr", "fgetxattr", "fsetxattr", "setxattr", "lsetxattr", "listxattr", "removexattr", "flistxattr", "fremovexattr", "lremovexattr"],
+     "note": "The code that runs the program has no answer for these."
+    }
+   ]
+  },
+  {
+   "name": "Watching files",
+   "about": "Being told when a file or folder changes",
+   "rows": [
+    {
+     "level": "none",
+     "members": ["inotify_add_watch", "inotify_init1", "inotify_rm_watch", "inotify_init"],
+     "note": "The code that runs the program has no answer for these."
+    },
+    {
+     "level": "none",
+     "members": ["fanotify_init", "fanotify_mark"],
+     "note": "These change the computer itself or reach into another program, which no site may do."
+    }
+   ]
+  },
+  {
+   "name": "Buffered input and output",
+   "about": "`stdio.h`: `printf`, `fopen`, `fgets` and the rest",
+   "rows": [
+    {
+     "level": "full",
+     "members": ["asprintf", "clearerr", "clearerr_unlocked", "dprintf", "fclose", "fdopen", "feof", "feof_unlocked", "ferror", "ferror_unlocked", "fflush", "fflush_unlocked", "fgetc", "fgetc_unlocked", "fgetln", "fgetpos", "fgets", "fgets_unlocked", "fileno", "fileno_unlocked", "flockfile", "fmemopen", "fopen", "fopencookie", "fprintf", "fputc", "fputc_unlocked", "fputs", "fputs_unlocked", "fread", "fread_unlocked", "freopen", "fscanf", "fseek", "fseeko", "fsetpos", "ftell", "ftello", "ftrylockfile", "funlockfile", "fwrite", "fwrite_unlocked", "getc", "getc_unlocked", "getchar", "getchar_unlocked", "getdelim", "getline", "getw", "open_memstream", "perror", "printf", "putc", "putc_unlocked", "putchar", "putchar_unlocked", "puts", "putw", "rewind", "scanf", "setbuf", "setbuffer", "setlinebuf", "setvbuf", "snprintf", "sprintf", "sscanf", "ungetc", "vasprintf", "vdprintf", "vfprintf", "vfscanf", "vprintf", "vscanf", "vsnprintf", "vsprintf", "vsscanf"],
+     "note": ""
+    },
+    {
+     "level": "none",
+     "members": ["gets"],
+     "note": "The C library leaves these out. Nothing else stands in the way."
+    }
+   ]
+  },
+  {
+   "name": "Asynchronous input and output",
+   "about": "`aio.h`",
+   "rows": [
+    {
+     "level": "none",
+     "members": ["aio_cancel", "aio_error", "aio_fsync", "aio_read", "aio_return", "aio_suspend", "aio_write", "lio_listio"],
+     "note": "The C library leaves these out. Nothing else stands in the way."
+    }
+   ]
+  },
+  {
+   "name": "Memory",
+   "about": "Allocating, mapping and locking memory",
+   "rows": [
+    {
+     "level": "full",
+     "members": ["aligned_alloc", "calloc", "free", "malloc", "malloc_usable_size", "msync", "munmap", "posix_memalign", "realloc", "reallocarray"],
+     "note": ""
+    },
+    {
+     "level": "partial",
+     "members": ["mmap"],
+     "note": "No memory that holds machine code and none that cannot be touched, and two views of one shared file do not see each other. See Options and flags."
+    },
+    {
+     "level": "partial",
+     "members": ["sbrk"],
+     "note": "Grows by whole pages of 64 KiB only. Any other step, or giving memory back, ends the program."
+    },
+    {
+     "level": "none",
+     "members": ["madvise", "mlock", "mremap", "munlock", "mincore", "memalign", "mlockall", "posix_madvise", "munlockall", "membarrier", "mlock2", "valloc"],
+     "note": "The C library leaves these out. Nothing else stands in the way."
+    },
+    {
+     "level": "none",
+     "members": ["memfd_create"],
+     "note": "The code that runs the program has no answer for these."
+    },
+    {
+     "level": "none",
+     "members": ["mprotect"],
+     "note": "WebAssembly cannot make memory read-only, unreadable or executable."
+    },
+    {
+     "level": "none",
+     "members": ["brk", "remap_file_pages"],
+     "note": "These change the computer itself or reach into another program, which no site may do."
+    }
+   ]
+  },
+  {
+   "name": "Shared memory and message queues",
+   "about": "Memory, semaphores and queues that several programs share",
+   "rows": [
+    {
+     "level": "full",
+     "members": ["shm_open", "shm_unlink"],
+     "note": ""
+    },
+    {
+     "level": "none",
+     "members": ["ftok"],
+     "note": "The C library leaves these out. Nothing else stands in the way."
+    },
+    {
+     "level": "none",
+     "members": ["shmctl", "shmdt", "shmat", "shmget", "semctl", "semget", "semop", "msgctl", "msgget", "msgrcv", "msgsnd", "mq_close", "mq_getattr", "mq_open", "mq_receive", "mq_send", "mq_unlink", "mq_notify", "mq_setattr", "mq_timedreceive", "mq_timedsend", "semtimedop"],
+     "note": "The code that runs the program has no answer for these."
+    }
+   ]
+  },
+  {
+   "name": "Processes",
+   "about": "Starting programs, waiting for them, groups and sessions",
+   "rows": [
+    {
+     "level": "full",
+     "members": ["abort", "execl", "execle", "execlp", "execv", "execve", "execvp", "execvpe", "exit", "getpid", "getppid", "getrlimit", "pclose", "pipe", "pipe2", "posix_spawn", "posix_spawn_file_actions_addchdir_np", "posix_spawn_file_actions_addclose", "posix_spawn_file_actions_adddup2", "posix_spawn_file_actions_addfchdir_np", "posix_spawn_file_actions_addopen", "posix_spawn_file_actions_destroy", "posix_spawn_file_actions_init", "posix_spawnattr_destroy", "posix_spawnattr_getflags", "posix_spawnattr_getpgroup", "posix_spawnattr_getsigdefault", "posix_spawnattr_getsigmask", "posix_spawnattr_init", "posix_spawnattr_setflags", "posix_spawnattr_setpgroup", "posix_spawnattr_setsigdefault", "posix_spawnattr_setsigmask", "posix_spawnp", "quick_exit", "setrlimit", "wait", "wait3", "wait4", "waitpid"],
+     "note": ""
+    },
+    {
+     "level": "partial",
+     "members": ["system", "popen"],
+     "note": "Need a shell: put one at `/bin/sh.wasm`."
+    },
+    {
+     "level": "partial",
+     "members": ["getrusage"],
+     "note": "The time counts waiting too, and the memory used reads 0."
+    },
+    {
+     "level": "partial",
+     "members": ["fork", "vfork"],
+     "note": "Only in a build with `WASIXCC_WASM_EXCEPTIONS=no`. After `vfork`, a child that is killed before it runs a program does not give control back to its parent."
+    },
+    {
+     "level": "different",
+     "members": ["getpgrp", "getpgid", "setpgid", "setpgrp"],
+     "note": "There are no process groups. The number is one the program sets for itself, 0 at first."
+    },
+    {
+     "level": "none",
+     "members": ["setsid", "getsid"],
+     "note": "Always fail with `EINVAL`: there are no sessions."
+    },
+    {
+     "level": "none",
+     "members": ["fexecve"],
+     "note": "Always fails with `EINVAL`. `execve` with a path works."
+    },
+    {
+     "level": "none",
+     "members": ["posix_spawnattr_getschedparam", "posix_spawnattr_setschedparam", "posix_spawnattr_getschedpolicy", "posix_spawnattr_setschedpolicy"],
+     "note": "Always fail with `ENOSYS`: a program has no priority."
+    },
+    {
+     "level": "none",
+     "members": ["daemon", "gettid", "waitid", "getdtablesize", "prlimit", "ulimit"],
+     "note": "The C library leaves these out. Nothing else stands in the way."
+    }
+   ]
+  },
+  {
+   "name": "Scheduling and priority",
+   "about": "Which processor a program runs on, and how urgently",
+   "rows": [
+    {
+     "level": "full",
+     "members": ["sched_yield"],
+     "note": ""
+    },
+    {
+     "level": "none",
+     "members": ["sched_getaffinity", "setpriority", "sched_get_priority_max", "sched_get_priority_min", "sched_getcpu", "getpriority", "sched_setscheduler", "nice", "sched_setaffinity", "sched_getparam", "sched_getscheduler", "sched_rr_get_interval", "sched_setparam"],
+     "note": "The C library leaves these out. Nothing else stands in the way."
+    }
+   ]
+  },
+  {
+   "name": "Threads and locks",
+   "about": "`pthread.h`, `threads.h` and semaphores",
+   "rows": [
+    {
+     "level": "full",
+     "members": ["call_once", "cnd_broadcast", "cnd_destroy", "cnd_init", "cnd_signal", "cnd_timedwait", "cnd_wait", "mtx_destroy", "mtx_init", "mtx_lock", "mtx_timedlock", "mtx_trylock", "mtx_unlock", "pthread_atfork", "pthread_attr_destroy", "pthread_attr_getdetachstate", "pthread_attr_getguardsize", "pthread_attr_getinheritsched", "pthread_attr_getscope", "pthread_attr_getstack", "pthread_attr_getstacksize", "pthread_attr_init", "pthread_attr_setdetachstate", "pthread_attr_setguardsize", "pthread_attr_setinheritsched", "pthread_attr_setschedparam", "pthread_attr_setschedpolicy", "pthread_attr_setscope", "pthread_attr_setstack", "pthread_attr_setstacksize", "pthread_barrier_destroy", "pthread_barrier_init", "pthread_barrier_wait", "pthread_barrierattr_destroy", "pthread_barrierattr_getpshared", "pthread_barrierattr_init", "pthread_barrierattr_setpshared", "pthread_cond_broadcast", "pthread_cond_destroy", "pthread_cond_init", "pthread_cond_signal", "pthread_cond_timedwait", "pthread_cond_wait", "pthread_condattr_destroy", "pthread_condattr_getpshared", "pthread_condattr_init", "pthread_condattr_setclock", "pthread_condattr_setpshared", "pthread_create", "pthread_detach", "pthread_equal", "pthread_exit", "pthread_getattr_default_np", "pthread_getattr_np", "pthread_getconcurrency", "pthread_getspecific", "pthread_join", "pthread_key_create", "pthread_key_delete", "pthread_mutex_consistent", "pthread_mutex_destroy", "pthread_mutex_init", "pthread_mutex_lock", "pthread_mutex_timedlock", "pthread_mutex_trylock", "pthread_mutex_unlock", "pthread_mutexattr_destroy", "pthread_mutexattr_getprotocol", "pthread_mutexattr_getpshared", "pthread_mutexattr_getrobust", "pthread_mutexattr_gettype", "pthread_mutexattr_init", "pthread_mutexattr_setpshared", "pthread_mutexattr_settype", "pthread_once", "pthread_rwlock_destroy", "pthread_rwlock_init", "pthread_rwlock_rdlock", "pthread_rwlock_timedrdlock", "pthread_rwlock_timedwrlock", "pthread_rwlock_tryrdlock", "pthread_rwlock_trywrlock", "pthread_rwlock_unlock", "pthread_rwlock_wrlock", "pthread_rwlockattr_destroy", "pthread_rwlockattr_getpshared", "pthread_rwlockattr_init", "pthread_rwlockattr_setpshared", "pthread_self", "pthread_setattr_default_np", "pthread_setcancelstate", "pthread_setcanceltype", "pthread_setconcurrency", "pthread_setspecific", "pthread_spin_destroy", "pthread_spin_init", "pthread_spin_lock", "pthread_spin_trylock", "pthread_spin_unlock", "pthread_testcancel", "pthread_timedjoin_np", "pthread_tryjoin_np", "sem_close", "sem_destroy", "sem_getvalue", "sem_init", "sem_open", "sem_post", "sem_timedwait", "sem_trywait", "sem_unlink", "sem_wait", "thrd_create", "thrd_current", "thrd_detach", "thrd_equal", "thrd_exit", "thrd_join", "thrd_sleep", "thrd_yield", "tss_create", "tss_delete", "tss_get", "tss_set"],
+     "note": ""
+    },
+    {
+     "level": "different",
+     "members": ["pthread_setname_np"],
+     "note": "Says yes, and the name is not kept."
+    },
+    {
+     "level": "different",
+     "members": ["pthread_mutexattr_setrobust", "pthread_mutexattr_setprotocol"],
+     "note": "Say yes and change nothing."
+    },
+    {
+     "level": "none",
+     "members": ["pthread_cancel"],
+     "note": "A thread that sleeps or waits is never ended, so joining it waits for ever, here and under Wasmer. A thread that only checks for the cancel ends the whole program, with status 161."
+    },
+    {
+     "level": "none",
+     "members": ["pthread_getschedparam", "pthread_setschedparam", "pthread_setschedprio", "pthread_mutex_getprioceiling", "pthread_mutex_setprioceiling", "pthread_getcpuclockid"],
+     "note": "Always fail: a thread has no priority and no clock of its own."
+    },
+    {
+     "level": "none",
+     "members": ["pthread_setaffinity_np", "pthread_getaffinity_np", "pthread_getname_np", "pthread_attr_getschedpolicy", "pthread_attr_getschedparam", "pthread_condattr_getclock", "pthread_mutexattr_setprioceiling"],
+     "note": "The C library leaves these out. Nothing else stands in the way."
+    }
+   ]
+  },
+  {
+   "name": "Signals",
+   "about": "Sending signals, handling them, and jumping out of a handler",
+   "rows": [
+    {
+     "level": "full",
+     "members": ["bsd_signal", "longjmp", "psiginfo", "psignal", "pthread_sigmask", "raise", "setjmp", "sigaddset", "sigandset", "sigdelset", "sigemptyset", "sigfillset", "sighold", "sigignore", "siginterrupt", "sigisemptyset", "sigismember", "siglongjmp", "sigorset", "sigpending", "sigprocmask", "sigrelse", "sigset", "sigsetjmp"],
+     "note": ""
+    },
+    {
+     "level": "partial",
+     "members": ["sigaction", "signal"],
+     "note": "A handler for `SIGSEGV` never runs on a bad memory access."
+    },
+    {
+     "level": "partial",
+     "members": ["setitimer", "ualarm"],
+     "note": "Only a timer that repeats works. The first delay is dropped, so a timer that should fire once never does."
+    },
+    {
+     "level": "different",
+     "members": ["kill", "killpg", "pthread_kill"],
+     "note": "A thread that only computes hears the signal at its next call. When a signal that would end the program is not heard within 3 seconds, the program is ended."
+    },
+    {
+     "level": "none",
+     "members": ["alarm"],
+     "note": "Does nothing, here and under Wasmer: the C library drops its delay."
+    },
+    {
+     "level": "none",
+     "members": ["sigaltstack", "getitimer", "sigsuspend", "sigpause"],
+     "note": "Always fail with `EINVAL`."
+    },
+    {
+     "level": "none",
+     "members": ["sigtimedwait", "sigwait", "sigwaitinfo", "sigqueue"],
+     "note": "Return at once, and neither wait for a signal nor send one."
+    },
+    {
+     "level": "none",
+     "members": ["pause"],
+     "note": "The C library leaves these out. Nothing else stands in the way."
+    }
+   ]
+  },
+  {
+   "name": "Time and timers",
+   "about": "Clocks, dates, sleeping and timers",
+   "rows": [
+    {
+     "level": "full",
+     "members": ["asctime", "asctime_r", "clock_settime", "difftime", "ftime", "getdate", "gettimeofday", "gmtime", "gmtime_r", "strftime", "strftime_l", "strptime", "time", "timegm", "timespec_get"],
+     "note": ""
+    },
+    {
+     "level": "partial",
+     "members": ["clock_gettime", "clock_getres"],
+     "note": "Four of the 11 clocks: see Options and flags. The two processor-time clocks count waiting too."
+    },
+    {
+     "level": "different",
+     "members": ["clock", "times"],
+     "note": "Count how long the program has run, waiting included."
+    },
+    {
+     "level": "different",
+     "members": ["sleep", "usleep", "nanosleep", "clock_nanosleep"],
+     "note": "A sleep goes on after a signal's handler has run, and does not report that it was cut short."
+    },
+    {
+     "level": "different",
+     "members": ["localtime", "localtime_r", "ctime", "ctime_r", "mktime", "tzset"],
+     "note": "The computer's time zone is not known, so local time is UTC."
+    },
+    {
+     "level": "none",
+     "members": ["timer_create", "timer_settime", "timer_delete", "timer_gettime", "clock_getcpuclockid", "timer_getoverrun"],
+     "note": "The C library leaves these out. Nothing else stands in the way."
+    },
+    {
+     "level": "none",
+     "members": ["timerfd_create", "timerfd_settime", "timerfd_gettime"],
+     "note": "The code that runs the program has no answer for these."
+    }
+   ]
+  },
+  {
+   "name": "Waiting for files and sockets",
+   "about": "`poll`, `select`, `epoll` and the descriptors made for them",
+   "rows": [
+    {
+     "level": "full",
+     "members": ["epoll_create", "epoll_create1", "epoll_ctl", "epoll_pwait", "epoll_wait", "eventfd", "eventfd_read", "eventfd_write"],
+     "note": ""
+    },
+    {
+     "level": "partial",
+     "members": ["select", "pselect"],
+     "note": "Fail with `ENOSYS` when they are given a third set, the one for exceptional conditions."
+    },
+    {
+     "level": "partial",
+     "members": ["poll"],
+     "note": "Fails with `ENOSYS` for an entry that waits for neither reading nor writing."
+    },
+    {
+     "level": "none",
+     "members": ["ppoll"],
+     "note": "The C library leaves these out. Nothing else stands in the way."
+    },
+    {
+     "level": "none",
+     "members": ["signalfd"],
+     "note": "The code that runs the program has no answer for these."
+    }
+   ]
+  },
+  {
+   "name": "Sockets",
+   "about": "TCP, UDP and Unix sockets",
+   "rows": [
+    {
+     "level": "full",
+     "members": ["accept", "accept4", "getpeername", "getsockname", "htonl", "htons", "ntohl", "ntohs", "recv", "recvfrom", "send", "shutdown", "socketpair"],
+     "note": ""
+    },
+    {
+     "level": "partial",
+     "members": ["socket"],
+     "note": "IPv4, IPv6 and Unix sockets, streams and datagrams: see Options and flags."
+    },
+    {
+     "level": "partial",
+     "members": ["setsockopt", "getsockopt"],
+     "note": "17 of the 152 options that work on Linux: see Options and flags."
+    },
+    {
+     "level": "partial",
+     "members": ["ioctl"],
+     "note": "`FIONBIO` and `FIONREAD` work on pipes and sockets. See Options and flags."
+    },
+    {
+     "level": "partial",
+     "members": ["sendmsg", "recvmsg"],
+     "note": "No control data (`cmsghdr`): see Options and flags."
+    },
+    {
+     "level": "partial",
+     "members": ["bind"],
+     "note": "To this computer only (`127.0.0.1`, `::1`) or to every address: any other answers `EADDRNOTAVAIL`. A Unix socket cannot be given a path."
+    },
+    {
+     "level": "different",
+     "members": ["listen"],
+     "note": "Others on the network reach it over IPv4."
+    },
+    {
+     "level": "different",
+     "members": ["connect"],
+     "note": "The other side sees a port the system chose, not the one the program bound."
+    },
+    {
+     "level": "different",
+     "members": ["sendto"],
+     "note": "Datagrams to and from other computers go over IPv4."
+    },
+    {
+     "level": "none",
+     "members": ["recvmmsg", "sendmmsg", "isastream", "sockatmark"],
+     "note": "The C library leaves these out. Nothing else stands in the way."
+    }
+   ]
+  },
+  {
+   "name": "Names and addresses",
+   "about": "DNS, services, and turning addresses into text",
+   "rows": [
+    {
+     "level": "full",
+     "members": ["endprotoent", "freeaddrinfo", "gai_strerror", "getaddrinfo", "gethostbyaddr", "gethostbyaddr_r", "gethostbyname", "gethostbyname2", "gethostbyname2_r", "gethostbyname_r", "getnameinfo", "getprotobyname", "getprotobynumber", "getprotoent", "getservbyname", "getservbyname_r", "getservbyport", "hstrerror", "inet_addr", "inet_aton", "inet_ntoa", "inet_ntop", "inet_pton", "setprotoent"],
+     "note": ""
+    },
+    {
+     "level": "none",
+     "members": ["res_search", "sethostent", "dn_expand", "endservent", "getnetbyname", "setservent", "endhostent", "getnetbyaddr", "getservbyport_r", "res_query", "dn_skipname", "endnetent", "getservent", "setnetent", "herror", "ether_aton", "ether_ntoa", "ether_hostton", "ether_ntohost", "gethostent", "getnetent", "ns_initparse", "ns_parserr", "dn_comp", "ether_ntoa_r", "ns_get16", "ns_name_uncompress", "res_mkquery", "res_querydomain", "res_send", "ether_aton_r", "ether_line", "inet_lnaof", "inet_makeaddr", "inet_netof", "inet_network", "ns_get32", "ns_put16", "ns_put32", "ns_skiprr", "res_init"],
+     "note": "The C library leaves these out. Nothing else stands in the way."
+    }
+   ]
+  },
+  {
+   "name": "Network cards",
+   "about": "Which cards the computer has, and their addresses",
+   "rows": [
+    {
+     "level": "none",
+     "members": ["if_nametoindex", "getifaddrs", "freeifaddrs", "if_indextoname", "if_freenameindex", "if_nameindex"],
+     "note": "These need a function that `window.orivon` does not have."
+    }
+   ]
+  },
+  {
+   "name": "Users and groups",
+   "about": "Who runs the program, and `/etc/passwd`",
+   "rows": [
+    {
+     "level": "full",
+     "members": ["endgrent", "endpwent", "endspent", "fgetgrent", "fgetpwent", "fgetspent", "getpass", "getspent", "getspnam", "getspnam_r", "lckpwdf", "putgrent", "putpwent", "putspent", "setgrent", "setpwent", "setspent", "ulckpwdf"],
+     "note": ""
+    },
+    {
+     "level": "different",
+     "members": ["getpwnam", "getpwnam_r", "getpwuid", "getpwuid_r", "getpwent", "getgrnam", "getgrnam_r", "getgrgid", "getgrgid_r", "getgrent", "getgrouplist"],
+     "note": "Find nobody until the site ships `/etc/passwd` and `/etc/group`, not even `root` or the user itself."
+    },
+    {
+     "level": "different",
+     "members": ["getuid", "geteuid", "getgid", "getegid", "setuid", "seteuid", "setgid", "setegid"],
+     "note": "The user and the group are always 0. Setting another says yes and changes nothing."
+    },
+    {
+     "level": "none",
+     "members": ["setgroups", "initgroups"],
+     "note": "Always fail with `ENOTSUP`."
+    },
+    {
+     "level": "none",
+     "members": ["setreuid", "setregid", "getgroups", "setresuid", "setresgid", "getlogin", "getresuid", "getresgid", "getlogin_r", "endusershell", "getusershell", "setusershell", "cuserid", "issetugid"],
+     "note": "The C library leaves these out. Nothing else stands in the way."
+    },
+    {
+     "level": "none",
+     "members": ["setfsuid", "setfsgid"],
+     "note": "These change the computer itself or reach into another program, which no site may do."
+    }
+   ]
+  },
+  {
+   "name": "Login records",
+   "about": "Who is logged in to the computer",
+   "rows": [
+    {
+     "level": "none",
+     "members": ["endutxent", "setutxent", "getutxent", "utmpxname", "updwtmpx", "pututxline", "endutent", "getutent", "setutent", "getutxid", "pututline", "getutxline", "updwtmp", "utmpname", "getutid", "getutline"],
+     "note": "The C library leaves these out. Nothing else stands in the way."
+    }
+   ]
+  },
+  {
+   "name": "Terminals",
+   "about": "The mode and size of a terminal, and terminals a program makes",
+   "rows": [
+    {
+     "level": "full",
+     "members": ["cfgetispeed", "cfgetospeed", "cfmakeraw", "cfsetispeed", "cfsetospeed", "cfsetspeed", "isatty", "tcgetwinsize", "tcsetwinsize", "ttyname", "ttyname_r"],
+     "note": ""
+    },
+    {
+     "level": "partial",
+     "members": ["tcsetattr"],
+     "note": "Echo and line mode. Ctrl-C always sends `SIGINT`."
+    },
+    {
+     "level": "different",
+     "members": ["tcgetattr"],
+     "note": "Answers for a pipe too, where Linux answers `ENOTTY`."
+    },
+    {
+     "level": "different",
+     "members": ["tcdrain", "tcflow", "tcflush", "tcsendbreak"],
+     "note": "Say yes and do nothing."
+    },
+    {
+     "level": "different",
+     "members": ["tcgetpgrp", "tcsetpgrp"],
+     "note": "There are no process groups: the number is one the program sets for itself."
+    },
+    {
+     "level": "none",
+     "members": ["tcgetsid"],
+     "note": "Always fails with `EINVAL`: there are no sessions."
+    },
+    {
+     "level": "none",
+     "members": ["ctermid"],
+     "note": "The C library leaves these out. Nothing else stands in the way."
+    },
+    {
+     "level": "none",
+     "members": ["openpty", "ptsname", "unlockpt", "grantpt", "posix_openpt", "forkpty", "login_tty", "ptsname_r"],
+     "note": "The code that runs the program has no answer for these."
+    },
+    {
+     "level": "none",
+     "members": ["vhangup"],
+     "note": "These change the computer itself or reach into another program, which no site may do."
+    }
+   ]
+  },
+  {
+   "name": "About the computer",
+   "about": "Its name, memory, processors and disks",
+   "rows": [
+    {
+     "level": "full",
+     "members": ["confstr", "get_nprocs", "get_nprocs_conf", "getdomainname", "gethostid", "gethostname", "getpagesize", "uname"],
+     "note": ""
+    },
+    {
+     "level": "partial",
+     "members": ["sysconf"],
+     "note": "Does not know how much memory the computer has."
+    },
+    {
+     "level": "none",
+     "members": ["get_phys_pages", "get_avphys_pages"],
+     "note": "The memory of the computer is not known."
+    },
+    {
+     "level": "none",
+     "members": ["endmntent", "setmntent", "getmntent", "getauxval", "sysinfo", "getloadavg", "hasmntopt", "getmntent_r", "addmntent"],
+     "note": "The C library leaves these out. Nothing else stands in the way."
+    }
+   ]
+  },
+  {
+   "name": "Loading code",
+   "about": "Libraries loaded while the program runs",
+   "rows": [
+    {
+     "level": "full",
+     "members": ["dlclose", "dlerror", "dlinfo", "dlopen", "dlsym"],
+     "note": ""
+    },
+    {
+     "level": "none",
+     "members": ["dladdr", "dl_iterate_phdr"],
+     "note": "The C library leaves these out. Nothing else stands in the way."
+    }
+   ]
+  },
+  {
+   "name": "Errors and logs",
+   "about": "Messages for people and for the system log",
+   "rows": [
+    {
+     "level": "full",
+     "members": ["closelog", "fmtmsg", "openlog", "setlogmask"],
+     "note": ""
+    },
+    {
+     "level": "different",
+     "members": ["syslog", "vsyslog"],
+     "note": "The message goes nowhere: there is no system log. With `LOG_PERROR` it is also printed."
+    },
+    {
+     "level": "none",
+     "members": ["warnx", "err", "warn", "errx", "vwarnx", "verr", "verrx", "vwarn"],
+     "note": "The C library leaves these out. Nothing else stands in the way."
+    }
+   ]
+  },
+  {
+   "name": "Text",
+   "about": "`string.h`, characters, patterns and options",
+   "rows": [
+    {
+     "level": "full",
+     "members": ["basename", "bcmp", "bcopy", "bzero", "explicit_bzero", "ffs", "ffsl", "ffsll", "getopt", "getopt_long", "getopt_long_only", "index", "isalnum", "isalnum_l", "isalpha", "isalpha_l", "isascii", "isblank", "isblank_l", "iscntrl", "iscntrl_l", "isdigit", "isdigit_l", "isgraph", "isgraph_l", "islower", "islower_l", "isprint", "isprint_l", "ispunct", "ispunct_l", "isspace", "isspace_l", "isupper", "isupper_l", "isxdigit", "isxdigit_l", "memccpy", "memchr", "memcmp", "memcpy", "memmem", "memmove", "mempcpy", "memrchr", "memset", "regcomp", "regerror", "regexec", "regfree", "rindex", "stpcpy", "stpncpy", "strcasecmp", "strcasecmp_l", "strcasestr", "strcat", "strchr", "strchrnul", "strcmp", "strcoll", "strcoll_l", "strcpy", "strcspn", "strdup", "strerror", "strerror_l", "strerror_r", "strlcat", "strlcpy", "strlen", "strncasecmp", "strncasecmp_l", "strncat", "strncmp", "strncpy", "strndup", "strnlen", "strpbrk", "strrchr", "strsep", "strsignal", "strspn", "strstr", "strtok", "strtok_r", "strverscmp", "strxfrm", "strxfrm_l", "swab", "toascii", "tolower", "tolower_l", "toupper", "toupper_l"],
+     "note": ""
+    },
+    {
+     "level": "none",
+     "members": ["wordexp", "wordfree"],
+     "note": "The C library leaves these out. Nothing else stands in the way."
+    }
+   ]
+  },
+  {
+   "name": "Languages and wide characters",
+   "about": "Translations, character sets and text of every language",
+   "rows": [
+    {
+     "level": "full",
+     "members": ["bindtextdomain", "btowc", "c16rtomb", "c32rtomb", "dcgettext", "dcngettext", "dgettext", "dngettext", "duplocale", "fgetwc", "fgetwc_unlocked", "fgetws", "fgetws_unlocked", "fputwc", "fputwc_unlocked", "fputws", "fputws_unlocked", "freelocale", "fwide", "fwprintf", "fwscanf", "gettext", "getwc", "getwc_unlocked", "getwchar", "getwchar_unlocked", "iconv", "iconv_close", "iconv_open", "iswalnum", "iswalnum_l", "iswalpha", "iswalpha_l", "iswblank", "iswblank_l", "iswcntrl", "iswcntrl_l", "iswctype", "iswctype_l", "iswdigit", "iswdigit_l", "iswgraph", "iswgraph_l", "iswlower", "iswlower_l", "iswprint", "iswprint_l", "iswpunct", "iswpunct_l", "iswspace", "iswspace_l", "iswupper", "iswupper_l", "iswxdigit", "iswxdigit_l", "localeconv", "mbrlen", "mbrtoc16", "mbrtoc32", "mbrtowc", "mbsinit", "mbsnrtowcs", "mbsrtowcs", "newlocale", "ngettext", "nl_langinfo", "nl_langinfo_l", "open_wmemstream", "putwc", "putwc_unlocked", "putwchar", "putwchar_unlocked", "setlocale", "strfmon", "strfmon_l", "swprintf", "swscanf", "textdomain", "towctrans", "towctrans_l", "towlower", "towlower_l", "towupper", "towupper_l", "ungetwc", "uselocale", "vfwprintf", "vfwscanf", "vswprintf", "vswscanf", "vwprintf", "vwscanf", "wcpcpy", "wcpncpy", "wcrtomb", "wcscasecmp", "wcscasecmp_l", "wcscat", "wcschr", "wcscmp", "wcscoll", "wcscoll_l", "wcscpy", "wcscspn", "wcsdup", "wcsftime", "wcsftime_l", "wcslen", "wcsncasecmp", "wcsncasecmp_l", "wcsncat", "wcsncmp", "wcsncpy", "wcsnlen", "wcsnrtombs", "wcspbrk", "wcsrchr", "wcsrtombs", "wcsspn", "wcsstr", "wcstod", "wcstof", "wcstok", "wcstol", "wcstold", "wcstoll", "wcstoul", "wcstoull", "wcswcs", "wcswidth", "wcsxfrm", "wcsxfrm_l", "wctob", "wctrans", "wctrans_l", "wctype", "wctype_l", "wcwidth", "wmemchr", "wmemcmp", "wmemcpy", "wmemmove", "wmemset", "wprintf", "wscanf"],
+     "note": ""
+    },
+    {
+     "level": "none",
+     "members": ["catopen", "catgets", "catclose"],
+     "note": "No message catalogues: `catopen` always fails with `ENOTSUP`, and `catgets` gives back the text it was handed."
+    },
+    {
+     "level": "none",
+     "members": ["bind_textdomain_codeset"],
+     "note": "The C library leaves these out. Nothing else stands in the way."
+    }
+   ]
+  },
+  {
+   "name": "Numbers, sorting and random",
+   "about": "The rest of `stdlib.h`, search trees and random bytes",
+   "rows": [
+    {
+     "level": "full",
+     "members": ["a64l", "abs", "arc4random", "arc4random_buf", "arc4random_uniform", "atof", "atoi", "atol", "atoll", "bsearch", "clearenv", "crypt", "crypt_r", "div", "drand48", "ecvt", "encrypt", "erand48", "fcvt", "gcvt", "getentropy", "getenv", "getrandom", "getsubopt", "hcreate", "hcreate_r", "hdestroy", "hdestroy_r", "hsearch", "hsearch_r", "imaxabs", "imaxdiv", "initstate", "insque", "jrand48", "l64a", "labs", "lcong48", "ldiv", "lfind", "llabs", "lldiv", "lrand48", "lsearch", "mblen", "mbstowcs", "mbtowc", "mrand48", "nrand48", "putenv", "qsort", "rand", "rand_r", "random", "remque", "secure_getenv", "seed48", "setenv", "setkey", "setstate", "srand", "srand48", "srandom", "strtod", "strtod_l", "strtof", "strtof_l", "strtoimax", "strtol", "strtold", "strtold_l", "strtoll", "strtoul", "strtoull", "strtoumax", "tdelete", "tdestroy", "tfind", "tsearch", "twalk", "unsetenv", "wcstoimax", "wcstombs", "wcstoumax", "wctomb"],
+     "note": ""
+    },
+    {
+     "level": "none",
+     "members": ["qsort_r"],
+     "note": "The C library leaves these out. Nothing else stands in the way."
+    }
+   ]
+  },
+  {
+   "name": "Maths",
+   "about": "`math.h`, `complex.h` and `fenv.h`",
+   "rows": [
+    {
+     "level": "full",
+     "members": ["acosf", "acosh", "acoshf", "acoshl", "acosl", "asin", "asinf", "asinh", "asinhf", "asinhl", "asinl", "atan", "atan2", "atan2f", "atan2l", "atanf", "atanh", "atanhf", "atanhl", "atanl", "cabs", "cabsf", "cabsl", "cacos", "cacosf", "cacosh", "cacoshf", "cacoshl", "cacosl", "carg", "cargf", "cargl", "casin", "casinf", "casinh", "casinhf", "casinhl", "casinl", "catan", "catanf", "catanh", "catanhf", "catanhl", "catanl", "cbrt", "cbrtf", "cbrtl", "ccos", "ccosf", "ccosh", "ccoshf", "ccoshl", "ccosl", "ceil", "ceilf", "ceill", "cexp", "cexpf", "cexpl", "cimag", "cimagf", "cimagl", "clog", "clogf", "clogl", "conj", "conjf", "conjl", "copysign", "copysignf", "copysignl", "cos", "cosf", "cosh", "coshf", "coshl", "cosl", "cpow", "cpowf", "cpowl", "cproj", "cprojf", "cprojl", "creal", "crealf", "creall", "csin", "csinf", "csinh", "csinhf", "csinhl", "csinl", "csqrt", "csqrtf", "csqrtl", "ctan", "ctanf", "ctanh", "ctanhf", "ctanhl", "ctanl", "drem", "dremf", "erf", "erfc", "erfcf", "erfcl", "erff", "erfl", "exp", "exp10", "exp10f", "exp10l", "exp2", "exp2f", "exp2l", "expf", "expl", "expm1", "expm1f", "expm1l", "fabs", "fabsf", "fabsl", "fdim", "fdimf", "fdiml", "finite", "finitef", "floor", "floorf", "floorl", "fma", "fmaf", "fmal", "fmax", "fmaxf", "fmaxl", "fmin", "fminf", "fminl", "fmod", "fmodf", "fmodl", "frexp", "frexpf", "frexpl", "hypot", "hypotf", "hypotl", "ilogb", "ilogbf", "ilogbl", "j0", "j0f", "j1", "j1f", "jn", "jnf", "ldexp", "ldexpf", "ldexpl", "lgamma", "lgamma_r", "lgammaf", "lgammaf_r", "lgammal", "lgammal_r", "llrint", "llrintf", "llrintl", "llround", "llroundf", "llroundl", "log", "log10", "log10f", "log10l", "log1p", "log1pf", "log1pl", "log2", "log2f", "log2l", "logb", "logbf", "logbl", "logf", "logl", "lrint", "lrintf", "lrintl", "lround", "lroundf", "lroundl", "modf", "modff", "modfl", "nan", "nanf", "nanl", "nearbyint", "nearbyintf", "nearbyintl", "nextafter", "nextafterf", "nextafterl", "nexttoward", "nexttowardf", "nexttowardl", "pow", "pow10", "pow10f", "pow10l", "powf", "powl", "remainder", "remainderf", "remainderl", "remquo", "remquof", "remquol", "rint", "rintf", "rintl", "round", "roundf", "roundl", "scalb", "scalbf", "scalbln", "scalblnf", "scalblnl", "scalbn", "scalbnf", "scalbnl", "significand", "significandf", "sin", "sincos", "sincosf", "sincosl", "sinf", "sinh", "sinhf", "sinhl", "sinl", "sqrt", "sqrtf", "sqrtl", "tan", "tanf", "tanh", "tanhf", "tanhl", "tanl", "tgamma", "tgammaf", "tgammal", "trunc", "truncf", "truncl", "y0", "y0f", "y1", "y1f", "yn", "ynf"],
+     "note": ""
+    },
+    {
+     "level": "different",
+     "members": ["feclearexcept", "feraiseexcept", "fetestexcept", "fegetround", "fesetround", "fegetenv", "fesetenv", "feholdexcept", "feupdateenv", "fegetexceptflag", "fesetexceptflag"],
+     "note": "WebAssembly rounds to the nearest number and raises no floating-point exceptions: these say yes and change nothing."
+    }
+   ]
+  },
+  {
+   "name": "Linux itself",
+   "about": "Calls that go round the C library, or exist on Linux only",
+   "rows": [
+    {
+     "level": "none",
+     "members": ["syscall", "prctl"],
+     "note": "The C library leaves these out. With `syscall` a program would still reach only what this page lists: there is no Linux kernel underneath."
+    },
+    {
+     "level": "none",
+     "members": ["ptrace", "clone", "personality", "process_vm_readv", "process_vm_writev", "arch_prctl"],
+     "note": "These change the computer itself or reach into another program, which no site may do."
+    }
+   ]
+  },
+  {
+   "name": "Running the computer",
+   "about": "Disks, clocks, drivers, containers and switching off",
+   "rows": [
+    {
+     "level": "none",
+     "members": ["chroot", "mount", "setns", "unshare", "ioperm", "umount2", "iopl", "capset", "capget", "klogctl", "sethostname", "umount", "reboot", "delete_module", "init_module", "swapoff", "swapon", "quotactl", "setdomainname", "settimeofday", "acct", "adjtime", "adjtimex", "clock_adjtime", "pivot_root", "stime"],
+     "note": "These change the computer itself or reach into another program, which no site may do."
+    }
+   ]
+  }
+ ],
+ "options": [
+  {
+   "name": "`open` flags",
+   "about": "How a file is opened",
+   "rows": [
+    {
+     "level": "full",
+     "members": ["O_APPEND", "O_CLOEXEC", "O_CREAT", "O_DSYNC", "O_EXCL", "O_NOCTTY", "O_NOFOLLOW", "O_NONBLOCK", "O_RDONLY", "O_RDWR", "O_RSYNC", "O_SYNC", "O_TRUNC", "O_WRONLY"],
+     "note": ""
+    },
+    {
+     "level": "none",
+     "members": ["O_NDELAY"],
+     "note": "Another name of `O_NONBLOCK`, which works. The headers do not name it, so a program that uses it does not compile."
+    },
+    {
+     "level": "none",
+     "members": ["O_ASYNC", "O_DIRECT", "O_LARGEFILE", "O_NOATIME", "O_PATH", "O_TMPFILE"],
+     "note": "The headers do not name them, so a program that uses one does not compile."
+    }
+   ]
+  },
+  {
+   "name": "`fcntl` commands",
+   "about": "Flags, copies and locks of an open file",
+   "rows": [
+    {
+     "level": "full",
+     "members": ["F_DUPFD", "F_DUPFD_CLOEXEC", "F_GETFD", "F_GETFL", "F_SETFD", "F_SETFL"],
+     "note": ""
+    },
+    {
+     "level": "none",
+     "members": ["F_GETLK", "F_OFD_GETLK", "F_OFD_SETLK", "F_OFD_SETLKW", "F_SETLK", "F_SETLKW"],
+     "note": "File locks. The headers do not name them, so a program that uses one does not compile."
+    },
+    {
+     "level": "none",
+     "members": ["F_GETLEASE", "F_GETOWN", "F_GETOWN_EX", "F_GETSIG", "F_GET_RW_HINT", "F_SETOWN_EX", "F_SETSIG", "F_SET_RW_HINT"],
+     "note": "The headers do not name them, so a program that uses one does not compile."
+    }
+   ]
+  },
+  {
+   "name": "`mmap`",
+   "about": "Kinds of mapped memory",
+   "rows": [
+    {
+     "level": "full",
+     "members": ["MAP_ANON", "MAP_ANONYMOUS", "MAP_DENYWRITE", "MAP_EXECUTABLE", "MAP_LOCKED", "MAP_NONBLOCK", "MAP_NORESERVE", "MAP_POPULATE", "MAP_PRIVATE", "MAP_SHARED", "MAP_STACK"],
+     "note": ""
+    },
+    {
+     "level": "full",
+     "items": ["A change to a shared file is seen by `read` after `msync`"],
+     "note": ""
+    },
+    {
+     "level": "none",
+     "members": ["MAP_32BIT"],
+     "note": "The headers do not name it, so a program that uses it does not compile."
+    },
+    {
+     "level": "none",
+     "members": ["MAP_GROWSDOWN", "MAP_SHARED_VALIDATE", "PROT_EXEC", "PROT_NONE"],
+     "note": "These answer `EINVAL`."
+    },
+    {
+     "level": "none",
+     "items": ["Two views of one shared file see each other's changes", "A change to a shared file is seen by `read` before `msync`"],
+     "note": "The changes wait for `msync`."
+    }
+   ]
+  },
+  {
+   "name": "Clocks",
+   "about": "What `clock_gettime` can read",
+   "rows": [
+    {
+     "level": "full",
+     "members": ["CLOCK_MONOTONIC", "CLOCK_PROCESS_CPUTIME_ID", "CLOCK_REALTIME", "CLOCK_THREAD_CPUTIME_ID"],
+     "note": ""
+    },
+    {
+     "level": "none",
+     "members": ["CLOCK_BOOTTIME", "CLOCK_BOOTTIME_ALARM", "CLOCK_MONOTONIC_COARSE", "CLOCK_MONOTONIC_RAW", "CLOCK_REALTIME_ALARM", "CLOCK_REALTIME_COARSE", "CLOCK_TAI"],
+     "note": "The headers do not name them, so a program that uses one does not compile."
+    }
+   ]
+  },
+  {
+   "name": "Signals",
+   "about": "A handler runs when the signal is raised",
+   "rows": [
+    {
+     "level": "full",
+     "members": ["SIGABRT", "SIGALRM", "SIGBUS", "SIGCHLD", "SIGCONT", "SIGFPE", "SIGHUP", "SIGILL", "SIGINT", "SIGIO", "SIGIOT", "SIGPIPE", "SIGPOLL", "SIGPROF", "SIGPWR", "SIGQUIT", "SIGSEGV", "SIGSTKFLT", "SIGSYS", "SIGTERM", "SIGTRAP", "SIGTSTP", "SIGTTIN", "SIGTTOU", "SIGURG", "SIGUSR1", "SIGUSR2", "SIGVTALRM", "SIGWINCH", "SIGXCPU", "SIGXFSZ"],
+     "note": ""
+    }
+   ]
+  },
+  {
+   "name": "`sigaction` flags",
+   "about": "How a handler runs",
+   "rows": [
+    {
+     "level": "full",
+     "members": ["SA_NOCLDSTOP", "SA_NOCLDWAIT", "SA_NODEFER", "SA_ONSTACK", "SA_RESETHAND", "SA_RESTART", "SA_SIGINFO"],
+     "note": ""
+    },
+    {
+     "level": "none",
+     "members": ["SA_NOMASK", "SA_ONESHOT"],
+     "note": "Older names of `SA_NODEFER` and `SA_RESETHAND`, which work. The headers do not name them, so a program that uses one does not compile."
+    }
+   ]
+  },
+  {
+   "name": "`epoll` flags",
+   "about": "What to wait for",
+   "rows": [
+    {
+     "level": "full",
+     "members": ["EPOLLERR", "EPOLLET", "EPOLLEXCLUSIVE", "EPOLLHUP", "EPOLLIN", "EPOLLMSG", "EPOLLONESHOT", "EPOLLOUT", "EPOLLPRI", "EPOLLRDBAND", "EPOLLRDHUP", "EPOLLRDNORM", "EPOLLWAKEUP", "EPOLLWRBAND", "EPOLLWRNORM"],
+     "note": ""
+    }
+   ]
+  },
+  {
+   "name": "Socket families",
+   "about": "The first argument of `socket`",
+   "rows": [
+    {
+     "level": "full",
+     "members": ["AF_INET", "AF_INET6", "AF_LOCAL", "AF_UNIX"],
+     "note": ""
+    },
+    {
+     "level": "none",
+     "members": ["AF_FILE"],
+     "note": "Another name of `AF_UNIX`, which works. The headers do not name it, so a program that uses it does not compile."
+    },
+    {
+     "level": "none",
+     "members": ["AF_APPLETALK", "AF_ATMPVC", "AF_ATMSVC", "AF_BLUETOOTH", "AF_KCM", "AF_NETLINK", "AF_PPPOX", "AF_QIPCRTR", "AF_ROUTE", "AF_SMC", "AF_VSOCK"],
+     "note": "The headers do not name them, so a program that uses one does not compile."
+    }
+   ]
+  },
+  {
+   "name": "Socket types",
+   "about": "Unix sockets beyond a plain stream",
+   "rows": [
+    {
+     "level": "full",
+     "items": ["`socketpair` of streams", "`socketpair` of datagrams"],
+     "note": ""
+    },
+    {
+     "level": "none",
+     "items": ["`SOCK_SEQPACKET` over `AF_UNIX`"],
+     "note": "Answers `ENOTSUP`."
+    }
+   ]
+  },
+  {
+   "name": "General socket options",
+   "about": "`SOL_SOCKET`",
+   "rows": [
+    {
+     "level": "full",
+     "members": ["SO_ACCEPTCONN", "SO_BROADCAST", "SO_DONTROUTE", "SO_ERROR", "SO_KEEPALIVE", "SO_LINGER", "SO_OOBINLINE", "SO_PROTOCOL", "SO_RCVBUF", "SO_RCVTIMEO", "SO_REUSEADDR", "SO_REUSEPORT", "SO_SNDBUF", "SO_SNDTIMEO", "SO_TYPE"],
+     "note": "The host keeps the buffer sizes and `SO_BROADCAST`, and they change nothing on the network."
+    },
+    {
+     "level": "none",
+     "members": ["SO_BUSY_POLL", "SO_PRIORITY"],
+     "note": "Only tune speed: a program loses nothing else without them. The headers do not name them, so a program that uses one does not compile."
+    },
+    {
+     "level": "none",
+     "members": ["SO_RCVLOWAT", "SO_SNDLOWAT"],
+     "note": "The host keeps these already, but the C library does not pass them on. Reading and setting them answers `ENOPROTOOPT`."
+    },
+    {
+     "level": "none",
+     "members": ["SO_BINDTODEVICE"],
+     "note": "To have an effect it would need a function that `window.orivon` does not have. Reading and setting it answers `ENOPROTOOPT`."
+    },
+    {
+     "level": "none",
+     "members": ["SO_BINDTOIFINDEX"],
+     "note": "To have an effect it would need a function that `window.orivon` does not have. The headers do not name it, so a program that uses it does not compile."
+    },
+    {
+     "level": "none",
+     "members": ["SO_ATTACH_FILTER"],
+     "note": "Not for a site: filtering packets. Reading and setting it answers `ENOPROTOOPT`."
+    },
+    {
+     "level": "none",
+     "members": ["SO_GET_FILTER", "SO_LOCK_FILTER"],
+     "note": "Not for a site: filtering packets. The headers do not name them, so a program that uses one does not compile."
+    },
+    {
+     "level": "none",
+     "members": ["SO_BPF_EXTENSIONS", "SO_BSDCOMPAT", "SO_CNX_ADVICE", "SO_COOKIE", "SO_DEBUG", "SO_DOMAIN", "SO_INCOMING_NAPI_ID", "SO_MAX_PACING_RATE", "SO_MEMINFO", "SO_NOFCS", "SO_NO_CHECK", "SO_PEEK_OFF", "SO_PEERCRED", "SO_RXQ_OVFL", "SO_SELECT_ERR_QUEUE", "SO_TIMESTAMP", "SO_TIMESTAMPING", "SO_TIMESTAMPNS", "SO_TXTIME", "SO_WIFI_STATUS", "SO_ZEROCOPY"],
+     "note": "The headers do not name them, so a program that uses one does not compile."
+    },
+    {
+     "level": "none",
+     "members": ["SO_INCOMING_CPU", "SO_MARK"],
+     "note": "Reading and setting them answers `ENOPROTOOPT`."
+    }
+   ]
+  },
+  {
+   "name": "IPv4 options",
+   "about": "`IPPROTO_IP`",
+   "rows": [
+    {
+     "level": "none",
+     "members": ["IP_MULTICAST_LOOP", "IP_MULTICAST_TTL", "IP_TTL"],
+     "note": "The host keeps these already, but the C library does not pass them on. Reading them answers `ENOPROTOOPT`, setting them `ENOSYS`."
+    },
+    {
+     "level": "none",
+     "members": ["IP_MTU_DISCOVER", "IP_MULTICAST_IF", "IP_TOS"],
+     "note": "To have an effect it would need a function that `window.orivon` does not have. Reading them answers `ENOPROTOOPT`, setting them `ENOSYS`."
+    },
+    {
+     "level": "none",
+     "members": ["IP_HDRINCL", "IP_TRANSPARENT"],
+     "note": "Not for a site: writing raw headers, and answering for another address. Reading them answers `ENOPROTOOPT`, setting them `ENOSYS`."
+    },
+    {
+     "level": "none",
+     "members": ["IP_BIND_ADDRESS_NO_PORT", "IP_CHECKSUM", "IP_FREEBIND", "IP_MINTTL", "IP_MULTICAST_ALL", "IP_NODEFRAG", "IP_OPTIONS", "IP_ORIGDSTADDR", "IP_PASSSEC", "IP_PKTINFO", "IP_RECVERR", "IP_RECVERR_RFC4884", "IP_RECVFRAGSIZE", "IP_RECVOPTS", "IP_RECVORIGDSTADDR", "IP_RECVRETOPTS", "IP_RECVTOS", "IP_RECVTTL", "IP_RETOPTS", "IP_ROUTER_ALERT", "IP_UNICAST_IF"],
+     "note": "Reading them answers `ENOPROTOOPT`, setting them `ENOSYS`."
+    },
+    {
+     "level": "none",
+     "members": ["IP_ADD_MEMBERSHIP", "IPV6_JOIN_GROUP"],
+     "note": "Joining a multicast group fails with `ENODEV`: a site cannot receive what is sent to a group. Programs that look for devices on the local network find none."
+    }
+   ]
+  },
+  {
+   "name": "IPv6 options",
+   "about": "`IPPROTO_IPV6`",
+   "rows": [
+    {
+     "level": "full",
+     "members": ["IPV6_V6ONLY"],
+     "note": ""
+    },
+    {
+     "level": "none",
+     "members": ["IPV6_MULTICAST_LOOP", "IPV6_UNICAST_HOPS"],
+     "note": "The host keeps these already, but the C library does not pass them on. Reading them answers `ENOPROTOOPT`, setting them `ENOSYS`."
+    },
+    {
+     "level": "none",
+     "members": ["IPV6_DONTFRAG", "IPV6_MTU_DISCOVER", "IPV6_MULTICAST_HOPS", "IPV6_MULTICAST_IF", "IPV6_RECVPATHMTU", "IPV6_TCLASS"],
+     "note": "To have an effect it would need a function that `window.orivon` does not have. Reading them answers `ENOPROTOOPT`, setting them `ENOSYS`."
+    },
+    {
+     "level": "none",
+     "members": ["IPV6_TRANSPARENT"],
+     "note": "Not for a site: writing raw headers, and answering for another address. Reading it answers `ENOPROTOOPT`, setting it `ENOSYS`."
+    },
+    {
+     "level": "none",
+     "members": ["IPV6_2292DSTOPTS", "IPV6_2292HOPLIMIT", "IPV6_2292HOPOPTS", "IPV6_2292PKTINFO", "IPV6_2292PKTOPTIONS", "IPV6_2292RTHDR", "IPV6_ADDR_PREFERENCES", "IPV6_AUTOFLOWLABEL", "IPV6_DSTOPTS", "IPV6_FREEBIND", "IPV6_HOPOPTS", "IPV6_MINHOPCOUNT", "IPV6_MULTICAST_ALL", "IPV6_ORIGDSTADDR", "IPV6_RECVDSTOPTS", "IPV6_RECVERR", "IPV6_RECVFRAGSIZE", "IPV6_RECVHOPLIMIT", "IPV6_RECVHOPOPTS", "IPV6_RECVORIGDSTADDR", "IPV6_RECVPKTINFO", "IPV6_RECVRTHDR", "IPV6_RECVTCLASS", "IPV6_ROUTER_ALERT", "IPV6_ROUTER_ALERT_ISOLATE", "IPV6_RTHDR", "IPV6_RTHDRDSTOPTS", "IPV6_RXDSTOPTS", "IPV6_RXHOPOPTS", "IPV6_UNICAST_IF"],
+     "note": "Reading them answers `ENOPROTOOPT`, setting them `ENOSYS`."
+    }
+   ]
+  },
+  {
+   "name": "TCP options",
+   "about": "`IPPROTO_TCP`",
+   "rows": [
+    {
+     "level": "full",
+     "members": ["TCP_NODELAY"],
+     "note": ""
+    },
+    {
+     "level": "none",
+     "members": ["TCP_CONGESTION", "TCP_CORK", "TCP_FASTOPEN", "TCP_NOTSENT_LOWAT", "TCP_QUICKACK"],
+     "note": "Only tune speed: a program loses nothing else without them. Reading them answers `ENOPROTOOPT`, setting them `ENOSYS`."
+    },
+    {
+     "level": "none",
+     "members": ["TCP_KEEPCNT", "TCP_KEEPIDLE", "TCP_KEEPINTVL"],
+     "note": "To have an effect it would need a function that `window.orivon` does not have. Reading them answers `ENOPROTOOPT`, setting them `ENOSYS`."
+    },
+    {
+     "level": "none",
+     "members": ["TCP_REPAIR"],
+     "note": "Not for a site: taking over a running connection. Reading it answers `ENOPROTOOPT`, setting it `ENOSYS`."
+    },
+    {
+     "level": "none",
+     "members": ["TCP_CC_INFO", "TCP_CM_INQ", "TCP_DEFER_ACCEPT", "TCP_FASTOPEN_CONNECT", "TCP_FASTOPEN_KEY", "TCP_FASTOPEN_NO_COOKIE", "TCP_INFO", "TCP_INQ", "TCP_LINGER2", "TCP_MAXSEG", "TCP_SAVED_SYN", "TCP_SAVE_SYN", "TCP_THIN_DUPACK", "TCP_THIN_LINEAR_TIMEOUTS", "TCP_TIMESTAMP", "TCP_TX_DELAY", "TCP_ULP", "TCP_USER_TIMEOUT", "TCP_WINDOW_CLAMP", "TCP_ZEROCOPY_RECEIVE"],
+     "note": "Reading them answers `ENOPROTOOPT`, setting them `ENOSYS`."
+    }
+   ]
+  },
+  {
+   "name": "UDP options",
+   "about": "`IPPROTO_UDP`",
+   "rows": [
+    {
+     "level": "none",
+     "members": ["UDP_CORK", "UDP_ENCAP", "UDP_GRO", "UDP_NO_CHECK6_RX", "UDP_NO_CHECK6_TX", "UDP_SEGMENT"],
+     "note": "Reading them answers `ENOPROTOOPT`, setting them `ENOSYS`."
+    }
+   ]
+  },
+  {
+   "name": "Receive flags",
+   "about": "The last argument of `recv`",
+   "rows": [
+    {
+     "level": "full",
+     "members": ["MSG_BATCH", "MSG_CMSG_CLOEXEC", "MSG_CONFIRM", "MSG_CTRUNC", "MSG_DONTROUTE", "MSG_DONTWAIT", "MSG_EOR", "MSG_FASTOPEN", "MSG_FIN", "MSG_MORE", "MSG_NOSIGNAL", "MSG_PEEK", "MSG_PROXY", "MSG_RST", "MSG_SYN", "MSG_TRUNC", "MSG_WAITALL", "MSG_WAITFORONE", "MSG_ZEROCOPY"],
+     "note": "Every flag is accepted. Not each was checked for its effect."
+    }
+   ]
+  },
+  {
+   "name": "Send flags",
+   "about": "The last argument of `send`",
+   "rows": [
+    {
+     "level": "full",
+     "members": ["MSG_BATCH", "MSG_CMSG_CLOEXEC", "MSG_CONFIRM", "MSG_CTRUNC", "MSG_DONTROUTE", "MSG_DONTWAIT", "MSG_EOR", "MSG_FASTOPEN", "MSG_FIN", "MSG_MORE", "MSG_NOSIGNAL", "MSG_PEEK", "MSG_PROXY", "MSG_RST", "MSG_SYN", "MSG_TRUNC", "MSG_WAITALL", "MSG_WAITFORONE", "MSG_ZEROCOPY"],
+     "note": "Every flag is accepted. Not each was checked for its effect."
+    }
+   ]
+  },
+  {
+   "name": "Control data",
+   "about": "What `sendmsg` and `recvmsg` carry beside the bytes",
+   "rows": [
+    {
+     "level": "none",
+     "members": ["cmsghdr"],
+     "note": "Not in the headers. Passing an open file to another program, and reading the address or the time to live of a datagram, do not compile."
+    }
+   ]
+  },
+  {
+   "name": "`ioctl` requests",
+   "about": "On a pipe or a UDP socket",
+   "rows": [
+    {
+     "level": "full",
+     "members": ["FIONBIO", "FIONREAD"],
+     "note": "Requests to a terminal were not tested on a real one."
+    },
+    {
+     "level": "none",
+     "members": ["FIOASYNC", "FIOCLEX", "FIONCLEX", "SIOCGIFBR", "SIOCGIFCONF", "SIOCGPGRP", "TIOCINQ"],
+     "note": "The headers do not name them, so a program that uses one does not compile."
+    }
+   ]
+  }
+ ],
+ "behaviour": [
+  {
+   "name": "Files",
+   "about": "What a file keeps, and what a lock or a link does",
+   "rows": [
+    {
+     "level": "full",
+     "items": ["A file belongs to the user the program runs as", "Every file has an inode number of its own", "Symbolic links", "A deleted file stays usable while it is open", "A file can be renamed over one that is open", "The modification time can be set and read back", "`Name` and `name` are two files"],
+     "note": ""
+    },
+    {
+     "level": "different",
+     "items": ["The mode given to `open` is not kept", "`chmod` changes nothing", "`chmod 000` does not block access", "`access` with `X_OK` says yes to a file that is not a program", "`umask` does not apply", "The space a file takes (`st_blocks`) reads 0"],
+     "note": ""
+    },
+    {
+     "level": "none",
+     "items": ["Hard links on the site's files (they work in `/dev/shm`)", "Finding the holes of a file with `SEEK_HOLE`", "The free space, from `statvfs`", "Locking a file with `lockf`"],
+     "note": ""
+    }
+   ]
+  },
+  {
+   "name": "Users",
+   "about": "Looking up who runs the program",
+   "rows": [
+    {
+     "level": "none",
+     "items": ["The name and home folder of the user, from `getpwuid`", "The user `root`, from `getpwnam`", "The name of the group, from `getgrgid`"],
+     "note": "They work once the site ships `/etc/passwd` and `/etc/group`."
+    }
+   ]
+  },
+  {
+   "name": "The computer",
+   "about": "What a program can find out about it",
+   "rows": [
+    {
+     "level": "full",
+     "items": ["A host name", "The system's name and version, from `uname`", "The number of processors", "The most files a program may open, from `getrlimit`", "Setting a limit with `setrlimit`"],
+     "note": ""
+    },
+    {
+     "level": "none",
+     "items": ["How much memory the computer has", "How much memory the program has used, from `getrusage`"],
+     "note": ""
+    }
+   ]
+  },
+  {
+   "name": "Network",
+   "about": "Names, datagrams and Unix sockets",
+   "rows": [
+    {
+     "level": "full",
+     "items": ["`localhost` has an address", "The port of a service by its name", "The name behind an address", "A datagram of 60 KB arrives whole", "A UDP socket can be tied to one sender with `connect`"],
+     "note": ""
+    },
+    {
+     "level": "none",
+     "items": ["A Unix socket with a path, which another program connects to", "Passing an open file to another program over a socket"],
+     "note": ""
+    }
+   ]
+  },
+  {
+   "name": "Threads",
+   "about": "Threads, locks and semaphores",
+   "rows": [
+    {
+     "level": "full",
+     "items": ["Starting a thread and waiting for it", "A thread with a stack of 64 MB", "Naming a thread (accepted, not kept)", "Asking for a robust lock (accepted, no effect)", "Asking for a lock that passes on priority (accepted, no effect)", "A lock shared between programs", "A semaphore with a name"],
+     "note": ""
+    },
+    {
+     "level": "none",
+     "items": ["Cancelling a thread with `pthread_cancel`"],
+     "note": "A thread that sleeps or waits is never ended, so joining it waits for ever, here and under Wasmer. One that only checks for the cancel ends the whole program, with status 161."
+    }
+   ]
+  },
+  {
+   "name": "Memory",
+   "about": "Sizes, and what a bad pointer does",
+   "rows": [
+    {
+     "level": "full",
+     "items": ["Memory shared by name, with `shm_open`", "Allocating 3 GB at once", "Times past the year 2038 (`time_t` has 64 bits)", "Files over 4 GB (`off_t` has 64 bits)"],
+     "note": ""
+    },
+    {
+     "level": "different",
+     "items": ["A pointer has 32 bits", "`long` has 32 bits", "Reading a null pointer gives a value instead of a crash"],
+     "note": ""
+    }
+   ]
+  },
+  {
+   "name": "Signals",
+   "about": "What interrupts a program",
+   "rows": [
+    {
+     "level": "full",
+     "items": ["Holding a signal back and finding it waiting", "`SIGPIPE` when nobody reads a pipe"],
+     "note": ""
+    },
+    {
+     "level": "different",
+     "items": ["A sleep goes on after a signal instead of ending early"],
+     "note": ""
+    },
+    {
+     "level": "none",
+     "items": ["A handler for `SIGSEGV` on a bad pointer", "A timer that fires once, with `setitimer`", "`alarm`", "A stack of its own for a handler, with `sigaltstack`"],
+     "note": ""
+    }
+   ]
+  },
+  {
+   "name": "Processes",
+   "about": "Groups, sessions and the shell",
+   "rows": [
+    {
+     "level": "full",
+     "items": ["Asking whether a program is alive, with `kill(pid, 0)`", "`system` says there is a shell (put one at `/bin/sh.wasm`)"],
+     "note": ""
+    },
+    {
+     "level": "none",
+     "items": ["Sessions, with `setsid` and `getsid`", "Process groups, with `getpgrp`"],
+     "note": ""
+    }
+   ]
+  },
+  {
+   "name": "Terminal, text and time",
+   "about": "Languages, character sets and the clock",
+   "rows": [
+    {
+     "level": "full",
+     "items": ["A UTF-8 locale", "Turning Latin-1 into UTF-8 with `iconv`"],
+     "note": ""
+    },
+    {
+     "level": "different",
+     "items": ["`tcgetattr` answers for a pipe, where Linux says it is not a terminal", "Local time is UTC: the computer's time zone is not known"],
+     "note": ""
+    }
+   ]
+  }
+ ],
+ "paths": [
+  {
+   "name": "Devices",
+   "about": "`/dev`",
+   "rows": [
+    {
+     "level": "full",
+     "members": ["/dev/null", "/dev/zero", "/dev/urandom", "/dev/tty", "/dev/stdin", "/dev/fd/0", "/dev/shm/"],
+     "note": ""
+    },
+    {
+     "level": "none",
+     "members": ["/dev/ptmx"],
+     "note": "The code that runs the program has no answer for this one."
+    }
+   ]
+  },
+  {
+   "name": "The system as files",
+   "about": "`/proc` and `/sys`",
+   "rows": [
+    {
+     "level": "full",
+     "members": ["/proc/self/exe", "/proc/self/fd/0"],
+     "note": ""
+    },
+    {
+     "level": "none",
+     "members": ["/proc/self/maps", "/proc/self/status", "/proc/self/cmdline", "/proc/cpuinfo", "/proc/meminfo", "/proc/stat", "/proc/mounts", "/proc/net/route", "/sys/class/net"],
+     "note": "The code that runs the program has no answer for these."
+    }
+   ]
+  },
+  {
+   "name": "Temporary files",
+   "about": "`/tmp`",
+   "rows": [
+    {
+     "level": "full",
+     "members": ["/tmp"],
+     "note": ""
+    }
+   ]
+  },
+  {
+   "name": "Settings, programs and data",
+   "about": "`/etc`, `/bin` and `/usr`",
+   "rows": [
+    {
+     "level": "none",
+     "members": ["/etc/passwd", "/etc/hosts", "/etc/resolv.conf", "/etc/services", "/etc/localtime", "/etc/os-release", "/etc/ssl/certs/ca-certificates.crt", "/etc/machine-id", "/usr/share/zoneinfo/Europe/Rome", "/usr/share/fonts", "/bin/sh", "/usr/bin/env"],
+     "note": "Not there until the site puts them there, at the same path."
+    }
+   ]
+  }
+ ],
+ "headers": [
+  {
+   "name": "System",
+   "about": "`sys/`",
+   "rows": [
+    {
+     "level": "full",
+     "members": ["sys/dir.h", "sys/epoll.h", "sys/errno.h", "sys/eventfd.h", "sys/fcntl.h", "sys/file.h", "sys/ioctl.h", "sys/mman.h", "sys/param.h", "sys/poll.h", "sys/random.h", "sys/reg.h", "sys/resource.h", "sys/select.h", "sys/sendfile.h", "sys/signal.h", "sys/socket.h", "sys/stat.h", "sys/statvfs.h", "sys/stropts.h", "sys/syscall.h", "sys/sysinfo.h", "sys/timeb.h", "sys/time.h", "sys/times.h", "sys/timex.h", "sys/ttydefaults.h", "sys/types.h", "sys/uio.h", "sys/un.h", "sys/utsname.h", "sys/wait.h"],
+     "note": ""
+    },
+    {
+     "level": "none",
+     "members": ["sys/acct.h", "sys/auxv.h", "sys/cachectl.h", "sys/fanotify.h", "sys/fsuid.h", "sys/inotify.h", "sys/io.h", "sys/ipc.h", "sys/kd.h", "sys/klog.h", "sys/membarrier.h", "sys/mount.h", "sys/msg.h", "sys/mtio.h", "sys/personality.h", "sys/prctl.h", "sys/procfs.h", "sys/ptrace.h", "sys/quota.h", "sys/reboot.h", "sys/sem.h", "sys/shm.h", "sys/signalfd.h", "sys/soundcard.h", "sys/statfs.h", "sys/swap.h", "sys/syslog.h", "sys/sysmacros.h", "sys/termios.h", "sys/timerfd.h", "sys/ucontext.h", "sys/user.h", "sys/vfs.h", "sys/vt.h", "sys/xattr.h"],
+     "note": "A program that includes one does not compile."
+    }
+   ]
+  },
+  {
+   "name": "Network",
+   "about": "`arpa/`, `net/`, `netinet/` and `netpacket/`",
+   "rows": [
+    {
+     "level": "full",
+     "members": ["arpa/ftp.h", "arpa/inet.h", "arpa/nameser_compat.h", "arpa/nameser.h", "arpa/telnet.h", "arpa/tftp.h", "net/if.h", "netinet/icmp6.h", "netinet/igmp.h", "netinet/in.h", "netinet/in_systm.h", "netinet/ip6.h", "netinet/ip.h", "netinet/ip_icmp.h", "netinet/tcp.h", "netinet/udp.h", "netpacket/packet.h"],
+     "note": ""
+    },
+    {
+     "level": "none",
+     "members": ["net/ethernet.h", "net/if_arp.h", "netinet/ether.h", "netinet/if_ether.h", "net/route.h"],
+     "note": "A program that includes one does not compile."
+    }
+   ]
+  },
+  {
+   "name": "Disks",
+   "about": "`scsi/`",
+   "rows": [
+    {
+     "level": "none",
+     "members": ["scsi/scsi.h", "scsi/scsi_ioctl.h", "scsi/sg.h"],
+     "note": "A program that includes one does not compile."
+    }
+   ]
+  },
+  {
+   "name": "Everything else",
+   "about": "C, POSIX and the rest",
+   "rows": [
+    {
+     "level": "full",
+     "members": ["alloca.h", "ar.h", "assert.h", "byteswap.h", "complex.h", "cpio.h", "crypt.h", "ctype.h", "dirent.h", "dlfcn.h", "elf.h", "endian.h", "err.h", "errno.h", "fcntl.h", "features.h", "fenv.h", "float.h", "fmtmsg.h", "fnmatch.h", "ftw.h", "getopt.h", "glob.h", "grp.h", "iconv.h", "ifaddrs.h", "inttypes.h", "iso646.h", "langinfo.h", "libgen.h", "libintl.h", "limits.h", "locale.h", "malloc.h", "math.h", "memory.h", "monetary.h", "mqueue.h", "netdb.h", "nl_types.h", "paths.h", "poll.h", "pthread.h", "pwd.h", "regex.h", "sched.h", "search.h", "semaphore.h", "setjmp.h", "shadow.h", "signal.h", "spawn.h", "stdalign.h", "stdbool.h", "stdc-predef.h", "stdint.h", "stdio_ext.h", "stdio.h", "stdlib.h", "stdnoreturn.h", "string.h", "strings.h", "stropts.h", "syscall.h", "sysexits.h", "syslog.h", "tar.h", "termios.h", "tgmath.h", "threads.h", "time.h", "uchar.h", "unistd.h", "utime.h", "values.h", "wait.h", "wchar.h", "wctype.h"],
+     "note": ""
+    },
+    {
+     "level": "none",
+     "members": ["aio.h", "lastlog.h", "link.h", "mntent.h", "pty.h", "resolv.h", "ucontext.h", "ulimit.h", "utmp.h", "utmpx.h", "wordexp.h"],
+     "note": "A program that includes one does not compile."
+    }
+   ]
+  }
+ ],
+ "spawn": [
+  {
+   "name": "Options",
+   "about": "The third argument of `spawn`",
+   "rows": [
+    {
+     "level": "full",
+     "members": ["cwd", "env", "argv0", "signal", "timeout", "killSignal", "maxBuffer", "encoding"],
+     "note": ""
+    },
+    {
+     "level": "partial",
+     "members": ["stdio"],
+     "note": "`'pipe'`, `'ignore'` and `'inherit'`, for the first three entries. Entries past the third are dropped without an error, and `'overlapped'` acts as `'pipe'`."
+    },
+    {
+     "level": "different",
+     "members": ["detached", "windowsHide", "windowsVerbatimArguments", "execArgv"],
+     "note": "Accepted, and change nothing. `execArgv` is an option of `fork`."
+    },
+    {
+     "level": "none",
+     "members": ["shell", "uid", "gid"],
+     "note": "Refused with an error, as are three values of `stdio`: a file descriptor, a stream, and `'ipc'` for a program that is not JavaScript."
+    }
+   ]
+  },
+  {
+   "name": "The child",
+   "about": "What `spawn` gives back",
+   "rows": [
+    {
+     "level": "different",
+     "members": ["child.ref()", "child.unref()"],
+     "note": "Do nothing: a child lives as long as the site's page."
+    },
+    {
+     "level": "none",
+     "members": ["child[Symbol.dispose]"],
+     "note": "Not there, so `using child = spawn(...)` fails."
+    }
+   ]
+  },
+  {
+   "name": "Node itself",
+   "about": "Starting Node as a program",
+   "rows": [
+    {
+     "level": "none",
+     "members": ["spawn('node', ...)"],
+     "note": "Fails with `ENOENT`. `fork` runs a JavaScript file instead."
+    }
+   ]
+  }
+ ]
+}

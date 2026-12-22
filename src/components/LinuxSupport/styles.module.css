@@ -1,0 +1,104 @@
+/* What the parts of the page add to the look of the support tables (NodeSupport/styles.module.css). */
+
+/* ---------- Overview: the line of a support table, as a link ---------- */
+.part {
+  display: grid;
+  grid-template-columns: minmax(15.5rem, 1.1fr) minmax(6rem, 1fr) auto;
+  gap: 1rem;
+  align-items: center;
+  padding: 0.7rem 1rem;
+  color: var(--orv-ink);
+}
+
+/* The counts of a whole part run to four figures. */
+.part > :last-child {
+  grid-auto-columns: 3.75rem;
+}
+
+.part + .part {
+  border-top: 1px solid var(--orv-line);
+}
+
+.part:hover {
+  background: var(--orv-surface);
+  color: var(--orv-ink);
+  text-decoration: none;
+}
+
+.part:focus-visible {
+  outline: 3px solid var(--orv-focus);
+  outline-offset: -3px;
+}
+
+/* ---------- Limits ---------- */
+.limit + .limit {
+  border-top: 1px solid var(--orv-line);
+}
+
+.limit > div {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.limitName {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.6rem;
+  margin: 0;
+  padding: 0.85rem 1rem 0;
+  font-weight: 600;
+}
+
+.limitName span {
+  font-weight: 400;
+}
+
+/* ---------- Look up ---------- */
+.input {
+  display: block;
+  width: 100%;
+  padding: 0.75rem 0.9rem;
+  resize: vertical;
+  border: 1px solid var(--orv-line);
+  border-radius: var(--orv-radius-card);
+  background: var(--orv-code-bg);
+  color: var(--orv-code-ink);
+  font-family: var(--orv-font-mono);
+  font-size: 0.86rem;
+  line-height: 1.5;
+}
+
+.input:focus-visible {
+  outline: 3px solid var(--orv-focus);
+  outline-offset: 1px;
+}
+
+.summary {
+  margin: 0.8rem 0 0.6rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.unknown {
+  margin: 0.8rem 0 0;
+  font-size: 0.92rem;
+  color: var(--orv-ink-dim);
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 720px) {
+  /* Heavier than the site's own rule for the cells of a table. */
+  table.reasons tr > :is(th, td) {
+    padding: 0.55rem 0.5rem !important;
+    overflow-wrap: anywhere;
+  }
+
+  .part {
+    grid-template-columns: 1fr auto;
+  }
+
+  .part > :nth-child(2) {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}

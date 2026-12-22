@@ -5,16 +5,8 @@ import styles from './styles.module.css';
 
 const STATUS = Object.fromEntries(STATUSES.map((s) => [s.key, s]));
 
-// What each status means on the WASIX page. No row of its table is `security`.
-const WASIX_STATUSES = [
-  {key: 'full', means: 'Works as WASIX and WASI say it does.'},
-  {key: 'partial', means: 'Works, with a limit you will hit. The note says which.'},
-  {key: 'different', means: 'Runs, but not the way other runtimes do it. The note says how.'},
-  {key: 'none', means: 'Not there: a program that needs it does not start. Where the note names an error, the function is there and always fails with it.'},
-];
-
 // `code` between backticks, the rest as text.
-function Rich({text}) {
+export function Rich({text}) {
   if (!text) return null;
   return text.split('`').map((part, i) => (i % 2 ? <code key={i}>{part}</code> : part));
 }
@@ -60,7 +52,7 @@ function Icon({status}) {
   );
 }
 
-function Badge({status}) {
+export function Badge({status}) {
   return (
     <span className={styles.badge}>
       <Icon status={status} />
@@ -69,7 +61,7 @@ function Badge({status}) {
   );
 }
 
-function Legend({statuses}) {
+export function Legend({statuses}) {
   return (
     <ul className={styles.legend}>
       {statuses.map((s) => (
@@ -82,18 +74,22 @@ function Legend({statuses}) {
   );
 }
 
-function Names({names}) {
+// `uses`, where a table has it, counts the programs that call a function.
+export function Names({names, uses = {}}) {
   return (
     <span className={styles.names}>
       {names.map((n) => (
-        <code key={n}>{n}</code>
+        <code key={n}>
+          {n}
+          {uses[n] && <span className={styles.uses}>{uses[n]}</span>}
+        </code>
       ))}
     </span>
   );
 }
 
 // The split of one module as a thin bar. The counts beside it carry the figures.
-function Bar({counts, total}) {
+export function Bar({counts, total}) {
   return (
     <span className={styles.bar} aria-hidden="true">
       {STATUSES.filter((s) => counts[s.key] > 0).map((s) => (
@@ -108,11 +104,11 @@ function Bar({counts, total}) {
   );
 }
 
-// One column per status, so the same status lines up from row to row.
-function Counts({counts}) {
+// One column per status, so the same status lines up from row to row. A table without a status leaves it out.
+export function Counts({counts, without}) {
   return (
     <span className={styles.counts}>
-      {STATUSES.map((s) =>
+      {STATUSES.filter((s) => s.key !== without).map((s) =>
         counts[s.key] > 0 ? (
           <span key={s.key} className={styles.count} title={s.label}>
             <Icon status={s.key} />
@@ -127,7 +123,65 @@ function Counts({counts}) {
   );
 }
 
-/* One line per module. Open one to read its functions. */
+// How many functions a list of rows holds, by status.
+export function countRows(rows) {
+  return countByStatus(rows.flatMap((row) => (row.names ?? row.items).map(() => ({status: row.status}))));
+}
+
+/* The rows of a line that is open: {status, names or items, note}. `items` are sentences. */
+export function Rows({rows, uses}) {
+  return (
+    <div className={styles.rows}>
+      {rows.map((row, i) => (
+        <div key={i} className={styles.row}>
+          {/* The status is named once for a run of rows that share it. */}
+          {i > 0 && rows[i - 1].status === row.status ? <span className={styles.same} /> : <Badge status={row.status} />}
+          <div>
+            {row.names && <Names names={row.names} uses={uses} />}
+            {row.items && (
+              <ul className={styles.items}>
+                {row.items.map((item) => (
+                  <li key={item}>
+                    <Rich text={item} />
+                  </li>
+                ))}
+              </ul>
+            )}
+            {row.note && (
+              <p className={styles.note}>
+                <Rich text={row.note} />
+              </p>
+            )}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/* One line of a list. Open it to read its functions. */
+export function Topic({title, about, rows, uses, without}) {
+  const counts = countRows(rows);
+  return (
+    <details className={styles.module}>
+      <summary>
+        <span className={styles.moduleName}>
+          {title}
+          {about && (
+            <span className={styles.about}>
+              <Rich text={about} />
+            </span>
+          )}
+        </span>
+        <Bar counts={counts} total={Object.values(counts).reduce((a, b) => a + b)} />
+        <Counts counts={counts} without={without} />
+      </summary>
+      <Rows rows={rows} uses={uses} />
+    </details>
+  );
+}
+
+/* One line per module. */
 function RuntimeModules({runtime}) {
   return (
     <>
@@ -135,42 +189,15 @@ function RuntimeModules({runtime}) {
         {runtime.label} <span className={styles.runtimeVersion}>{runtime.version}</span>
       </p>
       <div className={styles.modules}>
-        {runtime.modules.map((mod) => {
-          const records = mod.rows.flatMap((row) => namesOf(row).map(() => ({status: row[0]})));
-          const counts = countByStatus(records);
-          return (
-            <details key={mod.name} className={styles.module}>
-              <summary>
-                <span className={styles.moduleName}>
-                  {runtime.topics ? mod.name : <code>{mod.name}</code>}
-                  {mod.about && (
-                    <span className={styles.about}>
-                      <Rich text={mod.about} />
-                    </span>
-                  )}
-                </span>
-                <Bar counts={counts} total={records.length} />
-                <Counts counts={counts} />
-              </summary>
-              <div className={styles.rows}>
-                {mod.rows.map((row, i) => (
-                  <div key={i} className={styles.row}>
-                    {/* The status is named once for a run of rows that share it. */}
-                    {i > 0 && mod.rows[i - 1][0] === row[0] ? <span className={styles.same} /> : <Badge status={row[0]} />}
-                    <div>
-                      <Names names={namesOf(row)} />
-                      {row[2] && (
-                        <p className={styles.note}>
-                          <Rich text={row[2]} />
-                        </p>
-                      )}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </details>
-          );
-        })}
+        {runtime.modules.map((mod) => (
+          <Topic
+            key={mod.name}
+            title={runtime.topics ? mod.name : <code>{mod.name}</code>}
+            about={mod.about}
+            rows={mod.rows.map((row) => ({status: row[0], names: namesOf(row), note: row[2]}))}
+            without={runtime.without}
+          />
+        ))}
         {runtime.missing.length > 0 && (
           <details className={styles.module}>
             <summary>
@@ -208,12 +235,11 @@ export default function NodeSupport() {
   );
 }
 
-/* The same table for WASIX. Its lines are topics, not modules a program names. */
+/* The same table for WASIX, whose lines are topics. The page around it shows the legend. */
 export function WasixSupport() {
   return (
     <div className={styles.root}>
-      <Legend statuses={WASIX_STATUSES} />
-      <RuntimeModules runtime={{label: 'WASIX', version: WASIX_VERSION, modules: WASIX_GROUPS, missing: [], topics: true}} />
+      <RuntimeModules runtime={{label: 'WASIX', version: WASIX_VERSION, modules: WASIX_GROUPS, missing: [], topics: true, without: 'security'}} />
     </div>
   );
 }

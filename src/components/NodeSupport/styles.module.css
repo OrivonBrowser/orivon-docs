@@ -84,6 +84,30 @@
   font-size: 0.82rem;
 }
 
+.uses {
+  margin-left: 0.4em;
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--orv-ink-dim);
+  user-select: none;
+}
+
+.items {
+  display: grid;
+  gap: 0.2rem;
+  margin: 0 !important;
+  padding: 0 0 0 1.1rem !important;
+  font-size: 0.95rem;
+}
+
+.items li {
+  margin: 0;
+}
+
+.items code {
+  font-size: 0.82rem;
+}
+
 .note {
   margin: 0.45rem 0 0 !important;
   font-size: 0.92rem;
@@ -150,7 +174,7 @@
   min-width: 0;
 }
 
-.moduleName code {
+.moduleName > code {
   font-size: 0.9rem;
   font-weight: 600;
 }
@@ -158,6 +182,10 @@
 .about {
   font-size: 0.84rem;
   color: var(--orv-ink-dim);
+}
+
+.about code {
+  font-size: 0.78rem;
 }
 
 .bar {
@@ -185,7 +213,8 @@
 
 .counts {
   display: grid;
-  grid-template-columns: repeat(5, 2.75rem);
+  grid-auto-flow: column;
+  grid-auto-columns: 2.75rem;
   font-size: 0.86rem;
   font-variant-numeric: tabular-nums;
   color: var(--orv-ink-dim);

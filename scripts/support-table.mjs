@@ -3,7 +3,7 @@
 // folder of the two support tables that @orivon/shim ships:
 //
 //   "Supported functions"          data.js        from support.json, the one orivon-sdk's report reads
-//   "Supported WASIX functions"    wasix-data.js  from wasix-support.json, the shim's wasi/support.json
+//   "WASIX support"                wasix-data.js  from wasix-support.json, the shim's wasi/support.json
 //
 //   node scripts/support-table.mjs --sync <support.json>   copy a table in (either one), then write
 //   node scripts/support-table.mjs                         write both data files from the copies
