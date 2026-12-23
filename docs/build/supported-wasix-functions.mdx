@@ -2,14 +2,16 @@
 title: WASIX support
 sidebar_label: WASIX support
 sidebar_position: 5
-description: Everything a Linux program can ask for, and what it gets when it is compiled with WASIX and runs in a Web3site. C functions, options, files, headers, WASIX functions and limits.
+description: Everything a Linux program can ask for, and what it gets when it is compiled with WASIX and runs in a Web3site. System functions, options, files, headers, WASIX functions and limits, for C, C++, Rust, Go and Python.
 ---
 
 A program written in C, C++, Rust or Go for Linux runs in a Web3site once it is compiled to WebAssembly with WASIX. This page lists what such a program can ask for on Linux, and what it gets here: the functions it calls, the options it passes, the files it opens, and the limits no function shows.
 
+**Linux here means what the program expects, not what your visitors use.** You compile it once, and it runs in Orivon on Windows, macOS and Linux. A program made only for Windows, such as an `.exe`, does not run.
+
 :::warning[WASIX programs need the next Orivon release]
 
-They run from `@orivon/shim` 0.6.0, which is out, and the Orivon version that comes with it, which is not. In an earlier one, a program built for WASIX does not start.
+They run from `@orivon/shim` 0.6.0, which is out, and the next Orivon version, which is not. In an earlier one, a program built for WASIX does not start. This page describes `@orivon/shim` 0.7.1.
 
 :::
 
@@ -25,6 +27,16 @@ Set `"crossOriginIsolated": true` in the site's [`orivon.json`](./web3sites#mani
 
 <LinuxOverview />
 
+### Which part counts for your language
+
+| Language | Files and network | Threads and the rest |
+|---|---|---|
+| C, C++, and programs written in them, such as Python | [System functions](#system-functions) | [System functions](#system-functions) |
+| Rust | [WASIX functions](#wasix-functions), called by its standard library | [System functions](#system-functions), as for crates that use `libc` |
+| Go | [WASIX functions](#wasix-functions) | [WASIX functions](#wasix-functions) |
+
+The limits and the files count for all of them. A Rust crate can also have code of its own for each system: one that does not know WASIX needs a patched version, even when all it calls is **Full** here.
+
 ## Look up a program
 
 Type a name, or paste the list of functions a Linux program or library uses. This command prints the list:
@@ -35,7 +47,7 @@ nm -D --undefined-only ./program
 
 <LinuxCheck />
 
-The list names functions only. The options a program passes, the files it opens under `/proc` and the calls it makes straight to Linux are not in it.
+`nm` is a Linux command: on Windows, use it in WSL. The list names functions only. The options a program passes, the files it opens under `/proc` and the calls it makes straight to Linux are not in it.
 
 ## Limits of every program
 
@@ -43,9 +55,9 @@ These come first when you judge a program: no list of functions shows them.
 
 <LinuxLimits />
 
-## C functions
+## System functions
 
-The functions of the C library, by what they are for. Open a line to read them. The small number beside a missing function says how many of the 3,920 programs and libraries of a Linux laptop use it, and the most used come first.
+The functions of the C library, through which most programs reach the system, by what they are for. Open a line to read them. The small number beside a missing function says how many of the 3,920 programs and libraries of a Linux laptop use it, and the most used come first.
 
 <LinuxSupport part="functions" />
 
@@ -77,13 +89,13 @@ Small programs that check one thing each, run on Linux and here. Each passes on 
 
 ## WASIX functions
 
-Underneath, the C library reaches files, the network and other programs through a fixed list of 140 functions. WASI preview 1 has 46 of them, for files, clocks and output. WASIX keeps those and adds 94, for processes, threads, sockets and signals. Here **Full** means as WASIX and WASI say, and a difference is one from [Wasmer](https://wasmer.io), the reference runtime of WASIX.
+Underneath, the C library and the standard libraries of Rust and Go reach files, the network and other programs through a fixed list of 140 functions. WASI preview 1 has 46 of them, for files, clocks and output. WASIX keeps those and adds 94, for processes, threads, sockets and signals. Here **Full** means as WASIX and WASI say, and a difference is one from [Wasmer](https://wasmer.io), the reference runtime of WASIX.
 
 <WasixSupport />
 
 ## Start a program
 
-1. **Compile it.** Use [`wasixcc`](https://github.com/wasix-org/wasixcc) for C and C++, and [`cargo wasix`](https://github.com/wasix-org/cargo-wasix) for Rust. A program that calls `fork` needs `WASIXCC_WASM_EXCEPTIONS=no`.
+1. **Compile it.** Use [`wasixcc`](https://github.com/wasix-org/wasixcc) for C and C++, [`cargo wasix`](https://github.com/wasix-org/cargo-wasix) for Rust, and `GOOS=wasip1` for Go. Sockets in Go need the [WASIX version of Go](https://github.com/wasix-org/go), and its 1.25.5 needs a small patch before a server works. A program that calls `fork` needs `WASIXCC_WASM_EXCEPTIONS=no`.
 2. **Put the `.wasm` file with the site's files**, for example at `/bin/tool.wasm`.
 3. **Start it** with Node's `child_process`:
 
@@ -122,7 +134,8 @@ term.onResize(({ cols, rows }) => shell.resize(cols, rows))
 
 ## How this was checked
 
-- **What is compared.** The functions are those of musl, the C library WASIX is built on. The same tests ran on Linux and here, compiled with `wasixcc` 0.4.7. Here they ran in Node with the code of `@orivon/shim` 0.6.0, not in a tab.
+- **What is compared.** The functions are those of musl, the C library WASIX is built on. The same tests ran on Linux and here, compiled with `wasixcc` 0.4.7. Here they ran in Node with the code of `@orivon/shim` 0.7.1, on a Linux computer, not in a tab.
 - **Full is not a promise about every corner.** A function is **Full** when it is there and no test found a difference. Not each one has a test of its own, and an option that is accepted was not always checked for its effect.
-- **Public test suites pass too**, counted against what Wasmer passes: Wasmer's own C tests 324 of 331, musl's `libc-test` 101 of 101, and the Open POSIX tests 727 of 740.
+- **Public test suites pass too**, counted against what Wasmer passes: Wasmer's own C tests 324 of 331, its Rust tests 174 of 188, musl's `libc-test` 101 of 101, and the Open POSIX tests 727 of 740.
+- **In Orivon itself,** the end-to-end tests, SQLite and the common command-line tools pass on Linux, Windows and macOS. Bash, curl, ripgrep (written in Rust), Python and ffmpeg were run in a tab on Linux only, and programs written in Go in Node only.
 - **Left out:** functions that only glibc has, such as `backtrace`, `error` and `argp_parse`, and requests to a real terminal through `ioctl`.
