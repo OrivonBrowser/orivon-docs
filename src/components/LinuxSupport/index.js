@@ -25,12 +25,12 @@ const wasixRows = WASIX_GROUPS.flatMap((group) => group.rows.map(([status, names
 
 // The parts of the page that are counted, in its order. `id` is the anchor of the part's heading.
 const PARTS = [
-  {id: 'c-functions', title: 'C functions', about: 'What the program calls', topics: table.functions},
+  {id: 'system-functions', title: 'System functions', about: 'What the program calls', topics: table.functions},
   {id: 'options-and-flags', title: 'Options and flags', about: 'What it passes to them', topics: table.options},
   {id: 'behaviour', title: 'Behaviour', about: 'What it counts on', topics: table.behaviour},
   {id: 'files-every-linux-has', title: 'Files every Linux has', about: 'What it opens', topics: table.paths},
   {id: 'header-files', title: 'Header files', about: 'What it includes', topics: table.headers},
-  {id: 'wasix-functions', title: 'WASIX functions', about: 'What its C library calls underneath', rows: wasixRows},
+  {id: 'wasix-functions', title: 'WASIX functions', about: 'What every language calls underneath', rows: wasixRows},
   {id: 'options-of-spawn', title: 'Options of spawn', about: 'How the site starts it', topics: table.spawn},
 ];
 

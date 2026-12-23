@@ -277,7 +277,7 @@
    "rows": [
     {
      "level": "different",
-     "items": ["4 GiB of memory at most", "`long` and pointers take 4 bytes"],
+     "items": ["4 GiB of memory at most", "Just under 2 GiB in one block", "`long` and pointers take 4 bytes"],
      "note": "Code that assumes 8 bytes breaks without a message."
     }
    ]
@@ -357,11 +357,6 @@
      "note": "`SEEK_HOLE` answers `EINVAL`."
     },
     {
-     "level": "partial",
-     "members": ["link", "linkat"],
-     "note": "Hard links work in `/dev/shm`. On the site's files they answer `EPERM`."
-    },
-    {
      "level": "different",
      "members": ["chmod", "fchmod", "fchmodat", "umask"],
      "note": "Say yes and change nothing: a file has no permission bits."
@@ -388,8 +383,8 @@
     },
     {
      "level": "different",
-     "members": ["symlink", "symlinkat", "readlink", "readlinkat"],
-     "note": "Links are kept by the site's code. Every program follows them; the page's own `orivon.fs` sees an empty file."
+     "members": ["link", "linkat", "symlink", "symlinkat", "readlink", "readlinkat"],
+     "note": "Hard and symbolic links are kept by the site's code. Every program follows them; the page's own `orivon.fs` sees an empty file."
     },
     {
      "level": "different",
@@ -478,8 +473,13 @@
    "rows": [
     {
      "level": "full",
-     "members": ["aligned_alloc", "calloc", "free", "malloc", "malloc_usable_size", "msync", "munmap", "posix_memalign", "realloc", "reallocarray"],
+     "members": ["free", "malloc_usable_size", "msync", "munmap"],
      "note": ""
+    },
+    {
+     "level": "partial",
+     "members": ["malloc", "calloc", "realloc", "reallocarray", "aligned_alloc", "posix_memalign"],
+     "note": "One block can have just under 2 GiB. The program as a whole can use more."
     },
     {
      "level": "partial",
@@ -1473,8 +1473,13 @@
    "rows": [
     {
      "level": "full",
-     "items": ["A file belongs to the user the program runs as", "Every file has an inode number of its own", "Symbolic links", "A deleted file stays usable while it is open", "A file can be renamed over one that is open", "The modification time can be set and read back", "`Name` and `name` are two files"],
+     "items": ["A file belongs to the user the program runs as", "Every file has an inode number of its own", "Symbolic links", "A deleted file stays usable while it is open", "A file can be renamed over one that is open", "The modification time can be set and read back", "Hard links"],
      "note": ""
+    },
+    {
+     "level": "partial",
+     "items": ["`Name` and `name` are two files"],
+     "note": "On Linux. Not tested on Windows and macOS, whose disks normally take both names for one file: do not count on it there."
     },
     {
      "level": "different",
@@ -1483,7 +1488,7 @@
     },
     {
      "level": "none",
-     "items": ["Hard links on the site's files (they work in `/dev/shm`)", "Finding the holes of a file with `SEEK_HOLE`", "The free space, from `statvfs`", "Locking a file with `lockf`"],
+     "items": ["Finding the holes of a file with `SEEK_HOLE`", "The free space, from `statvfs`", "Locking a file with `lockf`"],
      "note": ""
     }
    ]
@@ -1553,8 +1558,13 @@
    "rows": [
     {
      "level": "full",
-     "items": ["Memory shared by name, with `shm_open`", "Allocating 3 GB at once", "Times past the year 2038 (`time_t` has 64 bits)", "Files over 4 GB (`off_t` has 64 bits)"],
+     "items": ["Memory shared by name, with `shm_open`", "Times past the year 2038 (`time_t` has 64 bits)", "Files over 4 GB (`off_t` has 64 bits)"],
      "note": ""
+    },
+    {
+     "level": "partial",
+     "items": ["Using 3 GB of memory"],
+     "note": "In blocks of just under 2 GiB at most: one block of 3 GB is refused."
     },
     {
      "level": "different",
@@ -1747,17 +1757,27 @@
     {
      "level": "partial",
      "members": ["stdio"],
-     "note": "`'pipe'`, `'ignore'` and `'inherit'`, for the first three entries. Entries past the third are dropped without an error, and `'overlapped'` acts as `'pipe'`."
+     "note": "`'pipe'`, `'ignore'`, `'inherit'`, a file descriptor or a stream, for the first three entries. Further entries and `'ipc'` work only for a child that is JavaScript."
+    },
+    {
+     "level": "partial",
+     "members": ["uid", "gid"],
+     "note": "Only the user and group the program has already. Any other throws `EPERM`."
     },
     {
      "level": "different",
-     "members": ["detached", "windowsHide", "windowsVerbatimArguments", "execArgv"],
-     "note": "Accepted, and change nothing. `execArgv` is an option of `fork`."
+     "members": ["shell"],
+     "note": "The line runs in a shell written in JavaScript, with the usual utilities. It starts the programs the site ships, and none of the computer."
     },
     {
-     "level": "none",
-     "members": ["shell", "uid", "gid"],
-     "note": "Refused with an error, as are three values of `stdio`: a file descriptor, a stream, and `'ipc'` for a program that is not JavaScript."
+     "level": "different",
+     "members": ["detached"],
+     "note": "Starts a group that `process.kill(-pid)` reaches. Nothing outlives the tab."
+    },
+    {
+     "level": "different",
+     "members": ["windowsHide", "windowsVerbatimArguments"],
+     "note": "Accepted, and change nothing."
     }
    ]
   },
@@ -1766,9 +1786,9 @@
    "about": "What `spawn` gives back",
    "rows": [
     {
-     "level": "different",
+     "level": "full",
      "members": ["child.ref()", "child.unref()"],
-     "note": "Do nothing: a child lives as long as the site's page."
+     "note": "They decide whether the child keeps the one that started it running."
     },
     {
      "level": "none",
@@ -1782,9 +1802,9 @@
    "about": "Starting Node as a program",
    "rows": [
     {
-     "level": "none",
+     "level": "different",
      "members": ["spawn('node', ...)"],
-     "note": "Fails with `ENOENT`. `fork` runs a JavaScript file instead."
+     "note": "Runs the JavaScript in a Web Worker, as `fork` does. Most of Node's flags are accepted and do nothing."
     }
    ]
   }
