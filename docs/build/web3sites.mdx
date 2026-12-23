@@ -92,7 +92,7 @@ Opening a file the person picks, and copying its text:
 
 <ElectronModules />
 
-`showOpenDialog` opens Orivon's file picker. The path it answers stands for the file the person picked until the page reloads, and the asynchronous `fs` calls read and write it like any other path. Most of the synchronous ones throw `ENOSYS`, and `existsSync` answers.  
+`showOpenDialog` opens Orivon's file picker. The path it answers stands for the file the person picked until the page reloads, and `fs` reads and writes it like any other path, synchronously too. `chmodSync`, `chownSync`, `linkSync` and `statfsSync` refuse it. A synchronous call on a file that is not yet held in memory throws `EAGAIN`, or `ENOSYS` past the limits [Supported functions](./supported-functions) gives.  
 This example declares no permission: the pick is the permission, for that file alone.
 
 In TypeScript the import type-checks with no `electron` installed: the project `init` writes names `orivon-sdk/types/electron`, which types `app`, `clipboard`, `dialog`, `shell` and `safeStorage`. A project you set up by hand names it once, in the `types` of its `tsconfig.json`.
