@@ -91,7 +91,7 @@ orivon-sdk puts the whole app in one page, in this order:
 2. **`main` runs first.** It runs in the page, and its `ipcMain` handlers answer the page directly.
 3. **`preload` runs next.** `contextBridge.exposeInMainWorld` puts its API on `window`, so FreeTube's page finds `window.ftElectron` as it does on the desktop. An app without a preload leaves it out.
 4. **`page` runs last**, with both already in place. All three share one world, bounded by the Web3site's permissions.
-5. **The first window is the tab.** Its first `loadURL` or `loadFile` of the page already open answers it. A later one moves the page to another path under the same scheme and host, and rejects for any other address. A later window is painted inside the tab, with a page the build lists, so `page` [lists its page](#apps-with-more-parts).
+5. **The first window is the tab.** Its first `loadURL` or `loadFile` of the page already open answers it. A later one moves the page to another path under the same scheme and host, and rejects for any other address. A later window is painted inside the tab, with a page the build lists, so `page` [lists its page](#apps-with-more-parts). One made during a click or a key press, with a frame and at least 360 by 240, is a window of the system instead, once the person allows it.
 6. **A window without web security reads other sites.** FreeTube opens its window with `webSecurity: false`, so its page reads YouTube's answers. Those requests go out through the Web3site's permissions, with the cookies main set and never the person's own, and pass the hooks main set on `session.webRequest`.
 7. **Desktop setup is fitted to a tab.** A menu bar is drawn over the top of the page, a tray icon is kept and never clicked, one tab holds the single-instance lock, and a scheme the app serves with `protocol.handle` is answered at the Web3site's origin. The report lists each call that differs.
 
@@ -104,11 +104,11 @@ Each of these is a default
 
 ```text
 Node and Electron support
-  ◐ partial     electron.session.setProxy   src/main/index.js:553            direct and system resolve; a proxy rejects
   ≠ different   child_process.spawn         src/main/externalPlayer.js:193   runs node, WebAssembly and a shell, not installed programs
-  ≠ different   electron.BrowserWindow      src/main/index.js:1011           the first window is the tab, a later one is painted in it
+  ≠ different   electron.BrowserWindow      src/main/index.js:1011           the tab, then windows painted in it or of the system
   ≠ different   electron.protocol.handle    src/main/index.js:673            a page of the app's scheme has the site's origin
   ≠ different   electron.Tray               src/main/index.js:1091           does nothing: a tab has no tray icon
+  ! security    electron.session.setProxy   src/main/index.js:553            the shim's requests go through it; the browser's own do not
 ```
 
 None of these lines stops FreeTube from starting  
@@ -116,7 +116,7 @@ Each one says what will be missing in Orivon:
 
 | Level | What it means for the port |
 |---|---|
-| Different, partial or security | The call runs. Its note says what changes: FreeTube's proxy setting rejects in Orivon, where a tab cannot set a proxy |
+| Different, partial or security | The call runs. Its note says what changes: FreeTube's proxy setting covers the requests the app's code sends, not the images, scripts and pages the browser loads itself |
 | Unsupported | The call fails, and only when it runs. A Node module Orivon has none of, such as `quic`, fails the build where your own code imports it |
 | Unknown | The table has no row for it, so the report cannot say what the call does. Check it by hand |
 
@@ -130,13 +130,13 @@ For the rest of each package the report prints one line, such as `ws: 4 function
 
 `isOrivon()` answers `true` in Orivon and `false` in the desktop app
 
-Use it to run an operation Orivon refuses on the desktop only, such as FreeTube's proxy:
+Use it to run a call on the desktop only, such as a login item, which does nothing in a tab:
 
 ```js
 import { isOrivon } from 'orivon-sdk'
 
 if (!isOrivon()) {
-  session.defaultSession.setProxy({ proxyRules: proxyUrl })
+  app.setLoginItemSettings({ openAtLogin: true })
 }
 ```
 
@@ -214,11 +214,11 @@ No permission in `orivon.json` changes it, `*.googlevideo.com:443` and `www.goog
 A tab cannot do everything a desktop program does:
 
 - **Native addons / programs without a WebAssembly build.**
-- **A window outside the tab**, such as one on a second screen.
+- **A window outside the tab that no click or key press made.** It is painted in the tab.
 - **Running while Orivon is closed**, or starting at login.
 - **A server on a port below 1024.**
-- **Events that never fire in a tab**, such as `before-quit` or a window's `close`.
-- **Multicast and broadcast**, as for finding devices on the local network.
+- **Events from closing the tab or the browser.** Neither fires `before-quit` or a window's `close`.
+- **Multicast and broadcast**, as for finding devices on the local network. They need the `net.udp.discovery` permission, which `orivon-sdk build` refuses.
 
 When the app's main job needs one of these, it is not a good fit.
 
