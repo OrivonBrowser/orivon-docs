@@ -11,7 +11,7 @@ A program written in C, C++, Rust or Go for Linux runs in a Web3site once it is 
 
 :::warning[WASIX programs need the next Orivon release]
 
-They run from `@orivon/shim` 0.6.0, which is out, and the next Orivon version, which is not. In an earlier one, a program built for WASIX does not start. This page describes `@orivon/shim` 0.10.0.
+They run from `orivon-shim` 0.6.0, which is out, and the next Orivon version, which is not. In an earlier one, a program built for WASIX does not start. This page describes `orivon-shim` 0.10.0.
 
 :::
 
@@ -97,14 +97,14 @@ Underneath, the C library and the standard libraries of Rust and Go reach files,
 
 ### Compile it
 
-For C, C++ and Rust, take the archive `orivon-wasix` for your computer from the [releases of `@orivon/shim`](https://github.com/OrivonBrowser/orivon-shim/releases). It holds Orivon's C library and the commands to use it, for Linux and macOS (on Windows, in WSL):
+For C, C++ and Rust, take the archive `orivon-wasix` for your computer from the [releases of `orivon-shim`](https://github.com/OrivonBrowser/orivon-shim/releases). It holds Orivon's C library and the commands to use it, for Linux and macOS (on Windows, in WSL):
 
 ```bash
 tar -xf orivon-wasix-*.tar.xz
 export PATH="$(echo "$PWD"/orivon-wasix-*/bin):$PATH"
 orivon-setup                          # fetches the compiler once, about 210 MB
 orivon-cc hello.c -o hello.wasm       # C; orivon-c++ for C++
-npx --package=@orivon/shim wasix-run hello.wasm
+npx --package=orivon-shim wasix-run hello.wasm
 ```
 
 For Rust, `orivon-setup rust` fetches its compiler, and `orivon-cargo build --release` takes the place of `cargo build`. A program that calls `fork` is built with `ORIVON_BUILD=fork`. `GUIDE.md` in the archive has the rest: `configure`, CMake, Meson and plugins.
@@ -157,7 +157,7 @@ term.onResize(({ cols, rows }) => shell.resize(cols, rows))
 
 ## How this was checked
 
-- **What is compared.** The functions are those of musl, the C library WASIX is built on. The same tests ran on Linux and here, compiled with Orivon's C library. Here they ran in Node with the code of `@orivon/shim` 0.10.0, on a Linux computer, not in a tab: all 427 print what they print on Linux.
+- **What is compared.** The functions are those of musl, the C library WASIX is built on. The same tests ran on Linux and here, compiled with Orivon's C library. Here they ran in Node with the code of `orivon-shim` 0.10.0, on a Linux computer, not in a tab: all 427 print what they print on Linux.
 - **Full is not a promise about every corner.** A function is **Full** when it is there and no test found a difference. Not each one has a test of its own, and an option that is accepted was not always checked for its effect.
 - **Public test suites pass too**, counted against what Wasmer passes: Wasmer's own C tests 324 of 331, its Rust tests 174 of 188, musl's `libc-test` 101 of 101, and the Open POSIX tests 727 of 740.
 - **In Orivon itself,** the end-to-end tests, SQLite and the common command-line tools pass on Linux, Windows and macOS. Bash, curl, ripgrep (written in Rust), Python and ffmpeg were run in a tab on Linux only, and programs written in Go in Node only.
