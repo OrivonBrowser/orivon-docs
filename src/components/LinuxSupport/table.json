@@ -184,7 +184,7 @@
      "items": [
       "64 programs at once"
      ],
-     "note": "More with `resources` in the manifest. One tab holds 75 to 80 programs that a shell starts."
+     "note": "More with `resources` in the manifest. One tab holds about 100 at once."
     },
     {
      "level": "different",
