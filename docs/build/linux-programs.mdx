@@ -1,0 +1,196 @@
+---
+title: Linux programs with windows
+sidebar_label: Linux programs with windows
+sidebar_position: 6
+description: Build a GTK, Qt, SDL, X11 or Wayland program into a Web3site with orivon-sdk, from unmodified source. What to type, what works, files, sizes and the LGPL.
+---
+
+A program written for Linux with a window opens in a Web3site  
+It is compiled from unmodified source with Orivon's C library, and draws on a display inside the page  
+orivon-sdk does all of it: you need no plugin and nothing else from npm
+
+## What you need
+
+- Linux on x86-64, or Windows with WSL, to build.
+- Node.js 22.18 or newer, `make` and `pkg-config`.
+- Your project's own build tool: Meson and Ninja, CMake, or autotools.
+- `wayland-scanner` (the `libwayland-bin` package) for a plain Wayland program.
+
+Visitors need Orivon 0.2.0 or newer. The five templates were opened in Orivon 0.2.1 on Linux, and answered clicks and typing. On Windows only an earlier build was tried. A Mac as the visitor's computer has not been tried.
+
+## A program you have
+
+In the program's own folder:
+
+```bash
+npx orivon-sdk init
+npm start
+```
+
+`init` reads your build files: `meson.build`, `CMakeLists.txt`, a qmake `.pro`, `configure` (or `configure.ac`) or a `Makefile` that compiles C or C++. It says what it found, such as `Linux program found (Meson, GTK 4)`, and writes `orivon.json`. It also writes `package.json` where there is none, adds the `start` and `build` scripts you lack, and installs. `npx orivon-sdk start` works with no `init` before it, too.
+
+A folder with an `index.html` of its own is a site and stays one. To make it a Linux program, run `init` with `--libs` or `--program`, or write the `linux` block yourself.
+
+`npm start` runs your project's own build, makes the site and prints the address to open in Orivon. A save of a source file builds it again. A build that fails leaves the last site up and shows the compiler's words. `npm run build` makes the site in `dist/` without serving it.
+
+The first start downloads the compiler (about 210 MB), the C library and the libraries your build files name, once, into `~/.cache/orivon-sdk/linux`. Each file is checked before it is used.
+
+On Windows, build in WSL. A program already built, with `"build": false`, is served from Windows too.
+
+| When | Say |
+|---|---|
+| Your build files do not name a library | `npx orivon-sdk init --libs gtk4` |
+| The build makes several programs | `--program <name>` |
+| The program reads data from a folder of its own | `--files <folder>` |
+
+The libraries come in sets: `base` (Wayland, GLib, Cairo, Pango, fonts, D-Bus), `gl`, `libgl` (desktop OpenGL), `vulkan`, `x11`, `sdl2`, `sdl3`, `gtk3`, `gtk4` and `qt6`. A set brings what it stands on. A library that is in no set, such as `libadwaita`, GStreamer or libcurl, stops the build by name, unless you build it yourself.
+
+The settings are the `linux` block of `orivon.json`:
+
+```json title="orivon.json"
+{
+  "linux": {
+    "program": "program/app.wasm",
+    "args": [],
+    "files": "program/share",
+    "env": {},
+    "alone": [],
+    "build": { "libs": ["gtk4"], "kind": "fork" }
+  }
+}
+```
+
+| Key | What it says |
+|---|---|
+| `program` | The `.wasm` file. Leave it out where `build` makes it |
+| `args`, `env` | What the program is started with |
+| `files` | A folder of data the program reads. It travels with the site |
+| `microphone` | `true` where the program records and the build does not see it, as in an SDL program |
+| `alone` | Patterns of files to keep out of the packs that small files travel in, such as `["music/**"]` |
+| `build` | `false` builds nothing. `true`, or left out, builds where the folder has a build system and no `program` is written. An object says how: `libs`, `kind`, `program` and `configure`, the arguments for your configure step |
+
+The site is cross-origin isolated, and asks for `fs` only where the program is given files. A program that records needs the `media.microphone` permission: the build adds it where it can tell, and `"microphone": true` asks for it where it cannot.
+
+All of one program is one build: `fork` for C programs and the C toolkits, `eh` for C++ with exceptions, such as Qt. GTK needs `fork`.
+
+## A new program
+
+```bash
+npx orivon-sdk init my-app --template linux-gtk4
+cd my-app
+npm start
+```
+
+| Template | What the program is |
+|---|---|
+| `linux-wayland` | C on Wayland with shared memory |
+| `linux-opengl` | C on Wayland, EGL and OpenGL ES 2 |
+| `linux-gtk4` | GTK 4 |
+| `linux-sdl3` | SDL 3 |
+| `linux-qt6` | Qt 6 Widgets, with CMake |
+
+`npm run linux` builds the same program for your own computer, with your own compiler.
+
+## What works
+
+| Area | Works | Differs from Linux | Does not run |
+|---|---|---|---|
+| Windows | Popups, menus, title bars, minimize, maximize, move, resize, fractional scale | The tab is the screen: a window cannot leave it, and there is no task bar | |
+| Keys and pointer | Your keyboard layout, dead keys, input methods, wheel, touch, pointer lock, gamepads | The browser keeps Ctrl or Cmd with W, T and N, Ctrl+Tab, F12 and keys such as Alt+Tab. A very busy program can lose a key typed while its popup closes | Programs that open `/dev` or udev for other devices |
+| Clipboard and files | Copy and paste, drag and drop, files from the computer | A program sees only the files the person gives it | Dragging something out of the page |
+| Drawing | Shared memory, OpenGL ES 3.0 and EGL, GTK 3 and 4, Qt 6 Widgets and Qt Quick, SDL 2 and 3 | Drawn with WebGL2, which refuses some calls. With no graphics card, software draws several times slower than on Linux | Desktop OpenGL past 2.1 and GLX. Vulkan past 1.1, or in a browser without WebGPU |
+| X11 | libX11, libxcb, Xt, Athena and Motif programs | Each X program has its own X server | Direct rendering (DRI) |
+| Sound and desktop | PulseAudio and ALSA, microphone, a D-Bus session bus | Sound plays only after a click or a key | Screen readers hear nothing of a program's window |
+| Programs and processes | Threads, `fork`, `exec` of the small shell and tools, several programs on one display | At most 4 GB of memory, 3 GB where it can fork. A hidden tab gets no frames | dconf, systemd, CUPS. Code loaded while running, such as GTK modules and Qt plugins |
+
+Programs that ran include foot, mpv, xterm, the GTK 3 and GTK 4 demos, GIMP 3.0.4, FeatherPad, qBittorrent's window, NEdit, vkQuake and Chocolate Doom. Some needed libraries built by hand or a patch, and not every one looks or behaves as on Linux.
+
+## Files the person picks or drops
+
+A program sees the site's own files, and the files the person hands to it. No button is added to its window.
+
+- **A file dragged onto the window** reaches the program as a drop. It appears under `/orivon/picked/`, and saving over it writes the person's file.
+- **A file picked in a GTK file chooser** comes from the computer's own picker: `GtkFileChooserNative`, and GTK 4's `GtkFileDialog`. `GtkFileChooserDialog` lists the site's files, as it lists the disk on Linux.
+- **Qt and SDL** have no computer's picker here. Qt's `QFileDialog` lists the site's files. SDL 3's file dialogs are not there. Dropping a file works.
+- **A dropped folder** is not handed to a site by Orivon. Use the program's own file dialog.
+- **In a browser without the File System Access API**, dropped files are copied, and saving changes the copy.
+
+## Sizes and first start
+
+Measured by a new user on a 4-core computer, in Chromium. "Fetched" is what a visitor downloads on the first visit. The first window and the next visit are the time until a window shows.
+
+| Program | Build | First window | Next visit | Fetched | Site |
+|---|---|---|---|---|---|
+| The `linux-wayland` template | 2 s | 0.7 s | 0.55 s | 1.3 MB | 7 MB |
+| The `linux-opengl` template | 3 s | 0.7 s | 0.6 s | 1.3 MB | 7 MB |
+| The `linux-gtk4` template | 70 s | 4.1 s | 3.9 s | 17 MB | 56 MB |
+| The `linux-sdl3` template | 15 s | 1.1 s | 1.0 s | 4 MB | 25 MB |
+| The `linux-qt6` template | 11 s | 1.6 s | 1.4 s | 13.8 MB | 66 MB |
+| GtkHash (GTK 3, Meson) | 86 s | 4.1 s | 3.7 s | 16.6 MB | 53 MB |
+| NEdit (Motif, X11) | 40 s | 3.5 s | 3.4 s | 27 MB | 33 MB |
+| A Qt example built with CMake | 21 s | 1.8 s | 1.6 s | 13.8 MB | 66 MB |
+| An SDL 2 program built with a Makefile | 12 s | 1.3 s | 0.9 s | 3.4 MB | 21 MB |
+
+A site holds at most 4096 files, 64 MiB in one file and a manifest of 278,400 bytes. It may be of any size in all, and the build says what yours uses. Orivon 0.2.0 and older run a site past 512 MiB from the network each time and keep nothing of it.
+
+## Building by hand
+
+You can compile with the kit yourself. This is a Wayland program, `hello.c`:
+
+```bash
+export ORIVON_BUILD=fork
+npx orivon-sdk linux setup base
+eval "$(npx orivon-sdk linux env)"
+
+XML="$(npx orivon-sdk linux pkg-config --variable=pkgdatadir wayland-protocols)/stable/xdg-shell/xdg-shell.xml"
+mkdir -p build program
+wayland-scanner client-header "$XML" build/xdg-shell-client-protocol.h
+wayland-scanner private-code "$XML" build/xdg-shell.c
+
+orivon-cc -O2 -Ibuild hello.c build/xdg-shell.c -o program/hello.wasm \
+  $(npx orivon-sdk linux pkg-config --cflags --libs wayland-client)
+```
+
+`env` sets the variables that CMake, Meson and `configure` need as well. Then name the program in `orivon.json` and run `npx orivon-sdk start`:
+
+```json title="orivon.json"
+{
+  "linux": { "program": "program/hello.wasm" }
+}
+```
+
+## A page of your own
+
+With no page of your own, the site shows the program in a page that fills the tab. A project that has a page keeps it, and opens the display itself:
+
+```js
+import { openDisplay } from 'orivon-sdk/linux'
+
+const display = await openDisplay({ parent: document.getElementById('window') })
+display.start() // the program of the `linux` block
+```
+
+The session bus, sound and the person's own files are on. `bus: false`, `sound: false` or `ownFiles: false`, beside `parent`, turns one off.
+
+## A closed program with GTK or Qt
+
+This is not legal advice; the licence texts decide. GTK, GLib, Pango and gdk-pixbuf are under the LGPL (2.1 or later). Qt is used here under the LGPL 3.0, or under the commercial licence The Qt Company sells. These libraries are linked **statically** into your `.wasm`, and a site that serves the file distributes it. The LGPL lets you keep your own code closed if the person who gets the program can change the library and use the changed one with your program. So, for each version you publish:
+
+1. **Say it.** A notice on the site that it uses these libraries, under which licence, with the licence texts (the `licenses/` folder of the cached libraries), and the LGPL 3.0 and GPL 3.0 texts for Qt.
+2. **Offer the libraries' source**, exactly as built, with any patch applied, from your own server or a written offer that lasts as the licence says. The release of orivon-sdk v0.6.0 carries them as `orivon-linux-sources-<set>.tar`.
+3. **Offer what is needed to relink**: your program's object files, the exact link command, and the versions of the kit and of orivon-sdk. Keep the objects of every release:
+
+   ```bash
+   orivon-cc -c -O2 main.c $(npx orivon-sdk linux pkg-config --cflags gtk4) -o main.o
+   orivon-cc main.o $(npx orivon-sdk linux pkg-config --libs gtk4) -o program/app.wasm
+   ```
+
+4. **Allow it.** Your terms must not forbid changing the program for one's own use, or reverse engineering it to debug such a change.
+5. **Keep it usable.** A site's files are fetched by their hash, so a relinked program is published as a site of one's own, which the person can do with orivon-sdk.
+
+A program under the GPL or a compatible licence has nothing to add beyond its own licence's duties. Cairo may be taken under the MPL 1.1 instead of the LGPL. SDL (zlib) and Wayland (MIT) ask only for their notices.
+
+## Next
+
+- [WASIX support](./supported-wasix-functions): every system function a program can ask for.
+- [Web3sites](./web3sites#permissions): the permissions a site can declare, such as the network.
