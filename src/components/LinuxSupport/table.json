@@ -147,17 +147,56 @@
    "about": "Hardware and windows",
    "rows": [
     {
-     "level": "none",
-     "members": [
-      "sound",
-      "USB",
-      "serial ports",
-      "graphics cards",
-      "X11",
-      "Wayland",
+     "level": "different",
+     "items": [
+      "Wayland"
+     ],
+     "note": "A display in the page serves it. The tab is the screen: a window cannot leave it."
+    },
+    {
+     "level": "different",
+     "items": [
+      "X11"
+     ],
+     "note": "An X server in the page, one for each X program. No GLX, so no OpenGL through X."
+    },
+    {
+     "level": "different",
+     "items": [
+      "Sound: PulseAudio, ALSA and the microphone"
+     ],
+     "note": "A server in the page speaks PulseAudio. The browser plays sound only after a click or a key."
+    },
+    {
+     "level": "different",
+     "items": [
       "D-Bus"
      ],
-     "note": "A program reaching the device or desktop directly fails; the page or Electron shim must offer it."
+     "note": "A session bus of the page's own: links, notifications, file dialogs, light or dark. No system services."
+    },
+    {
+     "level": "different",
+     "items": [
+      "Gamepads"
+     ],
+     "note": "The browser's gamepads appear as Linux event devices."
+    },
+    {
+     "level": "partial",
+     "items": [
+      "OpenGL ES 3.0 and EGL",
+      "Desktop OpenGL 2.1",
+      "Vulkan 1.1"
+     ],
+     "note": "Drawn with WebGL2, and Vulkan with WebGPU. Some calls the browser refuses; Vulkan needs a browser with WebGPU."
+    },
+    {
+     "level": "none",
+     "items": [
+      "USB",
+      "Serial ports"
+     ],
+     "note": "A program reaching the device directly fails; the page or Electron shim must offer it."
     }
    ]
   },
