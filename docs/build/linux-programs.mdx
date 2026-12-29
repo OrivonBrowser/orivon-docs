@@ -16,7 +16,7 @@ A program written for Linux with a window opens in a Web3site. It is compiled fr
 
 macOS has a compiler kit of its own.
 
-Visitors need Orivon 0.2.1 or newer. The templates run in it on Linux. Windows and macOS: TRIED?
+Visitors need Orivon 0.2.1 or newer. The templates run in it on Linux, on Windows and on a Mac with an Apple processor. An Intel Mac has not been tried.
 
 ## A program you have
 
@@ -47,15 +47,15 @@ The libraries come in sets, and a set brings what it stands on:
 
 | Set | What it holds | Download |
 |---|---|---|
-| `base` | Wayland, GLib, Cairo, Pango, fonts, D-Bus | SIZE? |
-| `gl` | OpenGL ES and EGL | SIZE? |
-| `libgl` | Desktop OpenGL, GLU, GLUT | SIZE? |
-| `vulkan` | Vulkan | SIZE? |
-| `x11` | libX11, libxcb, Xt, Athena, Motif, core X fonts. For C programs only | SIZE? |
-| `sdl2` | SDL 2 with SDL_image, SDL_ttf, SDL_mixer and SDL_net, PulseAudio, ALSA | SIZE? |
-| `sdl3` | SDL 3, PulseAudio, ALSA | SIZE? |
-| `gtk3`, `gtk4` | GTK 3 or 4, with SVG pictures | SIZE?, SIZE? |
-| `qt6` | Qt 6 Widgets, Quick, SQL, SVG and Network | SIZE? |
+| `base` | Wayland, GLib, Cairo, Pango, fonts, D-Bus | 9 MB |
+| `gl` | OpenGL ES and EGL | 0.2 MB |
+| `libgl` | Desktop OpenGL, GLU, GLUT | 0.9 MB |
+| `vulkan` | Vulkan | 0.8 MB |
+| `x11` | libX11, libxcb, Xt, Athena, Motif, core X fonts. For C programs only | 16 MB |
+| `sdl2` | SDL 2 with SDL_image, SDL_ttf, SDL_mixer and SDL_net, PulseAudio, ALSA | 2.9 MB |
+| `sdl3` | SDL 3, PulseAudio, ALSA | 2.6 MB |
+| `gtk3`, `gtk4` | GTK 3 or 4, with SVG pictures | 11 MB, 10 MB |
+| `qt6` | Qt 6 Widgets, Quick, SQL, SVG and Network | 62 MB |
 
 A library that is in no set, such as `libadwaita`, GStreamer, libcurl or SDL 3's add-ons, stops the build by name, unless you build it yourself. Qt 5 and GTK 2 are not there.
 
@@ -149,6 +149,8 @@ Windows are shown with WebGL2. A browser without it shows no program.
 
 A program sees the site's own files, and the files the person hands to it. No button is added to its window.
 
+A program that opens libraries by name while it runs, as GLFW does, is given the site's file storage, and Orivon asks the person for it.
+
 - **A file dragged onto the window** reaches the program as a drop. It appears under `/orivon/picked/`, and saving over it writes the person's file.
 - **A file dialog of the computer** opens from GTK's `GtkFileChooserNative` and `GtkFileDialog`, and from Qt's `QFileDialog::getOpenFileName` and its like.
 - **Other dialogs**, such as `GtkFileChooserDialog`, list the site's files, as they list the disk on Linux.
@@ -162,11 +164,11 @@ A program sees the site's own files, and the files the person hands to it. No bu
 
 | Template | Fetched | Site |
 |---|---|---|
-| `linux-wayland` | SIZE? | SIZE? |
-| `linux-opengl` | SIZE? | SIZE? |
-| `linux-gtk4` | SIZE? | SIZE? |
-| `linux-sdl3` | SIZE? | SIZE? |
-| `linux-qt6` | SIZE? | SIZE? |
+| `linux-wayland` | 3.9 MB | 7 MB |
+| `linux-opengl` | 4.4 MB | 7 MB |
+| `linux-gtk4` | 25 MB | 79 MB |
+| `linux-sdl3` | 6.1 MB | 26 MB |
+| `linux-qt6` | 17 MB | 69 MB |
 
 A window shows in a few seconds, and a large program takes longer: GIMP takes about 10. The next visit is faster.
 
