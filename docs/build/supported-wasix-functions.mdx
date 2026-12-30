@@ -11,7 +11,7 @@ A program written in C, C++, Rust or Go for Linux runs in a Web3site once it is 
 
 :::warning[WASIX programs need Orivon 0.2.0 or newer]
 
-This page describes `orivon-shim` 0.14.1. The first version under that name is 0.10.0: up to 0.9.0 the package was `@orivon/shim`. Programs also need Orivon 0.2.0 or newer: in 0.1.2 and earlier, a program built for WASIX does not start, or finds fewer functions than are listed here.
+This page describes `orivon-shim` 0.15.0. The first version under that name is 0.10.0: up to 0.9.0 the package was `@orivon/shim`. Programs also need Orivon 0.2.0 or newer: in 0.1.2 and earlier, a program built for WASIX does not start, or finds fewer functions than are listed here.
 
 :::
 
@@ -32,12 +32,12 @@ Set `"crossOriginIsolated": true` in the site's [`orivon.json`](./web3sites#mani
 | Language | What counts | What to compile with |
 |---|---|---|
 | C, C++, and programs written in them, such as Python | [System functions](#system-functions) | [Orivon's C library](#compile-it) |
-| Rust | [System functions](#system-functions) for crates that use `libc`, [WASIX functions](#wasix-functions) for its standard library | [Orivon's C library](#compile-it), with `orivon-cargo` |
+| Rust | [System functions](#system-functions), for crates and its standard library | [Orivon's C library](#compile-it), with `orivon-cargo` |
 | Go | [WASIX functions](#wasix-functions) only: Go uses no C library | Go itself |
 
 **The system functions are those of Orivon's C library.** A program compiled with the plain WASIX tools runs too, with fewer of them: signals, job control, Unix sockets and much of `/proc` are what it misses most.
 
-The limits and the files count for all of them. A Rust crate can also have code of its own for each system: one that does not know WASIX needs a patched version, even when all it calls is **Full** here.
+The limits and the files count for all of them. A Rust crate takes its Linux code here and needs no patched version, but for one that writes machine code, which needs its portable way.
 
 ## Look up a program
 
@@ -97,7 +97,7 @@ Underneath, the C library and the standard libraries of Rust and Go reach files,
 
 ### Compile it
 
-For C, C++ and Rust, take the archive `orivon-wasix-0.2.0` for your computer from the [releases of `orivon-shim`](https://github.com/OrivonBrowser/orivon-shim/releases). It holds Orivon's C library and the commands to use it, for Linux and macOS (on Windows, in WSL):
+For C, C++ and Rust, take the archive `orivon-wasix-0.3.0` for your computer from the [releases of `orivon-shim`](https://github.com/OrivonBrowser/orivon-shim/releases). It holds Orivon's C library and the commands to use it, for Linux and macOS (on Windows, in WSL):
 
 ```bash
 tar -xf orivon-wasix-*.tar.xz
@@ -113,11 +113,17 @@ Build it again with 0.1.1 or newer. With 0.1.0, two threads that ask for memory 
 
 :::
 
+:::warning[Built with an archive before 0.3.0?]
+
+Build again, with 0.3.0 or newer, a program that uses `setjmp` or loads shared libraries, and its static libraries with it: an object compiled with 0.2.0 gets no `ru_maxrss` from `getrusage`. A program or library linked before keeps its old behaviour until it is linked again.
+
+:::
+
 For Rust, `orivon-setup rust` fetches its compiler, and `orivon-cargo build --release` takes the place of `cargo build`. A program that calls `fork` is built with `ORIVON_BUILD=fork`. `GUIDE.md` in the archive has the rest: `configure`, CMake, Meson and plugins.
 
 :::note[Temporary]
 
-How the library is offered will change, so treat the archive as temporary. The macOS archives were not run on a Mac yet, and there is no Rust for a Mac with an Intel processor.
+How the library is offered will change, so treat the archive as temporary. The macOS archives were not run on a Mac yet.
 
 :::
 
@@ -139,6 +145,8 @@ tool.on('exit', (code, signal) => console.log('ended', code, signal))
 A program with a window also needs a display: a page of your own opens one with `openDisplay` from `orivon-sdk/linux`, as [Linux programs with windows](./linux-programs#a-page-of-your-own) shows.
 
 The program finds the other programs the site serves through its `PATH`, so a shell can start them: put one at `/bin/sh.wasm` and `system` and `popen` work too.
+
+`exit` comes when the first program ends, and `close` when the last holder of its output does. `child.kill('SIGKILL')` ends that one program and not the ones it started: `process.kill(-pid, 'SIGKILL')` ends them all.
 
 ### Options of spawn
 
@@ -179,6 +187,12 @@ A program with a window runs in a Web3site too, from unmodified source. [orivon-
 ## What holds for every program
 
 - **A permission comes first.** A call that reaches a file or the network also needs the site's [permission](./web3sites#permissions). Without it the call fails, whatever its level here.
+- **This computer's own ports are asked for by name.** A grant for `*:*` does not cover `127.0.0.1` or `::1`: a site asks for `localhost:*`. Without it a connect there answers `EACCES`.
+- **A file call takes as long as it takes.** The program waits for the disk; no time limit of the browser's ends the call. Orivon 0.2.2 and earlier end one after 15 seconds.
+- **A connection ends one side at a time.** What a program writes after the other end has stopped sending still arrives. Orivon 0.2.2 and earlier close both sides.
+- **The sign of a not-a-number** that an operation makes depends on the computer's processor: Apple's give the other sign than Intel's.
+- **Locks are kept by one program and those it starts.** Programs started apart, or in another tab, hold a file one at a time.
+- **Its stderr is its own.** Where a program crashed, and what is done otherwise than on Linux, is in the page's console.
 - **Files live in one folder.** The program sees the site's private folder as `/`, and as `/orivon/app`, the path the site's own code uses. A program with a window also sees the [files the person picks or drops](./linux-programs#files-the-person-picks-or-drops).
 - **Nothing runs as machine code.** Each program runs in Web Workers inside the site's own sandbox, and holds no more permissions than the site does. It never sees the programs of the computer, nor those of another site.
 - **A program built for WASI preview 1 runs too**, alone or started by another program: `wasm32-wasip1` in Rust, C and C++, and `GOOS=wasip1` in Go.
@@ -186,8 +200,8 @@ A program with a window runs in a Web3site too, from unmodified source. [orivon-
 
 ## How this was checked
 
-- **What is compared.** The functions are those of musl, the C library WASIX is built on. The same tests ran on Linux and here, compiled with Orivon's C library. Here they ran in Node with the code of `orivon-shim` 0.10.0, on a Linux computer, not in a tab: all 427 print what they print on Linux.
+- **What is compared.** The functions are those of musl, the C library WASIX is built on. The same tests ran on Linux and here, compiled with Orivon's C library. Here they ran in tabs of Orivon: 2,261 of the names and behaviours in these tables have a test that passed there on Linux. 889 of the test programs ran in tabs on Windows and macOS too and gave the answers they give in a tab on Linux, but for one that measures short waits on a virtual Mac.
 - **Full is not a promise about every corner.** A function is **Full** when it is there and no test found a difference. Not each one has a test of its own, and an option that is accepted was not always checked for its effect.
-- **Public test suites pass too**, counted against what Wasmer passes: Wasmer's own C tests 324 of 331, its Rust tests 174 of 188, musl's `libc-test` 101 of 101, and the Open POSIX tests 727 of 740.
-- **In Orivon itself,** the end-to-end tests, SQLite and the common command-line tools pass on Linux, Windows and macOS. Bash, curl, ripgrep (written in Rust), Python and ffmpeg were run in a tab on Linux only, and programs written in Go in Node only.
+- **Public test suites pass too**, run in Node and counted against what Wasmer passes: Wasmer's own C tests 324 of 331, its Rust tests 174 of 188, musl's `libc-test` 101 of 101, and the Open POSIX tests 727 of 740.
+- **In Orivon itself,** the end-to-end tests, SQLite and the common command-line tools pass on Linux, Windows and macOS. Bash, curl, ripgrep (written in Rust), Python and ffmpeg were run in a tab on Linux only, and programs written in Go on Linux only.
 - **Left out:** functions that only glibc has, such as `backtrace`, `error` and `argp_parse`, and requests to a real terminal through `ioctl`.
