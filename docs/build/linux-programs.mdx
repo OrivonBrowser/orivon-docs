@@ -91,7 +91,7 @@ All of one program is one build: `fork` for C programs and the C toolkits, `eh` 
 
 A site you already published keeps working. A program linked with 0.6 or 0.7 and the OpenGL, desktop OpenGL or Vulkan libraries must be linked again. An old one is refused, with a line that says so.
 
-`npm run build` downloads the new libraries and builds with them. With a plain `Makefile`, remove what it built first. If your project has an `orivon-libs/` folder, or `ORIVON_LIBS` names one, delete that folder and add your sets again: `libs add` leaves a set that is already there.
+`npm run build` downloads the new libraries and builds your program again with them. A set an older version left in an `orivon-libs/` folder, or in the folder `ORIVON_LIBS` names, is replaced too. A program you [build by hand](#building-by-hand) you link again yourself: remove what was built first, since `make` does not see that a library changed.
 
 ## A new program
 
