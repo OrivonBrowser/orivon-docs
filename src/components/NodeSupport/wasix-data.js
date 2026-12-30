@@ -17,9 +17,9 @@ export const WASIX_GROUPS = [
     name: "Files",
     about: "Opening, reading and writing files, and folders",
     rows: [
-      ["full", "fd_read, fd_pread, fd_write, fd_pwrite, fd_seek, fd_tell, fd_close, fd_sync, fd_datasync, fd_filestat_set_size, fd_fdstat_get, fd_prestat_get, fd_prestat_dir_name, path_create_directory, path_rename, path_unlink_file, path_open, fd_fdstat_set_flags, fd_allocate, fd_advise, path_open2", ""],
-      ["different", "fd_filestat_get, path_filestat_get", "The access and change times equal the modification time until the program sets them, and the device is always 0."],
-      ["different", "fd_filestat_set_times, path_filestat_set_times", "The times are kept by the site's code while it runs. A later visit sees when the file was last written."],
+      ["full", "fd_read, fd_pread, fd_write, fd_pwrite, fd_seek, fd_tell, fd_close, fd_sync, fd_datasync, fd_filestat_set_size, fd_fdstat_get, fd_prestat_get, fd_prestat_dir_name, path_create_directory, path_rename, path_unlink_file, fd_fdstat_set_flags, fd_allocate, fd_advise, path_open2, fd_filestat_set_times, path_filestat_set_times", ""],
+      ["different", "path_open", "Opening a folder with its own write rights answers `EISDIR`, where Wasmer opens it."],
+      ["different", "fd_filestat_get, path_filestat_get", "Reading a file does not move its access time, and the device number of the site's files is 1."],
       ["different", "fd_readdir", "The top folder of the site's files lists what programs and the site's Node code made or opened there. A file only the page wrote with `orivon.fs` appears once something has opened it. Every other folder lists all."],
       ["different", "path_link, path_readlink, path_symlink", "Symbolic and hard links are kept by the site's code: every program and the site's Node code follow them, and the page's own `orivon.fs` sees an empty file."],
       ["different", "path_remove_directory", "The folder is moved aside for a moment before it is removed, so that a file another program adds is never lost."],
@@ -39,7 +39,7 @@ export const WASIX_GROUPS = [
     about: "The time, and random bytes",
     rows: [
       ["full", "random_get, clock_time_set", ""],
-      ["different", "clock_time_get, clock_res_get", "Wall and monotonic clocks are exact to the microsecond. The two processor-time clocks count how long the program or the thread has run, waiting included: a page cannot read the processor time of a thread."],
+      ["different", "clock_time_get, clock_res_get", "Wall and monotonic clocks are exact to the microsecond. The two processor-time clocks count the time a thread is not blocked: a page cannot read a processor time."],
     ],
   },
   {
@@ -47,7 +47,7 @@ export const WASIX_GROUPS = [
     about: "Waiting for time to pass or for a file to be ready",
     rows: [
       ["full", "sched_yield, epoll_create, epoll_ctl, epoll_wait", ""],
-      ["different", "poll_oneoff", "A sleep goes on after a signal's handler has run, as under Wasmer: the C library has no way to report that it was cut short."],
+      ["different", "poll_oneoff", "A sleep goes on after a signal's handler has run, as under Wasmer. Orivon's C library ends it early, as Linux does."],
     ],
   },
   {
@@ -55,7 +55,7 @@ export const WASIX_GROUPS = [
     about: "TCP, UDP and name lookup",
     rows: [
       ["full", "sock_accept, sock_recv, sock_send, sock_shutdown, sock_open, sock_accept_v2, sock_recv_from, sock_send_file, sock_status, sock_addr_local, sock_addr_peer, resolve", ""],
-      ["different", "sock_pair", "Each direction holds 64 KiB, as on Linux. Under Wasmer a pipe holds any amount, so a program that writes more with nobody reading waits here. All the pipes and sockets of a program and those it starts share 64 MiB."],
+      ["different", "sock_pair", "Each direction holds 256 KiB, close to a Unix socket on Linux. Under Wasmer a pair holds any amount, so a program that writes more with nobody reading waits here. All the pipes and sockets of a program and those it starts share 64 MiB."],
       ["different", "sock_bind", "Binds to this computer only (`127.0.0.1`, `::1`) or to every address. Any other address answers `EADDRNOTAVAIL`. A TCP port that another program outside the site holds is reported by `listen`."],
       ["different", "sock_listen", "Others on the network reach a listener over IPv4. A socket bound to port 0 is open from `bind` on."],
       ["different", "sock_connect", "The other side sees a port the system chose, not the one the program bound."],
@@ -91,9 +91,9 @@ export const WASIX_GROUPS = [
     about: "Threads that share memory, and their locks",
     rows: [
       ["full", "thread_join, thread_exit, thread_id, thread_parallelism, futex_wait, futex_wake, futex_wake_all", ""],
-      ["different", "thread_sleep", "A sleep goes on after a signal's handler has run, as under Wasmer: the C library has no way to report that it was cut short."],
+      ["different", "thread_sleep", "A sleep goes on after a signal's handler has run, as under Wasmer. Orivon's C library ends it early, as Linux does."],
       ["different", "thread_signal", "A thread that only computes hears a signal at its next call. When a signal that would end the program is not heard within 3 seconds, the program is ended."],
-      ["different", "thread-spawn, thread_spawn_v2", "One program and those it starts may have 512 threads at once. Past that `pthread_create` answers `EAGAIN`."],
+      ["different", "thread-spawn, thread_spawn_v2", "One program and those it starts may have 512 threads at once, all programs of a tab some 350 on a computer of 16 GB. Past that `pthread_create` answers `EAGAIN`."],
     ],
   },
   {
@@ -123,7 +123,7 @@ export const WASIX_GROUPS = [
     name: "Network card",
     about: "The addresses and routes of a virtual network card",
     rows: [
-      ["full", "port_bridge, port_unbridge, port_dhcp_acquire, port_mac, port_addr_add, port_addr_remove, port_addr_clear, port_addr_list, port_gateway_set, port_route_add, port_route_remove, port_route_clear, port_route_list", ""],
+      ["full", "port_bridge, port_unbridge, port_dhcp_acquire, port_mac, port_addr_add, port_addr_remove, port_addr_clear, port_addr_list, port_gateway_set, port_route_add, port_route_remove, port_route_clear, port_route_list", "Answer `ENOTSUP`, as under Wasmer on an ordinary network; `port_addr_list` lists the addresses."],
     ],
   },
 ];
