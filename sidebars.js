@@ -32,7 +32,7 @@ const sidebars = {
           label: 'Web3sites',
           link: {type: 'doc', id: 'build/web3sites'},
           collapsed: false,
-          items: ['build/orivon-functions', 'build/supported-functions', 'build/supported-wasix-functions', 'build/linux-programs'],
+          items: ['build/orivon-functions', 'build/supported-functions', 'build/supported-wasix-functions', 'build/linux-programs', 'build/java'],
         },
         'build/port-an-app',
         {

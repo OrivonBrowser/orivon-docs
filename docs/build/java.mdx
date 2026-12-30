@@ -1,0 +1,188 @@
+---
+title: Java programs
+sidebar_label: Java
+description: A Web3site can ship a jar nobody changed and run it in the visitor's tab, with real sockets and files. OpenJDK 27 compiled to WebAssembly, started the way Node starts java.
+---
+
+A Web3site can ship an ordinary `.jar`, one nobody changed or rebuilt, and run it in the visitor's tab  
+It is OpenJDK 27 compiled to WebAssembly, with the files and sockets the site's permissions give it. The source is [orivon-jvm-wasm](https://github.com/OrivonBrowser/orivon-jvm-wasm)
+
+:::warning[Needs Orivon 0.2.1]
+
+Java runs on the WASIX host of [WASIX support](./supported-wasix-functions), which needs Orivon 0.2.1 or later; the site's build takes its part with `orivon-shim` 0.14.1. A host that cannot take code a program makes while it runs still runs Java, many times slower.
+
+:::
+
+:::info[The GPL]
+
+The site you publish distributes OpenJDK to every visitor. The program, `java.wasm`, is under the GNU GPL, version 2 only. The build puts the licence texts, the notices and where the source is into every site (`THIRD-PARTY-NOTICES`, `SOURCE.txt`, `LICENSE.orivon-jvm-wasm.txt`), and `check` fails without them. Keep them there. Your own jar keeps your licence.
+
+:::
+
+## Do it
+
+```bash
+npm i -D orivon-sdk orivon-jvm-wasm   # orivon-sdk 0.5.0 or later, Node 22.18 or later
+```
+
+Put your jar in the project. Then one of three:
+
+1. **Your code already starts Java.** `spawn('java', ['-jar', 'app.jar'])`, `execFile`, `exec` and `process.env.JAVA_HOME` work unchanged
+2. **Your code is new.** Start it from the page:
+
+```js
+import { java } from 'orivon-jvm-wasm'
+
+const child = java(['-jar', 'app.jar'])
+child.stdout.on('data', (text) => console.log(String(text)))
+```
+
+3. **You have no code.** Say so in `package.json`, and the page is a console:
+
+```json
+"orivon-jvm": { "jar": "app.jar", "show": "console" }
+```
+
+`show` can also be `"window"`, or the address of a page your program serves, such as `"http://localhost:7657/"`, which the site shows in a frame.
+
+```bash
+npx orivon-sdk build
+```
+
+Declare the network in `"orivon-jvm".net`, the `net` of your manifest. Java opens its own sockets and does its own TLS, so an HTTPS client needs `net.tcp.connect` for the host and port, not `net.https.connect`. A client and a server speaking TLS 1.3 and 1.2, with a certificate of the server's own, are part of the project's test in a tab.
+
+```json
+"orivon-jvm": { "jar": "app.jar", "net": { "tcp": { "connect": ["api.example.com:443"] } } }
+```
+
+## What the visitor is asked
+
+The permissions in your manifest, and nothing else. Every site with Java asks once, for its own private folder and for the network you wrote. One who allows the network and not the files is told by a page with no code that Java needs them; a site with its own code gets that sentence in the page's console. A server inside your program asks to accept connections, which Orivon shows as high risk. It says "Store files in a private folder for this site on this device", and for a server "Accept connections from other programs on this device on port 7657"; a site that shows the server's page also asks to "Show pages it serves itself from this computer". One who says no is told by the page that Java was not started, and why.
+
+The visitor needs Orivon. In another browser the site has no sockets and Java does not start; a page with no code says so.
+
+The visitor also downloads Java: a site ships only the modules of Java its jars name, packed where large. A small console program is a site of about 60 MB (25 MB when the server compresses), one with a Swing window 52 MB (37 MB).
+
+In a tab of Orivon on Linux, with the site served from the same computer, so without the time of the download, a small program printed its first line after 1.4 to 1.6 s on a first visit and after 0.5 to 1.3 s from then on. The tab's process held about 350 MB after one start (140 MB before) and 380 MB after three. The page loaded again in the same tab held 425 MB before it started Java, and 550 to 570 MB just after
+
+## Files the program reads
+
+```json
+"orivon-jvm": { "jar": "app.jar", "files": ["conf", { "path": "data", "writable": true }] }
+```
+
+A site holds no file over 64 MiB: a larger jar or file cannot be shipped, so split it.
+
+They are shipped beside the jar, at the same path from your project. A plain path is read-only. A `writable` one is copied to the site's own files the first time, where the program may change it; it is not copied again.
+
+## Libraries in C and C++
+
+A jar's library for Linux, Windows or macOS cannot run in a page. Build it from its sources with `scripts/jni-lib.sh` (in the package below `source/`) and list the `.so` file in `"orivon-jvm".nativeLibraries`. The site then starts the program that loads libraries, which is larger, takes nearly twice as long to start (2.4 s against 1.25 s for a small program in Node) and four to five times as long to start a thread. `"nativeLibraries": "optional"` is for a program that works without them.
+
+## What works
+
+The programs in the project's tests run here and print what desktop Java 27 prints: the language, threads, garbage collection, files and NIO, TCP and UDP, HTTP and HTTP/2, TLS, cryptography, `java.lang.foreign`, Java agents, processes. Libraries tried include Jackson, Bouncy Castle, H2, Lucene, Netty, Jetty, google-java-format and Rhino.
+
+{/* docs-table */}
+| Area | Programs | Pass |
+|---|---|---|
+| Whatever is asked beside threads that compute | 2 | 2 |
+| Cryptography | 6 | 6 |
+| `java.lang.foreign`: structures, unions, calls | 10 | 10 |
+| Files | 10 | 10 |
+| Memory and collection | 17 | 17 |
+| OpenJDK's own tests, `hotspot/jtreg/runtime` | 42 | 40 |
+| HTTP and HTTP/2 | 7 | 7 |
+| Pictures read and written | 5 | 5 |
+| Libraries, as jars | 12 | 12 |
+| OpenJDK's own tests, `jdk/java/lang` | 90 | 89 |
+| OpenJDK's own tests, `jdk/java/net` | 73 | 72 |
+| OpenJDK's own tests, `jdk/java/nio` | 63 | 61 |
+| OpenJDK's own tests, `jdk/java/util/concurrent` | 47 | 47 |
+| The compiler of hot methods | 37 | 37 |
+| Libraries in C and C++ (JNI, JNA) | 19 | 18 |
+| Every kind of native signature | 8 | 8 |
+| Language | 15 | 15 |
+| A program under load | 1 | 1 |
+| Mapped files, java.lang.foreign, agents | 9 | 9 |
+| TCP, UDP, multicast | 13 | 13 |
+| NIO | 12 | 10 |
+| The order of memory between threads | 4 | 4 |
+| Other processes | 9 | 8 |
+| A server | 1 | 1 |
+| Signals and exit | 7 | 7 |
+| Text, locales, time | 7 | 7 |
+| Threads | 24 | 24 |
+| TLS | 6 | 6 |
+| **All** | **556** | **546** |
+{/* /docs-table */}
+
+## What differs from desktop Java
+
+| | Desktop Java | Here, and what the program sees |
+|---|---|---|
+| Operating system | `os.arch` `amd64` or `aarch64` | `os.name` `Linux`, `os.arch` `wasm32`. A library that picks its native code by architecture finds none |
+| Processors | the computer's | what the browser says the computer has |
+| Memory | a quarter of the computer's by default | `-Xmx512m` by default, and `maxMemory()` answers about 511 MB. The largest heap is 1,900 MB: a WebAssembly program has at most 4 GB of addresses. With more, as in `-Xmx2g`, the heap gets 1,900 MB and one line on standard error says so |
+| Garbage collector | G1 | Serial. G1 and Parallel can be asked for, and hot methods are compiled with these three. ZGC and Shenandoah are not built: Java ends at once and says so |
+| Options of the virtual machine | all | those of a 32-bit machine with no C1, C2, class archives or Flight Recorder. One that only these have (`-XX:+UseCompressedOops`, `-XX:+UseCompactObjectHeaders`, `-XX:MaxInlineLevel`, `-XX:UseAVX`, `-XX:StartFlightRecording`...) ends Java with `Unrecognized VM option`, unless `-XX:+IgnoreUnrecognizedVMOptions` is there too. An archive of classes or an AOT cache is not read, and one that is to be written is a warning. `-XX:+VMContinuations` is ignored with a warning. `-XX:+PerfDataSaveToFile` writes only with `-XX:+UsePerfData`, which is off here |
+| Threads | thousands | each is a Web Worker: 5 to 40 ms to start one that lives beside the others (100 took 0.5 to 4 s in a tab, on a computer that had other work), and each holds about 5 MB of the tab's memory while it lives (a tab with 100 parked threads held about 900 MB, with 400 about 2 GB). At most 512 in all, Java's own included. One too many throws `OutOfMemoryError: unable to create native thread`. **On Linux keep to about 200 at once**: the browser gives a tab 8 GB of addresses, a thread takes some 17 MB of them, more with deep calls, and past the end the tab closes without an error. A larger `-Xmx` leaves fewer, and so does each earlier program with many threads in the same page. In a site with `nativeLibraries` a thread holds some 35 MB: keep to under 100 there |
+| Virtual threads | cheap, thousands of them | `isVirtual()` is true and they behave, but each one is a thread: the limits of 512, and of about 200 on Linux, and the start cost are the same. A server that makes a virtual thread for each request is limited by it. A start that finds no room waits until another thread ends, and fails with `OutOfMemoryError` once none has ended for 10 seconds |
+| Recursion | some 10,000 to 25,000 frames of a simple method with the default stack | about 12,000 with the default `-Xss1m`, then `StackOverflowError`; `-Xss` raises it |
+| Speed | a JIT compiler | an interpreter, with hot methods compiled to WebAssembly while the program runs. See [Speed](#speed) |
+| `Math.sin`, `cos`, `exp`, `log`, `pow` | the processor's own, on x86-64 | those of `StrictMath`: a result can differ in its last bit |
+| `System.nanoTime()` | one clock for all threads | in a tab, a time read by one thread can be up to 10 microseconds before one that another thread read earlier |
+| Native libraries | `System.loadLibrary` | those the site ships, built to WebAssembly and listed in `nativeLibraries` ([above](#libraries-in-c-and-c)). For any other, `UnsatisfiedLinkError`, which says which file is missing. A jar holding native code stops the build unless its library is listed or `nativeLibraries` is `"optional"` |
+| Loading a library beside a busy thread | at once | the load, and a function made for C to call (`Linker.upcallStub`, a JNA callback), wait for each thread that computes in C until it returns or calls something. One that computes in Java holds nothing up |
+| Unloading a library | with its class loader | its `JNI_OnUnload` runs, and it stays: loaded again, its static variables have the values they had |
+| Structures and numbers of C | those of the computer | for `java.lang.foreign` and JNA: a pointer, `long` and `size_t` have 32 bits, `long long` and `double` are aligned to 8, and `errno` has numbers of its own (`ENOENT` is 44). Ask `Linker.canonicalLayouts()` and `strerror`. JNA's `Structure` with a `long` or a `double` needs `super(ALIGN_MSVC)` |
+| Windows | AWT, Swing, JavaFX | AWT, Swing and JavaFX, drawn in the page and used by mouse and keyboard, with `"show": "window"`. Not there: `WebView`, media, 3D, printing, sound, the system tray, `java.awt.Robot`, dragging from other programs |
+| Sockets | the computer's | those the site is granted. Without the permission a connection or a datagram throws an exception that says `Permission denied`, and nothing is sent. A port already taken says `Address in use`, not `Address already in use`. Multicast needs a member of the browser's network that an older Orivon does not have, and reaches the groups of the local network (224.0.0.*, 224.0.1.*, 232.*, 239.*); joining another throws `No such device`, and so does every group on a computer with no private network address. A server on every address (`new ServerSocket(port)`) without the permission throws `BindException: Permission denied`; one on `127.0.0.1` starts all the same, and only the program and the programs it started reach it (the page's console says so). On a computer without IPv6, Java in a tab is still told of `::1`, which cannot be used |
+| Servers | any port the system allows | ports 1024 and up, reached from this computer or from the local network as the permission says. A wildcard host never reaches a private or loopback address: name it |
+| Raw and urgent data | yes | `sendUrgentData` throws `IOException: Not supported`; a datagram to a closed port is not reported, so `receive` times out instead of throwing `PortUnreachableException` |
+| `sun.misc.Unsafe` | on x86 a volatile or atomic access works at any address | at an address that is no multiple of the value's size it throws `InternalError`, which names the address. Plain accesses work anywhere |
+| Files | the computer's | the site's private folder is `/`, and in a site Java names it `/orivon/app`: `user.dir` and every absolute path made from a relative one begin with that. The computer's files appear only when the visitor picks them. A file call the browser does not answer in 15 seconds (a computer that stands still) throws `IOException: Operation timed out`. A file deleted after its folder was opened for listing is still listed. A real path through 40 symbolic links is refused, where Linux refuses the 41st |
+| Mapped files | shared between programs | a program sees what it stores; another program sees it after `force()`, or within about a second |
+| Other programs | anything installed | programs the site ships, `java` itself (`java.home/bin/java`), a shell and common commands. Never the computer's |
+| Java's folder | `JAVA_HOME` and the files below it | `process.env.JAVA_HOME` is set and the program sees its Java; the page's own `fs` finds nothing there, and `which java` answers nothing. Start `java` without looking for it |
+| Processes | full `ProcessHandle` | `ProcessHandle.current().parent()` is empty: the page is the parent. A program that starts itself again by `ProcessHandle.current().info().command()` needs a site built with `orivon-shim` 0.15.0: before it Java fails to start there. `java.home/bin/java` works everywhere |
+| Starting from JavaScript | `spawnSync` | refused: a page cannot wait for a program. A forked child or `worker_threads` thread cannot start Java |
+| Debuggers and agents | all of JVMTI and JDWP | breakpoints, steps, watches, threads, monitors and replaced classes work. Dropping a frame and forcing a return do not: "target does not support popping frames". Once a class was replaced (a debugger's hot swap, an agent's `redefineClasses`) or while a debugger listens for steps, everything is interpreted, which is many times slower; after a replaced class it stays so until the program ends |
+| Tools | `jps`, `jcmd`, JFR | JFR: "Flight Recorder is not supported on this VM". No `jps` or `jcmd`. `javac` and `jar` are in the class library: start them with `java -m jdk.compiler/com.sun.tools.javac.Main`. `jlink` cannot make an image (the JDK here has no `jmods`), and `jpackage` is not there |
+| Management beans | all of `java.lang.management` | the same, over threads, memory, collectors and classes, but `getCompilationMXBean()` is `null`, as on a Java with no compiler: the compiler of hot methods is not told of there |
+| Time zone and language | the computer's | the browser's. Formats of languages other than English need the module `jdk.localedata` in `"orivon-jvm".modules` (30 MB more) |
+| Modules of Java | all of them | those the jars name, and those they ask for by a string: a charset (`jdk.charsets`), the compiler, a tool, a provider. A class loaded by a name put together as the program runs, and `Security.getProviders()`, see only what is shipped: `ClassNotFoundException`. Name the module in `"orivon-jvm".modules` |
+
+The start adds `-Xmx512m -Xss1m -XX:-UsePerfData`; your own options win, those in `JAVA_TOOL_OPTIONS` and `JDK_JAVA_OPTIONS` too.
+
+## Speed
+
+Measured in Node 24 on a 4-core cloud machine (2.3 GHz) with little else to do; the loops are `notes/checks/Speed.java`, the best of ten rounds.
+
+| Program | Here | Desktop Java 27, same machine |
+|---|---|---|
+| Hello, start to exit | 1.3 s | 0.04 s |
+| `fib(30)`, hot | 13 ms | 3 ms |
+| 100 million array updates, hot | 96 ms | 14 ms |
+| A million numbers written into text, hot | 83 ms | 5 ms |
+| The same three without the compiler of hot methods (`-XX:-UseWasmJIT`) | 280 ms, 2.7 s, 2.7 s | |
+
+Sixteen larger programs (`tests/bench`) take 3.7 times the time of desktop Java's first compiler (C1) in the geometric mean once warm, from 1.7 times (gzip) to 24 times (starting threads). In a tab of Orivon the compiler of hot methods took 0.4 s for a computation the interpreter needs 5.1 s for.
+
+In a tab, what goes through the browser costs more than in Node. Each write to standard output is about 3 to 6 ms: 3,000 `System.out.println` took 9 to 19 s, and 0.2 s through a buffer of your own, flushed at the end:
+
+```java
+var out = new PrintStream(new BufferedOutputStream(new FileOutputStream(FileDescriptor.out), 1 << 16));
+```
+
+A file opened, made, removed or appended to is likewise 1 to 10 ms a call (about ten times Node's): gather small appends, and keep many small things in one file, a zip or a database. A hundred thousand small files took minutes to make where a computer takes seconds.
+
+A long-running program that computes is the best case. A program that starts, works for a moment and ends pays the start every time.
+
+## How this was checked
+
+- **What is compared.** Each program prints what it prints on desktop Java 27.0.1.1. The programs are the project's own and a chosen list of OpenJDK's tests
+- **Where.** OpenJDK 27.0.1.1 in Node 24 on the WASIX host, on Linux: the table. The project's own 241 programs also ran in tabs of Orivon on Linux with Chromium's sandbox on, as a visitor has it: 230 passed. Beside the ones that fail in Node, those were a group of multicast the browser does not join, IPv6 on a computer that has none, a file mapped by two programs, a program that starts itself again by its own command, the clock's 10 microseconds, and 400 and 480 threads at once. Two with 150 and 200 threads passed in a tab of their own, and ended one that had run other programs before. Sites with a console, a window, a served page, an Electron app and code of their own were opened as a visitor opens them. macOS, Windows, phones and processors other than x86 were not part of this run
+- **Programs made at random**: 198, each run in six ways (five of compiling, one without the compiler of hot methods), gave desktop Java's 29,664 answers. Every bytecode, as 6,983 cases made for it, gave the answers of desktop Java's interpreter in four ways
+- **OpenJDK's tests that fail** ask for urgent data on a socket (two), for the management bean of the compiler, which is `null` here, or for `jcmd` (two). One, which reads 17 GB a byte at a time, ran out of its time
+- **The project's own programs that fail** load a library again after its class loader is gone, ask for the parent process, list a folder while files are deleted from it, or go through 40 symbolic links
