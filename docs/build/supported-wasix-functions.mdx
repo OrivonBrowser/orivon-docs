@@ -11,7 +11,7 @@ A program written in C, C++, Rust or Go for Linux runs in a Web3site once it is 
 
 :::warning[WASIX programs need Orivon 0.2.0 or newer]
 
-This page describes `orivon-shim` 0.15.0. The first version under that name is 0.10.0: up to 0.9.0 the package was `@orivon/shim`. Programs also need Orivon 0.2.0 or newer: in 0.1.2 and earlier, a program built for WASIX does not start, or finds fewer functions than are listed here.
+This page describes `orivon-shim` 0.16.1. The first version under that name is 0.10.0: up to 0.9.0 the package was `@orivon/shim`. Programs also need Orivon 0.2.0 or newer: in 0.1.2 and earlier, a program built for WASIX does not start, or finds fewer functions than are listed here.
 
 :::
 
@@ -97,7 +97,7 @@ Underneath, the C library and the standard libraries of Rust and Go reach files,
 
 ### Compile it
 
-For C, C++ and Rust, take the archive `orivon-wasix-0.3.0` for your computer from the [releases of `orivon-shim`](https://github.com/OrivonBrowser/orivon-shim/releases). It holds Orivon's C library and the commands to use it, for Linux and macOS (on Windows, in WSL):
+For C, C++ and Rust, take the archive `orivon-wasix-0.4.0` for your computer from the [releases of `orivon-shim`](https://github.com/OrivonBrowser/orivon-shim/releases). It holds Orivon's C library and the commands to use it, for Linux and macOS (on Windows, in WSL):
 
 ```bash
 tar -xf orivon-wasix-*.tar.xz
@@ -110,6 +110,12 @@ npx --package=orivon-shim wasix-run hello.wasm
 :::warning[Built a program with threads with version 0.1.0?]
 
 Build it again with 0.1.1 or newer. With 0.1.0, two threads that ask for memory at the same moment can be given the same memory. Your source does not have to change. `VERSION` in the archive says which version you have.
+
+:::
+
+:::warning[Built C++ with a stack protector with 0.3.0?]
+
+Compile again, with 0.4.0, the C++ files and the static and shared libraries that 0.3.0 compiled with `-fstack-protector`, `-fstack-protector-strong` or `-fstack-protector-all` without `fork`: a program built from them does not start. Any other program built with 0.3.0 runs as it was built, without what 0.4.0 mends in the C library until you build it again.
 
 :::
 
@@ -193,7 +199,7 @@ A program with a window runs in a Web3site too, from unmodified source. [orivon-
 - **The sign of a not-a-number** that an operation makes depends on the computer's processor: Apple's give the other sign than Intel's.
 - **Locks are kept by one program and those it starts.** Programs started apart, or in another tab, hold a file one at a time.
 - **Its stderr is its own.** Where a program crashed, and what is done otherwise than on Linux, is in the page's console.
-- **Files live in one folder.** The program sees the site's private folder as `/`, and as `/orivon/app`, the path the site's own code uses. A program with a window also sees the [files the person picks or drops](./linux-programs#files-the-person-picks-or-drops).
+- **Files live in one folder.** The program sees the site's private folder as `/`, and as `/orivon/app`, the path the site's own code uses. So a list of `/` holds the folder `orivon`, and a program that walks the whole of `/` meets each file twice unless it leaves out `/orivon`. A program with a window also sees the [files the person picks or drops](./linux-programs#files-the-person-picks-or-drops).
 - **Nothing runs as machine code.** Each program runs in Web Workers inside the site's own sandbox, and holds no more permissions than the site does. It never sees the programs of the computer, nor those of another site.
 - **A program built for WASI preview 1 runs too**, alone or started by another program: `wasm32-wasip1` in Rust, C and C++, and `GOOS=wasip1` in Go.
 - **A program for WASI 0.2** must first be turned into JavaScript with `jco`: start it once with `child_process.spawn`, and the error gives you the exact command.

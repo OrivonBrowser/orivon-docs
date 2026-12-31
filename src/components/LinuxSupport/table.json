@@ -667,7 +667,7 @@
      "members": [
       "remap_file_pages"
      ],
-     "note": "A second writable address for a file part is refused with ENOMEM; anonymous shared memory is EINVAL."
+     "note": "In a program that shares memory between processes it is refused with EINVAL; elsewhere a second writable address for a file part is refused with ENOMEM."
     },
     {
      "level": "different",
@@ -1068,7 +1068,7 @@
      "members": [
       "pthread_attr_setschedpolicy"
      ],
-     "note": "A real-time policy asked for a new thread answers 0 and changes nothing."
+     "note": "A new thread asked for with a real-time priority (`PTHREAD_EXPLICIT_SCHED`) is refused with EPERM, as to an ordinary user."
     },
     {
      "level": "different",
@@ -1861,6 +1861,7 @@
       "memset",
       "regcomp",
       "regerror",
+      "regexec",
       "regfree",
       "rindex",
       "stpcpy",
@@ -1917,13 +1918,6 @@
       "strxfrm"
      ],
      "note": "Order by code point, whatever the locale."
-    },
-    {
-     "level": "different",
-     "members": [
-      "regexec"
-     ],
-     "note": "Patterns such as `.a{1,2}(b*)(b*)`, a counted repeat before two groups with stars, can match later than the leftmost place."
     }
    ]
   },
@@ -4231,7 +4225,7 @@
      "members": [
       "ucontext.h"
      ],
-     "note": "A context goes on only in the thread it was left in; in another, `setcontext` and `swapcontext` fail with EINVAL."
+     "note": "A context goes on only in the thread it was left in; in another, `setcontext` and `swapcontext` fail with EINVAL. `swapcontext` is a macro, as `getcontext` is."
     }
    ]
   }
