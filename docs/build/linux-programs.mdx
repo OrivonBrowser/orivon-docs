@@ -47,7 +47,8 @@ The libraries come in sets, and a set brings what it stands on:
 
 | Set | What it holds | Download |
 |---|---|---|
-| `base` | Wayland, GLib, Cairo, Pango, fonts, D-Bus | 9 MB |
+| `base` | Wayland, GLib, Cairo, Pango, fonts, D-Bus, SQLite, hunspell, utf8proc, libdecor | 11 MB |
+| `icu` | ICU. Its data is linked into the program, about 30 MB more | 10 MB |
 | `gl` | OpenGL ES and EGL | 0.2 MB |
 | `libgl` | Desktop OpenGL, GLU, GLUT | 0.9 MB |
 | `vulkan` | Vulkan | 0.8 MB |
@@ -55,7 +56,7 @@ The libraries come in sets, and a set brings what it stands on:
 | `sdl2` | SDL 2 with SDL_image, SDL_ttf, SDL_mixer and SDL_net, PulseAudio, ALSA | 2.9 MB |
 | `sdl3` | SDL 3, PulseAudio, ALSA | 2.6 MB |
 | `gtk3`, `gtk4` | GTK 3 or 4, with SVG pictures | 11 MB, 10 MB |
-| `qt6` | Qt 6 Widgets, Quick, SQL, SVG and Network | 62 MB |
+| `qt6` | Qt 6 Widgets, Quick, SQL, SVG and Network, with WebP pictures | 62 MB |
 
 A library that is in no set, such as `libadwaita`, GStreamer, libcurl or SDL 3's add-ons, stops the build by name, unless you build it yourself. Qt 5 and GTK 2 are not there.
 
@@ -83,13 +84,17 @@ The settings are the `linux` block of `orivon.json`:
 | `alone` | Patterns of files to keep out of the packs that small files travel in, such as `["music/**"]` |
 | `build` | `false` builds nothing. `true`, or left out, builds where the folder has a build system and no `program` is written. An object says how: `libs`, `kind`, `program` and `configure`, the arguments for your configure step |
 
-The site is cross-origin isolated, and asks for `fs` only where the program is given files. A program that records needs the `media.microphone` permission: the build adds it where it can tell, and `"microphone": true` asks for it where it cannot.
+The site is cross-origin isolated, and asks for `fs` only where the program is given files. A program that reads the keyboard through `libxkbcommon` is given one small file, so its site asks for `fs` too. Opening the libraries of EGL, Vulkan or Wayland by name does not. A program that saves files and has no `files` folder needs one, or `fs` under `capabilities` in `orivon.json`.
+
+Where the site asks for `fs`, name a size with it, `capabilities.fs.quotaBytes` (1073741824 is 1 GiB), or a program that writes in a loop can fill the person's disk. `build` and `check` say where none is named. For a site that people use already, name more than they keep: a person past the size can save nothing new.
+
+A program that records needs the `media.microphone` permission: the build adds it where it can tell, and `"microphone": true` asks for it where it cannot.
 
 All of one program is one build: `fork` for C programs and the C toolkits, `eh` for C++ with exceptions, such as Qt. GTK needs `fork`.
 
 ## When you update orivon-sdk
 
-A site you already published keeps working. A program linked with 0.6 or 0.7 and the OpenGL, desktop OpenGL or Vulkan libraries must be linked again. An old one is refused, with a line that says so.
+A site you already published keeps working. A program linked with orivon-sdk 0.9.0 or earlier and the OpenGL, desktop OpenGL or Vulkan libraries must be linked again. An old one is refused, with a line that says so.
 
 `npm run build` downloads the new libraries and builds your program again with them. A set an older version left in an `orivon-libs/` folder, or in the folder `ORIVON_LIBS` names, is replaced too. A program you [build by hand](#building-by-hand) you link again yourself: remove what was built first, since `make` does not see that a library changed.
 
@@ -116,8 +121,8 @@ npm start
 | Area | Works | Differs from Linux | Does not run |
 |---|---|---|---|
 | Windows | Popups, menus, title bars, minimize, maximize, move, resize, fractional scale | The tab is the screen. The first window fills it, unless it cannot be resized. There is no task bar | |
-| Keys and pointer | Your keyboard layout, dead keys, input methods, wheel, touch, pointer lock, gamepads | The browser keeps Ctrl or Cmd with W, T and N, Ctrl+Tab, F12 and keys such as Alt+Tab | Programs that open `/dev` or udev for other devices |
-| Clipboard and files | Copy and paste, drag and drop, files from the computer | A program sees only the files the person gives it. Only plain text, HTML and PNG can be copied out of the page | Dragging out of the page, printing to a printer |
+| Keys and pointer | Your keyboard layout, dead keys, input methods, wheel, touch, pointer lock, gamepads | The browser keeps Ctrl or Cmd with W, T and N, Ctrl+Tab, F12 and keys such as Alt+Tab. A character Chromium does not name to a page types nothing, such as the per mille sign of a Greek layout | Programs that open `/dev` or udev for other devices |
+| Clipboard and files | Copy and paste, drag and drop, files from the computer | A program sees only the files the person gives it. Opening or looking at a file costs about a millisecond. Only plain text, HTML and PNG can be copied out of the page | Dragging out of the page, printing to a printer |
 | Drawing | Shared memory, OpenGL, Vulkan, GTK 3 and 4, Qt 6 Widgets and Qt Quick, SDL 2 and 3 | See [Graphics](#graphics) | |
 | X11 | libX11, libxcb, Xt, Athena and Motif programs, core X fonts, beside Wayland windows | Each X program has its own X server | GLX and DRI |
 | Sound and desktop | PulseAudio and ALSA, microphone, a D-Bus session bus | Sound plays only after a click or a key | Screen readers hear nothing of a program's window |
@@ -134,7 +139,8 @@ Windows are shown with WebGL2. A browser without it shows no program.
 **Desktop OpenGL 2.1** works, with GLSL 1.20 shaders, GLU and GLUT. Ask for the `libgl` set.
 
 - A context of 3.0 or later, and a core profile, are refused. There is no GLX.
-- Logic operations, polygon stipple, reading back depth or stencil and 3D textures deeper than one slice do not work.
+- Logic operations, polygon stipple and reading back depth or stencil do not work.
+- Different stencil values for front and back faces are drawn once for each face, so where the two overlap in one draw call, every front face is written first.
 - Put `-lGL` before `-lEGL` and `-lGLESv2` on the link line. `orivon-sdk linux pkg-config` and CMake's `OpenGL::GL` do.
 
 **GTK** draws with OpenGL ES alone. SVG pictures are read, which adds about 17 MB to a GTK program (4 MB compressed).
@@ -143,13 +149,11 @@ Windows are shown with WebGL2. A browser without it shows no program.
 
 **GLFW and glad** open `libGL`, `libEGL` or the Wayland libraries by name, and get what is linked in. Link `gl` even if your code calls none of it.
 
-**Vulkan 1.1** runs on WebGPU. The person is asked once, and a browser without WebGPU gives no Vulkan. There are no geometry or tessellation shaders, ray tracing, dynamic rendering, timestamp queries, or 8, 16 and 64-bit numbers in shaders. SDL, GLFW and volk open Vulkan while running: link with the flags of `pkg-config --libs vulkan`.
+**Vulkan 1.1** runs on WebGPU. The person is asked once, and a browser without WebGPU gives no Vulkan. Subgroup operations work in compute and fragment shaders where the graphics card has them. There are no geometry or tessellation shaders, ray tracing, dynamic rendering, timestamp queries, or 8, 16 and 64-bit numbers in shaders. SDL, GLFW and volk open Vulkan while running: link with the flags of `pkg-config --libs vulkan`.
 
 ## Files the person picks or drops
 
 A program sees the site's own files, and the files the person hands to it. No button is added to its window.
-
-A program that opens libraries by name while it runs, as GLFW does, is given the site's file storage, and Orivon asks the person for it.
 
 - **A file dragged onto the window** reaches the program as a drop. It appears under `/orivon/picked/`, and saving over it writes the person's file.
 - **A file dialog of the computer** opens from GTK's `GtkFileChooserNative` and `GtkFileDialog`, and from Qt's `QFileDialog::getOpenFileName` and its like.
@@ -172,7 +176,7 @@ A program that opens libraries by name while it runs, as GLFW does, is given the
 
 A window shows in a few seconds, and a large program takes longer: GIMP takes about 10. The next visit is faster.
 
-A site holds at most 4096 files, 64 MiB in one file and a manifest of 278,400 bytes. It may be of any size in all, and the build says what yours uses.
+A site holds at most 4096 files and a manifest of 278,400 bytes. A data file of more than 8 MiB travels in pieces, so it may be of any size. So may the site in all, and the build says what yours uses.
 
 ## Building by hand
 
@@ -192,7 +196,7 @@ orivon-cc -O2 -Ibuild hello.c build/xdg-shell.c -o program/hello.wasm \
   $(npx orivon-sdk linux pkg-config --cflags --libs wayland-client)
 ```
 
-`env` sets the variables that CMake and `configure` need as well. Meson also needs the kit's cross file: `meson setup build --cross-file "$ORIVON_KIT/share/orivon.meson" -Dprefer_static=true`. Then name the program in `orivon.json` and run `npx orivon-sdk start`:
+`env` sets the variables that CMake and `configure` need as well. `build` and `env` also turn off the compiler's own tail calls in C++, through `CCC_OVERRIDE_OPTIONS`, because the compiler makes wrong code with them. A build that calls the kit with neither needs `-fno-optimize-sibling-calls` in its C++ flags. Meson also needs the kit's cross file: `meson setup build --cross-file "$ORIVON_KIT/share/orivon.meson" -Dprefer_static=true`. Then name the program in `orivon.json` and run `npx orivon-sdk start`:
 
 ```json title="orivon.json"
 {
@@ -218,7 +222,7 @@ The session bus, sound and the person's own files are on. `bus: false`, `sound: 
 This is not legal advice; the licence texts decide. GTK, GLib, Pango, gdk-pixbuf and librsvg (in both GTK sets) are under the LGPL (2.1 or later). Some of librsvg's Rust parts are under the MPL 2.0. Qt is used here under the LGPL 3.0, or under the commercial licence The Qt Company sells. These libraries are linked **statically** into your `.wasm`, and a site that serves the file distributes it. The LGPL lets you keep your own code closed if the person who gets the program can change the library and use the changed one with your program. So, for each version you publish:
 
 1. **Say it.** A notice on the site that it uses these libraries, under which licence, with the licence texts (the `licenses/` folder of the cached libraries, and `share/licenses/librsvg/`), and the LGPL 3.0 and GPL 3.0 texts for Qt.
-2. **Offer the libraries' source**, exactly as built, with any patch applied, from your own server or a written offer that lasts as the licence says. The release of orivon-sdk v0.8.0 carries them as `orivon-linux-sources-<set>.tar`.
+2. **Offer the libraries' source**, exactly as built, with any patch applied, from your own server or a written offer that lasts as the licence says. The release of orivon-sdk v0.10.0 carries them as `orivon-linux-sources-<set>.tar`.
 3. **Offer what is needed to relink**: your program's object files, the exact link command, and the versions of the kit and of orivon-sdk. Keep the objects of every release:
 
    ```bash
