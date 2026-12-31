@@ -47,7 +47,7 @@ The libraries come in sets, and a set brings what it stands on:
 
 | Set | What it holds | Download |
 |---|---|---|
-| `base` | Wayland, GLib, Cairo, Pango, fonts, D-Bus, SQLite, hunspell, utf8proc, libdecor | 11 MB |
+| `base` | Wayland, GLib, Cairo, Pango, fonts, D-Bus, SQLite, hunspell, utf8proc, libdecor, JPEG and TurboJPEG | 11 MB |
 | `icu` | ICU. Its data is linked into the program, about 30 MB more | 10 MB |
 | `gl` | OpenGL ES and EGL | 0.2 MB |
 | `libgl` | Desktop OpenGL, GLU, GLUT | 0.9 MB |
@@ -79,12 +79,12 @@ The settings are the `linux` block of `orivon.json`:
 |---|---|
 | `program` | The `.wasm` file. Leave it out where `build` makes it |
 | `args`, `env` | What the program is started with |
-| `files` | A folder of data the program reads. It travels with the site. A program also needs one, however small, to use `/dev/shm` or a gamepad |
+| `files` | A folder of data the program reads. It travels with the site, beside what the build installed. The program starts in `/orivon/app` and finds the folder there under its own name. A program also needs one, however small, to use `/dev/shm` or a gamepad |
 | `microphone` | `true` where the program records and the build does not see it, as in an SDL program |
 | `alone` | Patterns of files to keep out of the packs that small files travel in, such as `["music/**"]` |
 | `build` | `false` builds nothing. `true`, or left out, builds where the folder has a build system and no `program` is written. An object says how: `libs`, `kind`, `program` and `configure`, the arguments for your configure step |
 
-The site is cross-origin isolated, and asks for `fs` only where the program is given files. A program that reads the keyboard through `libxkbcommon` is given one small file, so its site asks for `fs` too. Opening the libraries of EGL, Vulkan or Wayland by name does not. A program that saves files and has no `files` folder needs one, or `fs` under `capabilities` in `orivon.json`.
+The site is cross-origin isolated, and asks for `fs` only where the program is given files. A program that reads the keyboard through `libxkbcommon` is given one small file (the keyboard data, where it makes a keymap itself), so its site asks for `fs` too. Opening the libraries of EGL, Vulkan or Wayland by name does not. A program that saves files and has no `files` folder needs one, or `fs` under `capabilities` in `orivon.json`.
 
 Where the site asks for `fs`, name a size with it, `capabilities.fs.quotaBytes` (1073741824 is 1 GiB), or a program that writes in a loop can fill the person's disk. `build` and `check` say where none is named. For a site that people use already, name more than they keep: a person past the size can save nothing new.
 
@@ -122,11 +122,11 @@ npm start
 |---|---|---|---|
 | Windows | Popups, menus, title bars, minimize, maximize, move, resize, fractional scale | The tab is the screen. The first window fills it, unless it cannot be resized. There is no task bar | |
 | Keys and pointer | Your keyboard layout, dead keys, input methods, wheel, touch, pointer lock, gamepads | The browser keeps Ctrl or Cmd with W, T and N, Ctrl+Tab, F12 and keys such as Alt+Tab. A character Chromium does not name to a page types nothing, such as the per mille sign of a Greek layout | Programs that open `/dev` or udev for other devices |
-| Clipboard and files | Copy and paste, drag and drop, files from the computer | A program sees only the files the person gives it. Opening or looking at a file costs about a millisecond. Only plain text, HTML and PNG can be copied out of the page | Dragging out of the page, printing to a printer |
+| Clipboard and files | Copy and paste, drag and drop, files from the computer | A program sees only the files the person gives it. What the site ships cannot be written or removed, so a document that came with the program is saved under another name. Opening or looking at a file costs about a millisecond. Only plain text, HTML and PNG can be copied out of the page | Dragging out of the page, or between an X11 program and a Wayland one; printing to a printer |
 | Drawing | Shared memory, OpenGL, Vulkan, GTK 3 and 4, Qt 6 Widgets and Qt Quick, SDL 2 and 3 | See [Graphics](#graphics) | |
 | X11 | libX11, libxcb, Xt, Athena and Motif programs, core X fonts, beside Wayland windows | Each X program has its own X server | GLX and DRI |
 | Sound and desktop | PulseAudio and ALSA, microphone, a D-Bus session bus | Sound plays only after a click or a key | Screen readers hear nothing of a program's window |
-| Programs and processes | Threads, `fork`, `exec` of the small shell and tools, several programs on one display | At most 4 GB of memory, 3 GB where it can fork. A hidden tab gets no frames | dconf, systemd, CUPS. Code loaded while running, such as GTK modules and Qt plugins |
+| Programs and processes | Threads, `fork`, `exec` of the small shell and tools, several programs on one display | At most 4 GB of memory, 3 GB where it can fork. A hidden tab gets no frames. `long double` has 128 bits, worked out in software, about fifteen times slower than `double` | dconf, systemd, CUPS. Code loaded while running, such as GTK modules and Qt plugins |
 
 Programs that ran include foot, mpv, xterm, NEdit, the GTK 3 and GTK 4 demos, GIMP 3.0.4, GNOME Calculator, FeatherPad, qBittorrent's window, vkQuake and Chocolate Doom. Some needed libraries built by hand or a patch, and not every one looks or behaves as on Linux.
 
@@ -196,7 +196,7 @@ orivon-cc -O2 -Ibuild hello.c build/xdg-shell.c -o program/hello.wasm \
   $(npx orivon-sdk linux pkg-config --cflags --libs wayland-client)
 ```
 
-`env` sets the variables that CMake and `configure` need as well. `build` and `env` also turn off the compiler's own tail calls in C++, through `CCC_OVERRIDE_OPTIONS`, because the compiler makes wrong code with them. A build that calls the kit with neither needs `-fno-optimize-sibling-calls` in its C++ flags. Meson also needs the kit's cross file: `meson setup build --cross-file "$ORIVON_KIT/share/orivon.meson" -Dprefer_static=true`. Then name the program in `orivon.json` and run `npx orivon-sdk start`:
+`env` sets the variables that CMake and `configure` need as well. C++ needs no flag against the compiler's own tail calls: the kit 0.4.2 makes none. With a kit of your own from 0.3.0 to 0.4.1, `build` and `env` turn them off, and a build that calls it with neither needs `-fno-optimize-sibling-calls` in its C++ flags. Meson also needs the kit's cross file: `meson setup build --cross-file "$ORIVON_KIT/share/orivon.meson" -Dprefer_static=true`. Then name the program in `orivon.json` and run `npx orivon-sdk start`:
 
 ```json title="orivon.json"
 {
@@ -222,7 +222,7 @@ The session bus, sound and the person's own files are on. `bus: false`, `sound: 
 This is not legal advice; the licence texts decide. GTK, GLib, Pango, gdk-pixbuf and librsvg (in both GTK sets) are under the LGPL (2.1 or later). Some of librsvg's Rust parts are under the MPL 2.0. Qt is used here under the LGPL 3.0, or under the commercial licence The Qt Company sells. These libraries are linked **statically** into your `.wasm`, and a site that serves the file distributes it. The LGPL lets you keep your own code closed if the person who gets the program can change the library and use the changed one with your program. So, for each version you publish:
 
 1. **Say it.** A notice on the site that it uses these libraries, under which licence, with the licence texts (the `licenses/` folder of the cached libraries, and `share/licenses/librsvg/`), and the LGPL 3.0 and GPL 3.0 texts for Qt.
-2. **Offer the libraries' source**, exactly as built, with any patch applied, from your own server or a written offer that lasts as the licence says. The release of orivon-sdk v0.10.0 carries them as `orivon-linux-sources-<set>.tar`.
+2. **Offer the libraries' source**, exactly as built, with any patch applied, from your own server or a written offer that lasts as the licence says. The releases of orivon-sdk carry them as `orivon-linux-sources-<set>.tar`: v0.10.1 those of `base`, `sdl2` and `sdl3`, v0.10.0 those of the other sets.
 3. **Offer what is needed to relink**: your program's object files, the exact link command, and the versions of the kit and of orivon-sdk. Keep the objects of every release:
 
    ```bash
