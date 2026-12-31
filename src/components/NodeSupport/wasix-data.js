@@ -17,8 +17,7 @@ export const WASIX_GROUPS = [
     name: "Files",
     about: "Opening, reading and writing files, and folders",
     rows: [
-      ["full", "fd_read, fd_pread, fd_write, fd_pwrite, fd_seek, fd_tell, fd_close, fd_sync, fd_datasync, fd_filestat_set_size, fd_fdstat_get, fd_prestat_get, fd_prestat_dir_name, path_create_directory, path_rename, path_unlink_file, fd_fdstat_set_flags, fd_allocate, fd_advise, path_open2, fd_filestat_set_times, path_filestat_set_times", ""],
-      ["different", "path_open", "Opening a folder with its own write rights answers `EISDIR`, where Wasmer opens it."],
+      ["full", "fd_read, fd_pread, fd_write, fd_pwrite, fd_seek, fd_tell, fd_close, fd_sync, fd_datasync, fd_filestat_set_size, fd_fdstat_get, fd_prestat_get, fd_prestat_dir_name, path_create_directory, path_rename, path_unlink_file, fd_fdstat_set_flags, fd_allocate, fd_advise, path_open, path_open2, fd_filestat_set_times, path_filestat_set_times", ""],
       ["different", "fd_filestat_get, path_filestat_get", "Reading a file does not move its access time, and the device number of the site's files is 1."],
       ["different", "fd_readdir", "The top folder of the site's files lists what programs and the site's Node code made or opened there. A file only the page wrote with `orivon.fs` appears once something has opened it. Every other folder lists all."],
       ["different", "path_link, path_readlink, path_symlink", "Symbolic and hard links are kept by the site's code: every program and the site's Node code follow them, and the page's own `orivon.fs` sees an empty file."],
