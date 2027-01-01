@@ -72,7 +72,7 @@ export const WASIX_GROUPS = [
       ["full", "proc_join", "With `WNOHANG` it answers at once, as on Linux. Wasmer waits when no child is named."],
       ["partial", "proc_fork", "Needs a build without WebAssembly exceptions, as under Wasmer. Memory is copied while other threads run, so what they write during the copy may arrive in the child in part.", "Memory is copied while other threads run, so a child can see half of a write, and one build cannot have both fork and C++ exceptions.", "unknown"],
       ["partial", "proc_fork_env", "A child that is killed after `vfork` and before it runs a program does not give control back to its parent.", "A child killed after vfork and before it runs a program never gives control back to its parent.", "can"],
-      ["partial", "proc_spawn, proc_spawn2, proc_spawn3", "One program and those it starts may be 64 at once, or more if the manifest asks. Past that the call answers `EAGAIN`.", "No more than 64 programs run at once, unless the manifest asks for more.", "browser"],
+      ["partial", "proc_spawn, proc_spawn2, proc_spawn3", "One program and those it starts may be 64 at once, or more if the manifest asks. Past that the call answers `EAGAIN`.", "No more than 64 programs run at once, unless the manifest asks for more.", "rule"],
     ],
   },
   {
@@ -92,7 +92,7 @@ export const WASIX_GROUPS = [
       ["full", "thread_join, thread_exit, thread_id, thread_parallelism, futex_wait, futex_wake, futex_wake_all", ""],
       ["partial", "thread_sleep", "A sleep goes on after a signal's handler has run, as under Wasmer. Orivon's C library ends it early, as Linux does.", "A sleep is not ended early when a signal's handler runs, and does not report that it was cut short.", "can"],
       ["partial", "thread_signal", "A thread that only computes hears a signal at its next call. When a signal that would end the program is not heard within 3 seconds, the program is ended.", "A thread that only computes hears a signal at its next call, and a program that does not hear an ending signal within 3 seconds is ended.", "can"],
-      ["partial", "thread-spawn, thread_spawn_v2", "One program and those it starts may have 512 threads at once, all programs of a tab some 350 on a computer of 16 GB. Past that `pthread_create` answers `EAGAIN`.", "No more than 512 threads run at once unless the manifest asks for more, and a tab holds some 350 on a computer of 16 GB.", "browser"],
+      ["partial", "thread-spawn, thread_spawn_v2", "One program and those it starts may have 512 threads at once, all programs of a tab some 350 on a computer of 16 GB. Past that `pthread_create` answers `EAGAIN`.", "No more than 512 threads run at once unless the manifest asks for more, and a tab holds some 350 on a computer of 16 GB.", "rule"],
     ],
   },
   {
