@@ -1,0 +1,19 @@
+/* The label of a limit. The word carries the meaning; the colour and the line style only help. */
+.fix {
+  display: inline-block;
+  padding: 0 0.5em;
+  border: 1px solid var(--fix);
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  line-height: 1.55;
+  white-space: nowrap;
+  color: var(--orv-ink);
+  background: color-mix(in srgb, var(--fix) 14%, transparent);
+}
+
+.can { --fix: #0aac23; }
+.core { --fix: #e09a0b; }
+.browser { --fix: #dc3c3d; }
+.rule { --fix: #5b8def; }
+.unknown { --fix: #8a9499; border-style: dashed; }

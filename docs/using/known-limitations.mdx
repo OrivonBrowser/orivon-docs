@@ -9,6 +9,9 @@ description: What Orivon does not do yet, written down so you meet it here rathe
 Orivon is in early access. These are the boundaries of what it does today. None of them is a bug,
 and the [roadmap](/docs/project/roadmap) says which ones are expected to move.
 
+If you build for Orivon, [Limitations](/docs/build/limitations) lists every function and feature
+that gives you less than you would expect.
+
 ## Web3sites
 
 - **Permission, not containment.** Orivon decides what a Web3site may reach and enforces it on
@@ -39,7 +42,8 @@ and the [roadmap](/docs/project/roadmap) says which ones are expected to move.
   Web3sites that are not routed get no sockets, rather than going around it.
 - **No automatic port forwarding.** There is no UPnP, so behind a router a Web3site that listens
   for peers is reachable only through a port you forward yourself.
-- **No local peer discovery.** Web3sites cannot use multicast.
+- **Multicast stays on your network.** With your permission, a Web3site can find peers on your
+  local network by multicast, from Orivon 0.2.2.
 
 ## Verification
 

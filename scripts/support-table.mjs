@@ -20,13 +20,14 @@ const DATA = fileURLToPath(new URL('data.js', FOLDER));
 const WASIX_TABLE = fileURLToPath(new URL('wasix-support.json', FOLDER));
 const WASIX_DATA = fileURLToPath(new URL('wasix-data.js', FOLDER));
 const SCHEMA = 1;
+const FIXES = ['can', 'core', 'unknown', 'browser', 'rule'];
 
 // The page's levels, in the order of the legend, the bars and the lists. `key` is the table's
 // level as the page names it: the table's `unsupported` is the page's `none`.
 const STATUSES = [
   { level: 'full', key: 'full', label: 'Full', means: 'Works as it does in Node or Electron.' },
-  { level: 'partial', key: 'partial', label: 'Partial', means: 'Works, with a limit you will hit. The note says which.' },
-  { level: 'different', key: 'different', label: 'Different', means: 'Runs, but not the way Node or Electron does it. A few throw, as process.exit does after emitting exit.' },
+  { level: 'partial', key: 'partial', label: 'Limited', means: 'Works, and you lose something: the line says what.' },
+  { level: 'different', key: 'different', label: 'Different', means: 'Does the whole job another way. You lose nothing.' },
   { level: 'security', key: 'security', label: 'Security', means: 'Works, but something other than your code, Node or Electron does the sensitive part. Read the note before you rely on it.' },
   { level: 'unsupported', key: 'none', label: 'Unsupported', means: 'Throws an error that names it, rejects with one, or reads undefined.' },
 ];
@@ -38,7 +39,7 @@ const BEHAVIOUR_LEVEL = {
   works: 'full',
   partial: 'partial',
   different: 'different',
-  inert: 'different',
+  inert: 'partial',
   rejects: 'unsupported',
   throws: 'unsupported',
 };
@@ -103,6 +104,8 @@ function checkRows(rows, where) {
     const bad = row.members.find((m) => !m || m.includes(','));
     if (bad !== undefined) fail(`${at}: member ${JSON.stringify(bad)} cannot be listed.`);
     if (!isText(row.note)) fail(`${at}: "note" is not text.`);
+    // What a limited row must say is checked by limits.mjs; what one says must be readable here.
+    if (row.limit !== undefined && (!isText(row.limit) || !FIXES.includes(row.fix))) fail(`${at}: "limit" or "fix" cannot be shown.`);
   });
 }
 
@@ -134,14 +137,14 @@ function pageLevel(row) {
   return Object.hasOwn(KEY, level) ? KEY[level] : undefined;
 }
 
-// One page row per level and note: rows of a module that share both read as one line. Lines
+// One page row per level, note and limit: rows of a module that share them read as one line. Lines
 // follow the order of the levels, and within a level the order of the table.
 function pageRows(rows) {
   const lines = new Map();
   for (const row of rows) {
     const key = pageLevel(row);
-    const id = JSON.stringify([key, row.note]);
-    if (!lines.has(id)) lines.set(id, { key, members: [], note: row.note });
+    const id = JSON.stringify([key, row.note, row.limit, row.fix]);
+    if (!lines.has(id)) lines.set(id, { key, members: [], note: row.note, limit: row.limit, fix: row.fix });
     lines.get(id).members.push(...row.members);
   }
   return [...lines.values()].sort((a, b) => ORDER[a.key] - ORDER[b.key]);
@@ -172,7 +175,10 @@ function modulesSource(modules) {
   const lines = ['['];
   for (const mod of modules) {
     lines.push('  {', `    name: ${text(mod.name)},`, `    about: ${text(mod.about)},`, '    rows: [');
-    for (const row of mod.rows) lines.push(`      [${text(row.key)}, ${text(row.members.join(', '))}, ${text(row.note)}],`);
+    for (const row of mod.rows) {
+      const limit = row.limit === undefined ? '' : `, ${text(row.limit)}, ${text(row.fix)}`;
+      lines.push(`      [${text(row.key)}, ${text(row.members.join(', '))}, ${text(row.note)}${limit}],`);
+    }
     lines.push('    ],', '  },');
   }
   lines.push(']');
@@ -230,7 +236,7 @@ export const ELECTRON_VERSION = ${text(table.electron)};
 // Order matters: it is the order of the legend, the bars and the lists.
 export const STATUSES = ${statusesSource()};
 
-// A row is [status, 'names, comma separated', 'note'].
+// A row is [status, 'names, comma separated', 'note'], and where something is lost also 'limit', 'fix'.
 export const MODULES = ${modulesSource(pageModules(table, 'node'))};
 
 // No part of these exists: importing one fails the build.
@@ -253,7 +259,7 @@ function wasixDataSource(table) {
 
 export const WASIX_VERSION = ${text(table.wasix)};
 
-// A row is [status, 'names, comma separated', 'note'].
+// A row is [status, 'names, comma separated', 'note'], and where something is lost also 'limit', 'fix'.
 export const WASIX_GROUPS = ${modulesSource(groups)};
 `;
 }

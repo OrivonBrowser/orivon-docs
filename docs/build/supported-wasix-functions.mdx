@@ -5,7 +5,7 @@ sidebar_position: 5
 description: Everything a Linux program can ask for, and what it gets when it is compiled with WASIX and runs in a Web3site. System functions, options, files, headers, WASIX functions and limits, for C, C++, Rust, Go and Python.
 ---
 
-A program written in C, C++, Rust or Go for Linux runs in a Web3site once it is compiled to WebAssembly with WASIX. This page lists what such a program can ask for on Linux, and what it gets here: the functions it calls, the options it passes, the files it opens, and the limits no function shows.
+A program written in C, C++, Rust or Go for Linux runs in a Web3site once it is compiled to WebAssembly with WASIX. This page lists what such a program can ask for on Linux, and what it gets here: the functions it calls, the options it passes, the files it opens, and the limits no function shows. Every limit of this page is also on [Limitations](./limitations).
 
 **Linux here means what the program expects, not what your visitors use.** You compile it once, and it runs in Orivon on Windows, macOS and Linux. A program made only for Windows, such as an `.exe`, does not run.
 
@@ -65,7 +65,14 @@ The functions of the C library, through which most programs reach the system, by
 
 ### Why a function is missing
 
-Three are left. They compile, and always fail: memory in WebAssembly is always writable and never runs as code (`mprotect`), and a site may not act on the computer itself (`ptrace`, and `clone` with namespaces).
+Five functions are not there. They compile, and fail:
+
+- `mprotect`: memory in WebAssembly is always writable and never runs as code.
+- `ptrace`: a program cannot trace another.
+- `name_to_handle_at`: a file cannot be turned into a handle.
+- `fanotify_init` and `fanotify_mark`: they are refused, as to a program without those rights.
+
+`clone` works only in the forms that act as `fork` or `vfork`.
 
 ## Options and flags
 

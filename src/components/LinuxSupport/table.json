@@ -69,7 +69,7 @@
      ],
      "note": "Only WebAssembly loads; a program needing a system library carries its own.",
      "limit": "The computer's native libraries cannot be loaded.",
-     "fix": "browser"
+     "fix": "rule"
     }
    ]
   },
@@ -96,11 +96,13 @@
      "fix": "unknown"
     },
     {
-     "level": "different",
+     "level": "partial",
      "items": [
       "`long` and pointers take 4 bytes"
      ],
-     "note": "Code that assumes 8 bytes breaks without a message."
+     "note": "Code that assumes 8 bytes breaks without a message.",
+     "limit": "`long` and pointers are 4 bytes: code that assumes 8 breaks without a message.",
+     "fix": "browser"
     }
    ]
   },
@@ -190,7 +192,7 @@
      ],
      "note": "A display in the page serves it. The tab is the screen: a window cannot leave it.",
      "limit": "A window cannot leave the tab.",
-     "fix": "browser"
+     "fix": "can"
     },
     {
      "level": "partial",
@@ -208,7 +210,7 @@
      ],
      "note": "A server in the page speaks PulseAudio. The browser plays sound only after a click or a key.",
      "limit": "Sound does not play until the visitor has clicked or pressed a key.",
-     "fix": "browser"
+     "fix": "core"
     },
     {
      "level": "partial",
@@ -260,7 +262,7 @@
      ],
      "note": "More with `resources` in the manifest. A tab's memory holds some 50 of 70 MB on a computer of 16 GB; past that a start fails.",
      "limit": "Past 64 programs (more if the manifest asks), or when the tab has no memory for another, a start fails.",
-     "fix": "browser"
+     "fix": "rule"
     },
     {
      "level": "partial",
@@ -269,7 +271,7 @@
      ],
      "note": "More with `resources`, but a tab has room for some 350 on a computer of 16 GB, all its programs together; then EAGAIN.",
      "limit": "Past 512 threads (more if the manifest asks), or when the tab has no room, a thread is refused.",
-     "fix": "browser"
+     "fix": "rule"
     },
     {
      "level": "partial",
@@ -287,7 +289,7 @@
      ],
      "note": "Past it a start, a thread or memory fails with an errno; a computer with more memory allows more.",
      "limit": "All programs of a tab share about 6 GiB (more on a computer with more memory); past it a start, a thread or memory fails.",
-     "fix": "browser"
+     "fix": "rule"
     },
     {
      "level": "different",
@@ -1572,7 +1574,7 @@
      ],
      "note": "Orivon 0.2.2 or newer keeps a bound port; before it the computer chooses one. A UDP socket is never told that the far port is closed.",
      "limit": "The other side may see a port the system chose and not the one the program bound, and a UDP socket is never told that the far port is closed.",
-     "fix": "browser"
+     "fix": "core"
     },
     {
      "level": "partial",
@@ -1672,7 +1674,7 @@
      ],
      "note": "Any record type in Orivon 0.2.2 or newer, A and AAAA before it; the answer section alone. A site asks only for hosts it was granted.",
      "limit": "A DNS answer holds the answer section alone (no authority or additional records), and any record type only in Orivon 0.2.2 or newer.",
-     "fix": "unknown"
+     "fix": "core"
     },
     {
      "level": "partial",
@@ -1701,7 +1703,7 @@
      ],
      "note": "The cards are lo and eth0, with no hardware address; an outside address has a netmask of 32 bits.",
      "limit": "The real network cards are not listed: there are two, lo and eth0, with no hardware address and no true netmask.",
-     "fix": "unknown"
+     "fix": "rule"
     }
    ]
   },
@@ -1828,7 +1830,7 @@
      ],
      "note": "There is no system login record, so reading gives no entries; a file the program names works.",
      "limit": "Who is logged in to the computer cannot be read: there is no system login record.",
-     "fix": "browser"
+     "fix": "rule"
     }
    ]
   },
@@ -1939,7 +1941,7 @@
      ],
      "note": "Memory is what the browser says of the device; there is no swap.",
      "limit": "Total and free memory are the browser's rough figure for the device, not the real ones.",
-     "fix": "browser"
+     "fix": "core"
     },
     {
      "level": "partial",
@@ -3415,7 +3417,7 @@
      ],
      "note": "As IP_ADD_MEMBERSHIP, on a socket that speaks IPv6. Datagrams to a group leave by the default card.",
      "limit": "Datagrams to an IPv6 group leave by the default card whichever was chosen, and groups outside the site need Orivon 0.2.2.",
-     "fix": "unknown"
+     "fix": "core"
     },
     {
      "level": "different",
@@ -3482,7 +3484,7 @@
      ],
      "note": "Kept and read back; the default card sends.",
      "limit": "A datagram to an IPv6 group cannot be sent by a chosen card: the default one is used.",
-     "fix": "unknown"
+     "fix": "core"
     },
     {
      "level": "partial",
@@ -3621,7 +3623,7 @@
      ],
      "note": "Kept and read back; keepalive is only on or off.",
      "limit": "The number and spacing of keepalive probes cannot be set: keepalive is only on or off.",
-     "fix": "unknown"
+     "fix": "browser"
     },
     {
      "level": "partial",
@@ -3858,7 +3860,7 @@
      ],
      "note": "Lists lo and eth0, with no hardware address.",
      "limit": "Only two cards, lo and eth0, are listed, with no hardware address.",
-     "fix": "unknown"
+     "fix": "rule"
     },
     {
      "level": "none",
@@ -3982,7 +3984,7 @@
      ],
      "note": "What the browser says of the device.",
      "limit": "The memory is the browser's rough figure for the device, not the real one.",
-     "fix": "browser"
+     "fix": "core"
     }
    ]
   },
@@ -4217,7 +4219,7 @@
      ],
      "note": "A virtual processor for each core the browser reports; processor time is the family's.",
      "limit": "They do not describe the real processor or memory use.",
-     "fix": "browser"
+     "fix": "core"
     },
     {
      "level": "partial",
@@ -4227,7 +4229,7 @@
      ],
      "note": "The cards lo and eth0, with made-up hardware addresses.",
      "limit": "The real cards and routes are not shown: two cards, with made-up hardware addresses.",
-     "fix": "unknown"
+     "fix": "rule"
     },
     {
      "level": "different",
@@ -4296,7 +4298,7 @@
      ],
      "note": "One font, DejaVu Sans, for every family; the fonts of the computer are out of reach.",
      "limit": "One font, DejaVu Sans, stands for every family: the computer's fonts are not there.",
-     "fix": "unknown"
+     "fix": "core"
     },
     {
      "level": "different",
@@ -4637,7 +4639,7 @@
      ],
      "note": "Starts a group that `process.kill(-pid)` reaches. Nothing outlives the app's last page.",
      "limit": "No program outlives the app's last page.",
-     "fix": "browser"
+     "fix": "core"
     }
    ]
   },

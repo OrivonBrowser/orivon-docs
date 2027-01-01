@@ -8,13 +8,13 @@ export const ELECTRON_VERSION = "44";
 // Order matters: it is the order of the legend, the bars and the lists.
 export const STATUSES = [
   {key: "full", label: "Full", means: "Works as it does in Node or Electron."},
-  {key: "partial", label: "Partial", means: "Works, with a limit you will hit. The note says which."},
-  {key: "different", label: "Different", means: "Runs, but not the way Node or Electron does it. A few throw, as process.exit does after emitting exit."},
+  {key: "partial", label: "Limited", means: "Works, and you lose something: the line says what."},
+  {key: "different", label: "Different", means: "Does the whole job another way. You lose nothing."},
   {key: "security", label: "Security", means: "Works, but something other than your code, Node or Electron does the sensitive part. Read the note before you rely on it."},
   {key: "none", label: "Unsupported", means: "Throws an error that names it, rejects with one, or reads undefined."},
 ];
 
-// A row is [status, 'names, comma separated', 'note'].
+// A row is [status, 'names, comma separated', 'note'], and where something is lost also 'limit', 'fix'.
 export const MODULES = [
   {
     name: "fs",

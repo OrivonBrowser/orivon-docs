@@ -82,6 +82,7 @@
 
 .names code {
   font-size: 0.82rem;
+  overflow-wrap: anywhere;
 }
 
 .uses {
@@ -117,6 +118,24 @@
 
 .note code {
   font-size: 0.82rem;
+}
+
+.limit {
+  margin: 0.45rem 0 0 !important;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.limit code {
+  font-size: 0.82rem;
+}
+
+.more > summary {
+  width: fit-content;
+  margin-top: 0.25rem;
+  font-size: 0.82rem;
+  color: var(--orv-ink-dim);
+  cursor: pointer;
 }
 
 /* ---------- Modules ---------- */
@@ -244,6 +263,12 @@
   padding: 0.7rem 0;
 }
 
+/* A long name or a long word in a line wraps, and never widens its column past the screen. */
+.row > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .row + .row {
   border-top: 1px solid var(--orv-line);
 }
@@ -275,7 +300,7 @@
   }
 
   .row {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 0.4rem;
   }
 }

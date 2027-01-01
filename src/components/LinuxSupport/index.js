@@ -12,12 +12,12 @@ import shared from '@site/src/components/NodeSupport/styles.module.css';
 import table from './table.json';
 import styles from './styles.module.css';
 
-const rowsOf = (topic) => topic.rows.map(({level, members, items, note}) => ({status: level, names: members, items, note}));
+const rowsOf = (topic) => topic.rows.map(({level, members, items, note, limit, fix}) => ({status: level, names: members, items, note, limit, fix}));
 
 const STATUSES = [
   {key: 'full', means: 'There, and none of our tests found a difference.'},
-  {key: 'partial', means: 'Works, with a limit you will hit. The note says which.'},
-  {key: 'different', means: 'Runs, but not the way Linux does it. The note says how.'},
+  {key: 'partial', means: 'Works, and you lose something: the line says what.'},
+  {key: 'different', means: 'Does the whole job another way than Linux. You lose nothing.'},
   {key: 'none', means: 'Not there, or there and always fails. The note says why.'},
 ];
 
