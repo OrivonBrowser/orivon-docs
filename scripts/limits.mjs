@@ -128,7 +128,7 @@ export function entries(items) {
     const key = JSON.stringify([item.group, perModule ? item.sub : '', item.fix, words(item.limit), item.group === 'packages' ? (item.instead ?? '') : '']);
     const record = item.sub === '';
     if (record && !merged.has(key) && said.has(words(item.limit))) continue;
-    said.add(words(item.limit));
+    if (!record) said.add(words(item.limit));
     let entry = merged.get(key);
     if (!entry) {
       entry = { group: item.group, sub: item.sub, code: [], text: [], limit: item.limit, fix: item.fix, instead: '' };
