@@ -50,7 +50,7 @@ test('record files: on a support page, stale, unmeasured, packages, twice the sa
       json: [
         { id: 'a', area: 'page', does: 'Runs a blob: script', sees: 'Refused', on_page: null, measured: 'not measured: needs a device' },
         { id: 'b', area: 'page', does: 'Already listed', sees: 'Refused too', on_page: 'P1 x' },
-        { id: 'c', area: 'network', does: 'Ports again', sees: 'No low ports', measured: 'refused' },
+        { id: 'c', area: 'network', does: 'Ports', sees: 'No low ports', measured: 'refused' },
       ],
     },
     { name: 'ecosystem', json: [{ name: 'bare-x', limit: 'Not linked', fix: 'core' }, { name: 'bare-y' }] },
@@ -67,4 +67,20 @@ test('the same tables give the same bytes, and an entry keeps its address', () =
   const two = build(tables([row('partial', ['z'], 'No z.', 'can'), row('partial', ['a'], 'No x.', 'can')])).all;
   assert.equal(dataSource(one), dataSource(build(tables([row('partial', ['a'], 'No x.', 'can')])).all));
   assert.equal(two[1].id, one[0].id);
+});
+
+test('no name is lost: packages that fail alike are one entry that names each, and two things with one sentence are both there', () => {
+  const limit = 'It does not build.';
+  const json = [
+    { area: 'packages', does: 'Depends on one', limit, fix: 'can', measured: 'seen' },
+    { area: 'packages', does: 'Depends on @a/two', limit, fix: 'can', measured: 'seen' },
+    { area: 'packages', does: 'Depends on three', limit, fix: 'can', measured: 'seen', workaround: 'Use four.' },
+    { area: 'network', does: 'Sends a ping', limit: 'Refused.', fix: 'core', measured: 'seen' },
+    { area: 'network', does: 'Opens a raw socket', limit: 'Refused.', fix: 'core', measured: 'seen' },
+  ];
+  const records = pageRecords([{ name: 'unlisted.json', json }]);
+  const { all } = build(tables([], { pages: records }));
+  const names = all.flatMap((entry) => [...entry.code, ...entry.text]);
+  for (const name of ['one', '@a/two', 'three', 'Sends a ping', 'Opens a raw socket']) assert.ok(names.includes(name), name);
+  assert.equal(all.filter((entry) => entry.group === 'packages').length, 2);
 });

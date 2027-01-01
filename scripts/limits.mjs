@@ -113,7 +113,7 @@ function recordItems(records) {
   return records.map((r, i) => {
     checkLimit(r, `pages.json, record ${i + 1}`);
     if (!GROUP_KEYS.has(r.group)) fail(`pages.json, record ${i + 1}: group ${JSON.stringify(r.group)} is not one of the page.`);
-    return { group: r.group, sub: '', text: [r.what], limit: r.limit, fix: r.fix, instead: r.instead };
+    return { group: r.group, sub: '', ...(r.names ? { code: r.names } : { text: [r.what] }), limit: r.limit, fix: r.fix, instead: r.instead };
   });
 }
 
@@ -124,7 +124,8 @@ export function entries(items) {
   const said = new Set();
   for (const item of items) {
     const perModule = item.group === 'node' || item.group === 'electron';
-    const key = JSON.stringify([item.group, perModule ? item.sub : '', item.fix, words(item.limit)]);
+    // What to do instead is part of a package's entry: two that fail alike may have two ways round.
+    const key = JSON.stringify([item.group, perModule ? item.sub : '', item.fix, words(item.limit), item.group === 'packages' ? (item.instead ?? '') : '']);
     const record = item.sub === '';
     if (record && !merged.has(key) && said.has(words(item.limit))) continue;
     said.add(words(item.limit));
@@ -133,10 +134,8 @@ export function entries(items) {
       entry = { group: item.group, sub: item.sub, code: [], text: [], limit: item.limit, fix: item.fix, instead: '' };
       merged.set(key, entry);
     }
-    // A record merged into another one keeps the first name.
-    if (!record || (entry.code.length === 0 && entry.text.length === 0)) {
-      for (const list of ['code', 'text']) for (const name of item[list] ?? []) if (!entry[list].includes(name)) entry[list].push(name);
-    }
+    // No name is ever dropped: what two things lose alike is one entry that names both.
+    for (const list of ['code', 'text']) for (const name of item[list] ?? []) if (!entry[list].includes(name)) entry[list].push(name);
     entry.instead ||= item.instead ?? '';
   }
   const ids = new Set();
@@ -220,7 +219,7 @@ const unmeasured = (measured) => measured === false || measured === null || /^(n
 
 export function pageRecords(files) {
   const records = [];
-  const seen = new Set();
+  const seen = new Map();
   for (const { name, json } of files) {
     const list = Array.isArray(json) ? json : (json.records ?? json.packages);
     if (!Array.isArray(list)) fail(`${name} holds no list of records.`);
@@ -242,9 +241,16 @@ export function pageRecords(files) {
       };
       const instead = text(r.instead) || text(r.workaround);
       if (instead) record.instead = instead;
-      const key = words(record.limit);
-      if (seen.has(key)) continue;
-      seen.add(key);
+      // Packages that fail alike, with the same way round, are one record that names them all.
+      const depends = /^Depends on (\S+)$/.exec(what)?.[1];
+      const key = depends === undefined ? `${words(what)} ${words(record.limit)}` : JSON.stringify([words(record.limit), record.fix, instead]);
+      const same = seen.get(key);
+      if (same !== undefined) {
+        if (depends !== undefined) same.names.push(depends);
+        continue;
+      }
+      if (depends !== undefined) { record.names = [depends]; record.what = 'Packages'; }
+      seen.set(key, record);
       records.push(record);
     }
   }
