@@ -280,6 +280,14 @@ button:focus-visible {
   font-size: 0.94rem;
 }
 
+/* On a phone a table of several columns scrolls in itself instead of widening the page. */
+@media (max-width: 560px) {
+  .markdown table {
+    display: block;
+    overflow-x: auto;
+  }
+}
+
 .markdown table thead tr {
   background: var(--orv-th-bg);
 }

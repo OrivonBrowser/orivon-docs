@@ -4,7 +4,7 @@
 
 export const WASIX_VERSION = "wasix_32v1";
 
-// A row is [status, 'names, comma separated', 'note'].
+// A row is [status, 'names, comma separated', 'note'], and where something is lost also 'limit', 'fix'.
 export const WASIX_GROUPS = [
   {
     name: "Program",
@@ -18,10 +18,10 @@ export const WASIX_GROUPS = [
     about: "Opening, reading and writing files, and folders",
     rows: [
       ["full", "fd_read, fd_pread, fd_write, fd_pwrite, fd_seek, fd_tell, fd_close, fd_sync, fd_datasync, fd_filestat_set_size, fd_fdstat_get, fd_prestat_get, fd_prestat_dir_name, path_create_directory, path_rename, path_unlink_file, fd_fdstat_set_flags, fd_allocate, fd_advise, path_open, path_open2, fd_filestat_set_times, path_filestat_set_times", ""],
-      ["different", "fd_filestat_get, path_filestat_get", "Reading a file does not move its access time, and the device number of the site's files is 1."],
-      ["different", "fd_readdir", "The top folder of the site's files lists what programs and the site's Node code made or opened there. A file only the page wrote with `orivon.fs` appears once something has opened it. Every other folder lists all."],
+      ["full", "fd_readdir", "Orivon before 0.2.2 leaves out of the top folder of the site's files a file only the page wrote, until something opens it."],
+      ["full", "path_remove_directory", "Orivon before 0.2.2 moves the folder aside for a moment before it removes it."],
+      ["partial", "fd_filestat_get, path_filestat_get", "Reading a file does not move its access time, and the device number of the site's files is 1.", "The access time of a file does not move when it is read.", "can"],
       ["different", "path_link, path_readlink, path_symlink", "Symbolic and hard links are kept by the site's code: every program and the site's Node code follow them, and the page's own `orivon.fs` sees an empty file."],
-      ["different", "path_remove_directory", "The folder is moved aside for a moment before it is removed, so that a file another program adds is never lost."],
       ["different", "fd_fdstat_set_rights", "A right that is given up is enforced from then on, and a refused call answers `ENOTCAPABLE`, where Wasmer answers `EACCES`."],
     ],
   },
@@ -38,7 +38,7 @@ export const WASIX_GROUPS = [
     about: "The time, and random bytes",
     rows: [
       ["full", "random_get, clock_time_set", ""],
-      ["different", "clock_time_get, clock_res_get", "Wall and monotonic clocks are exact to the microsecond. The two processor-time clocks count the time a thread is not blocked: a page cannot read a processor time."],
+      ["partial", "clock_time_get, clock_res_get", "Wall and monotonic clocks are exact to the microsecond. The two processor-time clocks count the time a thread is not blocked: a page cannot read a processor time.", "Processor time cannot be read: its two clocks count the time a thread is not blocked.", "browser"],
     ],
   },
   {
@@ -46,7 +46,7 @@ export const WASIX_GROUPS = [
     about: "Waiting for time to pass or for a file to be ready",
     rows: [
       ["full", "sched_yield, epoll_create, epoll_ctl, epoll_wait", ""],
-      ["different", "poll_oneoff", "A sleep goes on after a signal's handler has run, as under Wasmer. Orivon's C library ends it early, as Linux does."],
+      ["partial", "poll_oneoff", "A sleep goes on after a signal's handler has run, as under Wasmer. Orivon's C library ends it early, as Linux does.", "A sleep is not ended early when a signal's handler runs, and does not report that it was cut short.", "can"],
     ],
   },
   {
@@ -54,13 +54,13 @@ export const WASIX_GROUPS = [
     about: "TCP, UDP and name lookup",
     rows: [
       ["full", "sock_accept, sock_recv, sock_send, sock_shutdown, sock_open, sock_accept_v2, sock_recv_from, sock_send_file, sock_status, sock_addr_local, sock_addr_peer, resolve", ""],
+      ["full", "sock_bind", "Orivon before 0.2.2 binds to this computer only (`127.0.0.1`, `::1`) or to every address."],
+      ["full", "sock_listen", "Orivon before 0.2.2 is reached by others over IPv4 only."],
+      ["full", "sock_send_to", "Orivon before 0.2.2 sends datagrams to other computers over IPv4 only."],
+      ["partial", "sock_connect", "Orivon 0.2.2 or newer connects from the port the program bound; before it the computer chooses one.", "A program cannot connect out from a port it is listening on.", "browser"],
+      ["partial", "sock_get_opt_flag, sock_set_opt_flag, sock_get_opt_size, sock_set_opt_size, sock_get_opt_time, sock_set_opt_time", "No-delay, keep-alive, broadcast, the buffer sizes, linger and the timeouts work, and time to live goes out with datagrams in Orivon 0.2.2 or newer. Don't-route and the send low-water mark are kept and read back.", "Don't-route and the send low-water mark are kept and have no effect.", "browser"],
       ["different", "sock_pair", "Each direction holds 256 KiB, close to a Unix socket on Linux. Under Wasmer a pair holds any amount, so a program that writes more with nobody reading waits here. All the pipes and sockets of a program and those it starts share 64 MiB."],
-      ["different", "sock_bind", "Binds to this computer only (`127.0.0.1`, `::1`) or to every address. Any other address answers `EADDRNOTAVAIL`. A TCP port that another program outside the site holds is reported by `listen`."],
-      ["different", "sock_listen", "Others on the network reach a listener over IPv4. A socket bound to port 0 is open from `bind` on."],
-      ["different", "sock_connect", "The other side sees a port the system chose, not the one the program bound."],
-      ["different", "sock_send_to", "Datagrams to and from other computers go over IPv4."],
-      ["different", "sock_get_opt_flag, sock_set_opt_flag, sock_get_opt_size, sock_set_opt_size, sock_get_opt_time, sock_set_opt_time", "No-delay, keep-alive and the timeouts work. Broadcast, time to live and buffer sizes are kept and read back, and change nothing on the network."],
-      ["none", "sock_join_multicast_v4, sock_leave_multicast_v4, sock_join_multicast_v6, sock_leave_multicast_v6", "Joining fails with `ENODEV`, as on a network card without multicast: a site has no way to receive what is sent to a group. Programs that look for devices on the local network find none."],
+      ["different", "sock_join_multicast_v4, sock_leave_multicast_v4, sock_join_multicast_v6, sock_leave_multicast_v6", "Programs of one start hear each other with no grant. Groups on the network need the `udp.discovery` grant and Orivon 0.2.2 or newer; without them joining fails with `ENODEV`."],
     ],
   },
   {
@@ -68,11 +68,11 @@ export const WASIX_GROUPS = [
     about: "Starting programs and waiting for them",
     rows: [
       ["full", "proc_exec, proc_exec2, proc_id, proc_parent", ""],
-      ["different", "proc_fork", "Needs a build without WebAssembly exceptions, as under Wasmer. Memory is copied while other threads run, so what they write during the copy may arrive in the child in part."],
-      ["different", "proc_fork_env", "A child that is killed after `vfork` and before it runs a program does not give control back to its parent."],
-      ["different", "proc_exec3, proc_exec4", "The environment given is the whole environment, as on Linux. Wasmer adds it to the one the program had."],
-      ["different", "proc_join", "With `WNOHANG` it answers at once, as on Linux. Wasmer waits when no child is named."],
-      ["different", "proc_spawn, proc_spawn2, proc_spawn3", "One program and those it starts may be 64 at once. Past that the call answers `EAGAIN`."],
+      ["full", "proc_exec3, proc_exec4", "The environment given is the whole environment, as on Linux. Wasmer adds it to the one the program had."],
+      ["full", "proc_join", "With `WNOHANG` it answers at once, as on Linux. Wasmer waits when no child is named."],
+      ["partial", "proc_fork", "Needs a build without WebAssembly exceptions, as under Wasmer. Memory is copied while other threads run, so what they write during the copy may arrive in the child in part.", "Memory is copied while other threads run, so a child can see half of a write, and one build cannot have both fork and C++ exceptions.", "unknown"],
+      ["partial", "proc_fork_env", "A child that is killed after `vfork` and before it runs a program does not give control back to its parent.", "A child killed after vfork and before it runs a program never gives control back to its parent.", "can"],
+      ["partial", "proc_spawn, proc_spawn2, proc_spawn3", "One program and those it starts may be 64 at once, or more if the manifest asks. Past that the call answers `EAGAIN`.", "No more than 64 programs run at once, unless the manifest asks for more.", "rule"],
     ],
   },
   {
@@ -80,8 +80,8 @@ export const WASIX_GROUPS = [
     about: "Sending signals and handling them",
     rows: [
       ["full", "proc_raise", ""],
-      ["different", "callback_signal, proc_signal", "A thread that only computes hears a signal at its next call. When a signal that would end the program is not heard within 3 seconds, the program is ended."],
-      ["different", "proc_raise_interval", "Repeats a signal, as `setitimer` does. `alarm` does nothing, here and under Wasmer: the C library drops its delay."],
+      ["full", "proc_raise_interval", "Sends a signal once or repeatedly, as `setitimer` does. `alarm` of the plain WASIX C library does nothing, as under Wasmer: it drops its delay. Orivon's C library has a working `alarm`."],
+      ["partial", "callback_signal, proc_signal", "A thread that only computes hears a signal at its next call. When a signal that would end the program is not heard within 3 seconds, the program is ended.", "A thread that only computes hears a signal at its next call, and a program that does not hear an ending signal within 3 seconds is ended.", "can"],
       ["different", "proc_signals_get, proc_signals_sizes_get", "Lists the signals the program was started with ignored. One reset to its default is not listed, since that is how it starts."],
     ],
   },
@@ -90,9 +90,9 @@ export const WASIX_GROUPS = [
     about: "Threads that share memory, and their locks",
     rows: [
       ["full", "thread_join, thread_exit, thread_id, thread_parallelism, futex_wait, futex_wake, futex_wake_all", ""],
-      ["different", "thread_sleep", "A sleep goes on after a signal's handler has run, as under Wasmer. Orivon's C library ends it early, as Linux does."],
-      ["different", "thread_signal", "A thread that only computes hears a signal at its next call. When a signal that would end the program is not heard within 3 seconds, the program is ended."],
-      ["different", "thread-spawn, thread_spawn_v2", "One program and those it starts may have 512 threads at once, all programs of a tab some 350 on a computer of 16 GB. Past that `pthread_create` answers `EAGAIN`."],
+      ["partial", "thread_sleep", "A sleep goes on after a signal's handler has run, as under Wasmer. Orivon's C library ends it early, as Linux does.", "A sleep is not ended early when a signal's handler runs, and does not report that it was cut short.", "can"],
+      ["partial", "thread_signal", "A thread that only computes hears a signal at its next call. When a signal that would end the program is not heard within 3 seconds, the program is ended.", "A thread that only computes hears a signal at its next call, and a program that does not hear an ending signal within 3 seconds is ended.", "can"],
+      ["partial", "thread-spawn, thread_spawn_v2", "One program and those it starts may have 512 threads at once, all programs of a tab some 350 on a computer of 16 GB. Past that `pthread_create` answers `EAGAIN`.", "No more than 512 threads run at once unless the manifest asks for more, and a tab holds some 350 on a computer of 16 GB.", "rule"],
     ],
   },
   {
@@ -100,7 +100,8 @@ export const WASIX_GROUPS = [
     about: "Jumping back, and switching between stacks",
     rows: [
       ["full", "stack_checkpoint, stack_restore", ""],
-      ["different", "context_create, context_switch, context_destroy", "Each context has a stack of its own, so it uses more memory than under Wasmer. A signal handler cannot switch: it gets `ENOTSUP`."],
+      ["partial", "context_switch", "Each context has a stack of its own. A signal handler cannot switch: it gets `ENOTSUP`.", "A signal handler cannot switch to another context.", "unknown"],
+      ["different", "context_create, context_destroy", "Each context has a stack of its own, so it uses more memory than under Wasmer."],
     ],
   },
   {
@@ -108,7 +109,7 @@ export const WASIX_GROUPS = [
     about: "The size and the mode of a terminal",
     rows: [
       ["full", "tty_get", ""],
-      ["different", "tty_set", "Echo and line mode, as under Wasmer. Ctrl-C always sends `SIGINT`."],
+      ["partial", "tty_set", "Echo and line mode, as under Wasmer. Ctrl-C always sends `SIGINT`.", "Only echo and line mode can be set, and Ctrl-C always sends SIGINT.", "can"],
     ],
   },
   {
@@ -122,7 +123,8 @@ export const WASIX_GROUPS = [
     name: "Network card",
     about: "The addresses and routes of a virtual network card",
     rows: [
-      ["full", "port_bridge, port_unbridge, port_dhcp_acquire, port_mac, port_addr_add, port_addr_remove, port_addr_clear, port_addr_list, port_gateway_set, port_route_add, port_route_remove, port_route_clear, port_route_list", "Answer `ENOTSUP`, as under Wasmer on an ordinary network; `port_addr_list` lists the addresses."],
+      ["full", "port_addr_list", "Lists the addresses."],
+      ["none", "port_bridge, port_unbridge, port_dhcp_acquire, port_mac, port_addr_add, port_addr_remove, port_addr_clear, port_gateway_set, port_route_add, port_route_remove, port_route_clear, port_route_list", "Answer `ENOTSUP`, as under Wasmer on an ordinary network.", "A program cannot set up or read a virtual network card.", "browser"],
     ],
   },
 ];

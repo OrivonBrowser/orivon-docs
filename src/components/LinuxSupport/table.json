@@ -29,6 +29,7 @@
  "uses": {
   "clone": 8,
   "mprotect": 64,
+  "name_to_handle_at": 9,
   "ptrace": 17
  },
  "limits": [
@@ -48,21 +49,27 @@
      "items": [
       "Compilers that make code while they run (V8, LuaJIT)"
      ],
-     "note": "Only WebAssembly runs: an interpreter or a build without its compiler works."
+     "note": "Only WebAssembly runs: an interpreter or a build without its compiler works.",
+     "limit": "A compiler that writes machine code while it runs (V8, LuaJIT) does not work.",
+     "fix": "browser"
     },
     {
      "level": "none",
      "items": [
       "Inline assembly"
      ],
-     "note": "x86 or ARM assembly does not compile; the program needs a plain C version."
+     "note": "x86 or ARM assembly does not compile; the program needs a plain C version.",
+     "limit": "x86 and ARM assembly do not compile.",
+     "fix": "browser"
     },
     {
      "level": "none",
      "items": [
       "The computer's own libraries"
      ],
-     "note": "Only WebAssembly loads; a program needing a system library carries its own."
+     "note": "Only WebAssembly loads; a program needing a system library carries its own.",
+     "limit": "The computer's native libraries cannot be loaded.",
+     "fix": "rule"
     }
    ]
   },
@@ -71,19 +78,31 @@
    "about": "How much a program can hold",
    "rows": [
     {
-     "level": "different",
+     "level": "partial",
      "items": [
       "4 GiB of memory at most"
      ],
-     "note": "3 GiB where a program can fork or load libraries."
+     "note": "3 GiB where a program can fork or load libraries.",
+     "limit": "A program has less than 4 GiB of memory, 3 GiB where it can fork or load libraries.",
+     "fix": "unknown"
     },
     {
-     "level": "different",
+     "level": "partial",
      "items": [
-      "Just under 2 GiB in one block",
+      "Just under 2 GiB in one block"
+     ],
+     "note": "Code that assumes 8 bytes breaks without a message.",
+     "limit": "One block holds just under 2 GiB.",
+     "fix": "unknown"
+    },
+    {
+     "level": "partial",
+     "items": [
       "`long` and pointers take 4 bytes"
      ],
-     "note": "Code that assumes 8 bytes breaks without a message."
+     "note": "Code that assumes 8 bytes breaks without a message.",
+     "limit": "`long` and pointers are 4 bytes: code that assumes 8 breaks without a message.",
+     "fix": "browser"
     }
    ]
   },
@@ -92,18 +111,22 @@
    "about": "What a bad pointer does",
    "rows": [
     {
-     "level": "different",
+     "level": "partial",
      "items": [
       "Reading a null pointer gives a value instead of a crash"
      ],
-     "note": ""
+     "note": "",
+     "limit": "A null pointer is read without a crash.",
+     "fix": "browser"
     },
     {
      "level": "none",
      "items": [
       "A handler for a bad memory access"
      ],
-     "note": "A bad pointer usually reads or writes without a fault; a trap runs the handler once, then ends."
+     "note": "A bad pointer usually reads or writes without a fault; a trap runs the handler once, then ends.",
+     "limit": "A bad pointer usually does not fault, and a handler that does run cannot go on.",
+     "fix": "browser"
     }
    ]
   },
@@ -112,39 +135,49 @@
    "about": "Calls straight to the kernel",
    "rows": [
     {
-     "level": "different",
+     "level": "partial",
      "members": [
       "syscall()"
      ],
-     "note": "Every number answers: as the C library's function, by the host, or as a kernel without that call."
+     "note": "Every number answers: as the C library's function, by the host, or as a kernel without that call.",
+     "limit": "A system call the C library and the host do not have fails as on a kernel without it.",
+     "fix": "unknown"
     },
     {
-     "level": "different",
-     "members": [
-      "io_uring"
-     ],
-     "note": "ENOSYS, as a kernel built without it; programs fall back."
-    },
-    {
-     "level": "different",
+     "level": "partial",
      "members": [
       "netlink"
      ],
-     "note": "Route listings and a silent uevent socket only."
+     "note": "Route listings and a silent uevent socket only.",
+     "limit": "Only route listings and a silent uevent socket are there.",
+     "fix": "unknown"
     },
     {
-     "level": "different",
+     "level": "none",
+     "members": [
+      "io_uring"
+     ],
+     "note": "ENOSYS, as a kernel built without it; programs fall back.",
+     "limit": "There is no io_uring: ENOSYS.",
+     "fix": "unknown"
+    },
+    {
+     "level": "none",
      "members": [
       "seccomp"
      ],
-     "note": "EINVAL, as a Linux built without it."
+     "note": "EINVAL, as a Linux built without it.",
+     "limit": "A program cannot filter its own system calls with seccomp.",
+     "fix": "unknown"
     },
     {
      "level": "none",
      "members": [
       "namespaces"
      ],
-     "note": "EPERM: a program that needs its own namespace stops."
+     "note": "EPERM: a program that needs its own namespace stops.",
+     "limit": "A program cannot make namespaces: EPERM.",
+     "fix": "browser"
     }
    ]
   },
@@ -153,32 +186,51 @@
    "about": "Hardware and windows",
    "rows": [
     {
-     "level": "different",
+     "level": "partial",
      "items": [
       "Wayland"
      ],
-     "note": "A display in the page serves it. The tab is the screen: a window cannot leave it."
+     "note": "A display in the page serves it. The tab is the screen: a window cannot leave it.",
+     "limit": "A window cannot leave the tab.",
+     "fix": "can"
     },
     {
-     "level": "different",
+     "level": "partial",
      "items": [
       "X11"
      ],
-     "note": "An X server in the page, one for each X program. No GLX, so no OpenGL through X."
+     "note": "An X server in the page, one for each X program. No GLX, so no OpenGL through X.",
+     "limit": "There is no GLX, so an X program has no OpenGL.",
+     "fix": "unknown"
     },
     {
-     "level": "different",
+     "level": "partial",
      "items": [
       "Sound: PulseAudio, ALSA and the microphone"
      ],
-     "note": "A server in the page speaks PulseAudio. The browser plays sound only after a click or a key."
+     "note": "A server in the page speaks PulseAudio. The browser plays sound only after a click or a key.",
+     "limit": "Sound does not play until the visitor has clicked or pressed a key.",
+     "fix": "core"
     },
     {
-     "level": "different",
+     "level": "partial",
      "items": [
       "D-Bus"
      ],
-     "note": "A session bus of the page's own: links, notifications, file dialogs, light or dark. No system services."
+     "note": "A session bus of the page's own: links, notifications, file dialogs, light or dark. No system services.",
+     "limit": "Services of the computer on D-Bus cannot be reached.",
+     "fix": "rule"
+    },
+    {
+     "level": "partial",
+     "items": [
+      "OpenGL ES 3.0 and EGL",
+      "Desktop OpenGL 2.1",
+      "Vulkan 1.1"
+     ],
+     "note": "Drawn with WebGL2, and Vulkan with WebGPU. Some calls the browser refuses; Vulkan needs a browser with WebGPU.",
+     "limit": "OpenGL above 2.1 (ES above 3.0) and Vulkan above 1.1 are not there, some calls are refused, and Vulkan needs a browser with WebGPU.",
+     "fix": "browser"
     },
     {
      "level": "different",
@@ -188,21 +240,14 @@
      "note": "The browser's gamepads appear as Linux event devices."
     },
     {
-     "level": "partial",
-     "items": [
-      "OpenGL ES 3.0 and EGL",
-      "Desktop OpenGL 2.1",
-      "Vulkan 1.1"
-     ],
-     "note": "Drawn with WebGL2, and Vulkan with WebGPU. Some calls the browser refuses; Vulkan needs a browser with WebGPU."
-    },
-    {
      "level": "none",
      "items": [
       "USB",
       "Serial ports"
      ],
-     "note": "A program reaching the device directly fails; the page or Electron shim must offer it."
+     "note": "A program reaching the device directly fails; the page or Electron shim must offer it.",
+     "limit": "A program cannot open a USB device or a serial port itself.",
+     "fix": "can"
     }
    ]
   },
@@ -210,6 +255,42 @@
    "name": "Speed and numbers",
    "about": "The most a site's programs can have",
    "rows": [
+    {
+     "level": "partial",
+     "items": [
+      "64 programs at once"
+     ],
+     "note": "More with `resources` in the manifest. A tab's memory holds some 50 of 70 MB on a computer of 16 GB; past that a start fails.",
+     "limit": "Past 64 programs (more if the manifest asks), or when the tab has no memory for another, a start fails.",
+     "fix": "rule"
+    },
+    {
+     "level": "partial",
+     "items": [
+      "512 threads at once"
+     ],
+     "note": "More with `resources`, but a tab has room for some 350 on a computer of 16 GB, all its programs together; then EAGAIN.",
+     "limit": "Past 512 threads (more if the manifest asks), or when the tab has no room, a thread is refused.",
+     "fix": "rule"
+    },
+    {
+     "level": "partial",
+     "items": [
+      "About 8,000 calls deep in one thread"
+     ],
+     "note": "A tab's engine ends deeper recursion with SIGSEGV, whatever the stack size.",
+     "limit": "Recursion deeper than about 8,000 calls in one thread ends with SIGSEGV.",
+     "fix": "browser"
+    },
+    {
+     "level": "partial",
+     "items": [
+      "6 GiB for a tab's programs together"
+     ],
+     "note": "Past it a start, a thread or memory fails with an errno; a computer with more memory allows more.",
+     "limit": "All programs of a tab share about 6 GiB (more on a computer with more memory); past it a start, a thread or memory fails.",
+     "fix": "rule"
+    },
     {
      "level": "different",
      "items": [
@@ -223,34 +304,6 @@
       "64 files open in the browser at once"
      ],
      "note": "A program may hold 1024; the host closes and reopens files behind them."
-    },
-    {
-     "level": "different",
-     "items": [
-      "64 programs at once"
-     ],
-     "note": "More with `resources` in the manifest. A tab's memory holds some 50 of 70 MB on a computer of 16 GB; past that a start fails."
-    },
-    {
-     "level": "different",
-     "items": [
-      "512 threads at once"
-     ],
-     "note": "More with `resources`, but a tab has room for some 350 on a computer of 16 GB, all its programs together; then EAGAIN."
-    },
-    {
-     "level": "different",
-     "items": [
-      "About 8,000 calls deep in one thread"
-     ],
-     "note": "A tab's engine ends deeper recursion with SIGSEGV, whatever the stack size."
-    },
-    {
-     "level": "different",
-     "items": [
-      "6 GiB for a tab's programs together"
-     ],
-     "note": "Past it a start, a thread or memory fails with an errno; a computer with more memory allows more."
     }
    ]
   }
@@ -362,41 +415,12 @@
      "note": "EPERM, as for an ordinary user."
     },
     {
-     "level": "different",
-     "members": [
-      "fcntl",
-      "flock",
-      "lockf"
-     ],
-     "note": "Shared among a program and those it starts. Started apart, one holds a file at a time, readers too."
-    },
-    {
-     "level": "different",
-     "members": [
-      "stat",
-      "fstat",
-      "lstat",
-      "fstatat"
-     ],
-     "note": "Reading a file does not move its access time."
-    },
-    {
-     "level": "different",
+     "level": "full",
      "members": [
       "readdir",
       "scandir"
      ],
-     "note": "The top folder of the site's files leaves out a file only the page wrote, until something opens it. Every other folder lists all."
-    },
-    {
-     "level": "different",
-     "members": [
-      "symlink",
-      "symlinkat",
-      "readlink",
-      "readlinkat"
-     ],
-     "note": "Hard and symbolic links are kept by the site's code. Every program follows them; the page's own `orivon.fs` sees an empty file."
+     "note": "Orivon before 0.2.2 leaves out of the top folder of the site's files a file only the page wrote, until something opens it."
     },
     {
      "level": "full",
@@ -417,6 +441,90 @@
      "note": "Files belong to user 1000, served ones to root; another owner is refused with EPERM, as for an ordinary user."
     },
     {
+     "level": "partial",
+     "members": [
+      "fcntl",
+      "flock",
+      "lockf"
+     ],
+     "note": "Shared among a program and those it starts. Started apart, one holds a file at a time, readers too.",
+     "limit": "Programs the page starts with separate spawn calls cannot hold a read lock on one file at the same time: one of them holds the file at a time.",
+     "fix": "can"
+    },
+    {
+     "level": "partial",
+     "members": [
+      "stat",
+      "fstat",
+      "lstat",
+      "fstatat"
+     ],
+     "note": "Reading a file does not move its access time.",
+     "limit": "The access time of a file does not move when it is read.",
+     "fix": "can"
+    },
+    {
+     "level": "partial",
+     "members": [
+      "sync",
+      "sync_file_range",
+      "syncfs"
+     ],
+     "note": "Writes through what this program and those it started have open; nothing else is flushed.",
+     "limit": "Files held open by programs started with another spawn call are not flushed.",
+     "fix": "can"
+    },
+    {
+     "level": "partial",
+     "members": [
+      "preadv2",
+      "pwritev2"
+     ],
+     "note": "RWF_NOWAIT and RWF_HIPRI are accepted and change nothing.",
+     "limit": "RWF_NOWAIT is ignored, so a call that asked not to wait can wait; RWF_HIPRI is ignored too.",
+     "fix": "can"
+    },
+    {
+     "level": "partial",
+     "members": [
+      "mkfifo",
+      "mkfifoat",
+      "mknod",
+      "mknodat"
+     ],
+     "note": "A named pipe is gone when the program and those it started end; a program started apart finds none. Device nodes are refused.",
+     "limit": "A named pipe is gone when the program that made it and those it started have ended, no other program finds it, and device nodes are refused.",
+     "fix": "can"
+    },
+    {
+     "level": "partial",
+     "members": [
+      "fallocate"
+     ],
+     "note": "Collapsing and inserting ranges answer EOPNOTSUPP, as on some file systems; KEEP_SIZE reserves no space.",
+     "limit": "Collapsing or inserting a range of a file is refused, and FALLOC_FL_KEEP_SIZE reserves no space.",
+     "fix": "can"
+    },
+    {
+     "level": "partial",
+     "members": [
+      "renameat2"
+     ],
+     "note": "RENAME_EXCHANGE swaps through a third name, so another program can see one name missing for a moment.",
+     "limit": "RENAME_EXCHANGE is not atomic: another program can see one of the two names missing for a moment.",
+     "fix": "unknown"
+    },
+    {
+     "level": "different",
+     "members": [
+      "symlink",
+      "symlinkat",
+      "readlink",
+      "readlinkat"
+     ],
+     "note": "Hard and symbolic links are kept by the site's code. Every program follows them; the page's own `orivon.fs` sees an empty file."
+    },
+    {
      "level": "different",
      "members": [
       "statvfs",
@@ -427,52 +535,13 @@
      "note": "The room reported is what the browser allows the site, not the disk."
     },
     {
-     "level": "different",
-     "members": [
-      "sync",
-      "sync_file_range",
-      "syncfs"
-     ],
-     "note": "Writes through what this program and those it started have open; nothing else is flushed."
-    },
-    {
-     "level": "different",
-     "members": [
-      "preadv2",
-      "pwritev2"
-     ],
-     "note": "RWF_NOWAIT and RWF_HIPRI are accepted and change nothing."
-    },
-    {
-     "level": "different",
-     "members": [
-      "mkfifo",
-      "mkfifoat",
-      "mknod",
-      "mknodat"
-     ],
-     "note": "A named pipe is gone when the program and those it started end; a program started apart finds none. Device nodes are refused."
-    },
-    {
-     "level": "different",
-     "members": [
-      "fallocate"
-     ],
-     "note": "Collapsing and inserting ranges answer EOPNOTSUPP, as on some file systems; KEEP_SIZE reserves no space."
-    },
-    {
-     "level": "different",
-     "members": [
-      "renameat2"
-     ],
-     "note": "RENAME_EXCHANGE swaps through a third name, so another program can see one name missing for a moment."
-    },
-    {
-     "level": "different",
+     "level": "none",
      "members": [
       "name_to_handle_at"
      ],
-     "note": "Answers EOPNOTSUPP, as a file system without handles does."
+     "note": "Answers EOPNOTSUPP, as a file system without handles does.",
+     "limit": "A file cannot be turned into a file handle: the call fails with EOPNOTSUPP.",
+     "fix": "can"
     }
    ]
   },
@@ -514,19 +583,23 @@
      "note": ""
     },
     {
-     "level": "different",
+     "level": "partial",
      "members": [
       "inotify_add_watch"
      ],
-     "note": "A change by the page or another program of the site is told too, a move as delete and create."
+     "note": "The program's own changes and its children's are told as on Linux. A change by the page or another program of the site is told too, a move as delete and create.",
+     "limit": "Changes made by the page or by another program of the site are told without IN_MOVED_FROM and IN_MOVED_TO (a move is a delete and a create), and their chmod and chown are not told at all.",
+     "fix": "unknown"
     },
     {
-     "level": "different",
+     "level": "none",
      "members": [
       "fanotify_init",
       "fanotify_mark"
      ],
-     "note": "Refused with EPERM; programs that need fanotify without privileges use inotify."
+     "note": "Refused with EPERM; programs that need fanotify without privileges use inotify.",
+     "limit": "fanotify is not there: it is refused with EPERM.",
+     "fix": "unknown"
     }
    ]
   },
@@ -663,14 +736,16 @@
      "note": ""
     },
     {
-     "level": "different",
+     "level": "partial",
      "members": [
       "remap_file_pages"
      ],
-     "note": "In a program that shares memory between processes it is refused with EINVAL; elsewhere a second writable address for a file part is refused with ENOMEM."
+     "note": "In a program that shares memory between processes it is refused with EINVAL; elsewhere a second writable address for a file part is refused with ENOMEM.",
+     "limit": "Mapping the same part of a file at a second address, and any remap in a program that shares memory between processes, is refused.",
+     "fix": "browser"
     },
     {
-     "level": "different",
+     "level": "partial",
      "members": [
       "malloc",
       "calloc",
@@ -679,24 +754,30 @@
       "aligned_alloc",
       "posix_memalign"
      ],
-     "note": "One block holds just under 2 GiB. A program has almost 4 GB, or 3 GB where it can fork or load libraries."
+     "note": "One block holds just under 2 GiB. A program has almost 4 GB, or 3 GB where it can fork or load libraries.",
+     "limit": "One block holds just under 2 GiB, and a program under 4 GB (3 GB where it can fork or load libraries).",
+     "fix": "unknown"
     },
     {
-     "level": "different",
+     "level": "partial",
      "members": [
       "mmap"
      ],
-     "note": "Protections are not enforced. A file part has one address: a second writable one, or MAP_FIXED over malloc memory, is ENOMEM."
+     "note": "Protections are not enforced. A file part has one address: a second writable one, or MAP_FIXED over malloc memory, is ENOMEM.",
+     "limit": "Memory protections are not enforced, and a file part cannot be mapped at a second writable address.",
+     "fix": "browser"
     },
     {
-     "level": "different",
+     "level": "partial",
      "members": [
       "madvise"
      ],
-     "note": "MADV_DONTNEED zeroes anonymous pages; a private file mapping keeps its changes."
+     "note": "MADV_DONTNEED zeroes anonymous pages; a private file mapping keeps its changes.",
+     "limit": "MADV_DONTNEED on a private file mapping keeps the changes where Linux drops them.",
+     "fix": "can"
     },
     {
-     "level": "different",
+     "level": "partial",
      "members": [
       "mlock",
       "munlock",
@@ -704,21 +785,27 @@
       "munlockall",
       "mlock2"
      ],
-     "note": "Succeeds; nothing is paged out by the program, and no limit applies."
+     "note": "Succeeds; nothing is paged out by the program, and no limit applies.",
+     "limit": "Memory is not locked: the computer can still write it to swap.",
+     "fix": "browser"
     },
     {
-     "level": "different",
+     "level": "partial",
      "members": [
       "membarrier"
      ],
-     "note": "Offers no command: memory is already ordered between threads."
+     "note": "Offers no command: memory is already ordered between threads.",
+     "limit": "membarrier offers no command, so a program cannot use it in place of memory fences.",
+     "fix": "browser"
     },
     {
      "level": "none",
      "members": [
       "mprotect"
      ],
-     "note": "Memory cannot be made read-only, unreadable or executable: a write does not fault, and a JIT cannot run."
+     "note": "Memory cannot be made read-only, unreadable or executable: a write does not fault, and a JIT cannot run.",
+     "limit": "Memory cannot be made read-only, unreadable or executable.",
+     "fix": "browser"
     }
    ]
   },
@@ -740,7 +827,7 @@
      "note": ""
     },
     {
-     "level": "different",
+     "level": "partial",
      "members": [
       "shm_open",
       "shmctl",
@@ -760,14 +847,18 @@
       "mq_setattr",
       "semtimedop"
      ],
-     "note": "Shared among a program and those it starts; separate spawn calls share nothing. A site holds 256 MiB of shared memory."
+     "note": "Shared among a program and those it starts; separate spawn calls share nothing. A site holds 256 MiB of shared memory.",
+     "limit": "Programs the page starts with separate spawn calls share no memory, semaphores or queues, and a site holds 256 MiB of shared memory unless its manifest asks for more.",
+     "fix": "can"
     },
     {
-     "level": "different",
+     "level": "partial",
      "members": [
       "shmat"
      ],
-     "note": "A segment has one address in every program; asking for another is EINVAL, and SHM_RDONLY stops no write."
+     "note": "A segment has one address in every program; asking for another is EINVAL, and SHM_RDONLY stops no write.",
+     "limit": "A shared segment cannot be attached at a second address, and SHM_RDONLY does not stop writes.",
+     "fix": "browser"
     }
    ]
   },
@@ -833,26 +924,44 @@
      "note": ""
     },
     {
-     "level": "different",
+     "level": "partial",
      "members": [
       "pipe2"
      ],
-     "note": "Packet mode (`O_DIRECT`) is refused with EINVAL."
+     "note": "Packet mode (`O_DIRECT`) is refused with EINVAL.",
+     "limit": "Packet mode (O_DIRECT) is refused with EINVAL.",
+     "fix": "can"
     },
     {
-     "level": "different",
+     "level": "partial",
      "members": [
       "setrlimit",
       "prlimit"
      ],
-     "note": "`RLIMIT_AS` and `RLIMIT_DATA` are kept and read back; no memory is refused for them."
+     "note": "`RLIMIT_AS` and `RLIMIT_DATA` are kept and read back; no memory is refused for them.",
+     "limit": "RLIMIT_AS and RLIMIT_DATA are kept and not enforced.",
+     "fix": "can"
     },
     {
-     "level": "different",
+     "level": "partial",
      "members": [
       "getrusage"
      ],
-     "note": "Only processor time and memory are counted; page faults and context switches read 0."
+     "note": "Only processor time and memory are counted; page faults and context switches read 0.",
+     "limit": "Only processor time and memory are counted: page faults and context switches read 0.",
+     "fix": "browser"
+    },
+    {
+     "level": "partial",
+     "members": [
+      "posix_spawnattr_getschedparam",
+      "posix_spawnattr_setschedparam",
+      "posix_spawnattr_getschedpolicy",
+      "posix_spawnattr_setschedpolicy"
+     ],
+     "note": "Kept and given back; the child is scheduled no differently.",
+     "limit": "The scheduling a child is given has no effect.",
+     "fix": "browser"
     },
     {
      "level": "different",
@@ -867,16 +976,6 @@
       "vfork"
      ],
      "note": "As Linux in the build with fork, fork and vfork in the child included; the other build needs _WASI_FORK_AS_VFORK."
-    },
-    {
-     "level": "different",
-     "members": [
-      "posix_spawnattr_getschedparam",
-      "posix_spawnattr_setschedparam",
-      "posix_spawnattr_getschedpolicy",
-      "posix_spawnattr_setschedpolicy"
-     ],
-     "note": "Kept and given back; the child is scheduled no differently."
     },
     {
      "level": "different",
@@ -906,20 +1005,44 @@
      "note": ""
     },
     {
-     "level": "different",
+     "level": "partial",
      "members": [
-      "sched_getaffinity",
-      "sched_getcpu",
+      "sched_getcpu"
+     ],
+     "note": "Answers one of the processors the page reports; the browser does not say which a thread is on.",
+     "limit": "The processor a thread runs on is not known: the answer is made up.",
+     "fix": "browser"
+    },
+    {
+     "level": "partial",
+     "members": [
       "sched_setaffinity"
      ],
-     "note": "Answers the processors the page reports; the choice is kept, and threads run where the browser puts them."
+     "note": "The choice is kept, and threads run where the browser puts them.",
+     "limit": "A program cannot choose its processors: the choice is kept and ignored.",
+     "fix": "browser"
+    },
+    {
+     "level": "partial",
+     "members": [
+      "setpriority",
+      "nice"
+     ],
+     "note": "Kept and read back; nothing is scheduled by it, and an ordinary user cannot raise priority.",
+     "limit": "Priority is kept and read back, and nothing is scheduled by it.",
+     "fix": "browser"
     },
     {
      "level": "different",
      "members": [
-      "setpriority",
-      "getpriority",
-      "nice"
+      "sched_getaffinity"
+     ],
+     "note": "Answers the processors the page reports."
+    },
+    {
+     "level": "different",
+     "members": [
+      "getpriority"
      ],
      "note": "Kept and read back; nothing is scheduled by it, and an ordinary user cannot raise priority."
     }
@@ -1064,54 +1187,12 @@
      "note": ""
     },
     {
-     "level": "different",
-     "members": [
-      "pthread_attr_setschedpolicy"
-     ],
-     "note": "A new thread asked for with a real-time priority (`PTHREAD_EXPLICIT_SCHED`) is refused with EPERM, as to an ordinary user."
-    },
-    {
-     "level": "different",
-     "members": [
-      "pthread_attr_setstacksize"
-     ],
-     "note": "Accepted; recursion in a tab still ends near 8,000 small calls, whatever the size."
-    },
-    {
      "level": "full",
      "members": [
       "pthread_exit",
       "pthread_cancel"
      ],
      "note": "C++ destructors run in builds with exceptions; without them a thread ends where it stands."
-    },
-    {
-     "level": "different",
-     "members": [
-      "pthread_getattr_np"
-     ],
-     "note": "Reports at most 864 KiB of stack, whatever was asked."
-    },
-    {
-     "level": "different",
-     "members": [
-      "sem_open"
-     ],
-     "note": "Shared among a program and those it starts; separate spawn calls share nothing. A site holds 256 MiB of shared memory."
-    },
-    {
-     "level": "different",
-     "members": [
-      "pthread_mutexattr_setprotocol"
-     ],
-     "note": "Read back as set; the scheduling does not change."
-    },
-    {
-     "level": "different",
-     "members": [
-      "pthread_mutexattr_setprioceiling"
-     ],
-     "note": "Accepted with no effect: the browser schedules the threads."
     },
     {
      "level": "full",
@@ -1122,19 +1203,81 @@
      "note": "EINVAL, as on Linux for a mutex without priority protection."
     },
     {
-     "level": "different",
+     "level": "partial",
+     "members": [
+      "pthread_attr_setstacksize"
+     ],
+     "note": "Accepted; recursion in a tab still ends near 8,000 small calls, whatever the size.",
+     "limit": "A larger stack does not allow deeper recursion: a tab ends near 8,000 small calls.",
+     "fix": "browser"
+    },
+    {
+     "level": "partial",
+     "members": [
+      "pthread_getattr_np"
+     ],
+     "note": "Reports at most 864 KiB of stack, whatever was asked.",
+     "limit": "No thread is reported a stack above 864 KiB, whatever was asked.",
+     "fix": "browser"
+    },
+    {
+     "level": "partial",
+     "members": [
+      "sem_open"
+     ],
+     "note": "Shared among a program and those it starts; separate spawn calls share nothing. A site holds 256 MiB of shared memory.",
+     "limit": "Programs the page starts with separate spawn calls do not share a named semaphore.",
+     "fix": "can"
+    },
+    {
+     "level": "partial",
+     "members": [
+      "pthread_mutexattr_setprotocol"
+     ],
+     "note": "Read back as set; the scheduling does not change.",
+     "limit": "Priority inheritance and priority ceilings have no effect.",
+     "fix": "browser"
+    },
+    {
+     "level": "partial",
+     "members": [
+      "pthread_mutexattr_setprioceiling"
+     ],
+     "note": "Accepted with no effect: the browser schedules the threads.",
+     "limit": "Priority inheritance and priority ceilings have no effect.",
+     "fix": "browser"
+    },
+    {
+     "level": "partial",
      "members": [
       "pthread_getcpuclockid"
      ],
-     "note": "Another thread's or process's clock does not read its own processor time: it reads the asking program's."
+     "note": "Another thread's or process's clock does not read its own processor time: it reads the asking program's.",
+     "limit": "The processor time of another thread or process cannot be read: the clock reads the asking program's.",
+     "fix": "browser"
+    },
+    {
+     "level": "partial",
+     "members": [
+      "pthread_setaffinity_np"
+     ],
+     "note": "The choice is kept, and threads run where the browser puts them.",
+     "limit": "A program cannot choose the processors of a thread: the choice is kept and ignored.",
+     "fix": "browser"
     },
     {
      "level": "different",
      "members": [
-      "pthread_setaffinity_np",
+      "pthread_attr_setschedpolicy"
+     ],
+     "note": "A new thread asked for with a real-time priority (`PTHREAD_EXPLICIT_SCHED`) is refused with EPERM, as to an ordinary user."
+    },
+    {
+     "level": "different",
+     "members": [
       "pthread_getaffinity_np"
      ],
-     "note": "Answers the processors the page reports; the choice is kept, and threads run where the browser puts them."
+     "note": "Answers the processors the page reports."
     }
    ]
   },
@@ -1181,37 +1324,51 @@
      "note": ""
     },
     {
-     "level": "different",
+     "level": "partial",
      "members": [
       "sigaction"
      ],
-     "note": "There is no machine context; a fault handler cannot jump back."
+     "note": "There is no machine context; a fault handler cannot jump back.",
+     "limit": "A signal handler gets no machine context, and a fault handler cannot jump back.",
+     "fix": "browser"
     },
     {
-     "level": "different",
+     "level": "partial",
      "members": [
       "setitimer",
       "ualarm",
-      "alarm",
-      "getitimer"
+      "alarm"
      ],
-     "note": "A program that uses timers is interrupted even in a loop with no call; code loaded later as a library is not."
+     "note": "A program that uses timers is interrupted even in a loop with no call; code loaded later as a library is not.",
+     "limit": "A timer does not interrupt a loop in a library loaded with dlopen that makes no call.",
+     "fix": "can"
     },
     {
-     "level": "different",
+     "level": "partial",
      "members": [
       "kill",
       "killpg",
       "pthread_kill"
      ],
-     "note": "Without a timer, a terminal or `ORIVON_PREEMPT=1`, a computing thread hears signals at its next call. SIGTERM, SIGHUP or SIGUSR1 unheard for 3 seconds ends it."
+     "note": "Without a timer, a terminal or `ORIVON_PREEMPT=1`, a computing thread hears signals at its next call. SIGTERM, SIGHUP or SIGUSR1 unheard for 3 seconds ends it.",
+     "limit": "A thread that only computes does not run its handler until its next call (unless a timer, a terminal or ORIVON_PREEMPT=1 is there), and SIGTERM, SIGHUP or SIGUSR1 not heard for 3 seconds ends the program.",
+     "fix": "can"
+    },
+    {
+     "level": "partial",
+     "members": [
+      "sigqueue"
+     ],
+     "note": "At most 1024 wait at once.",
+     "limit": "At most 1024 signals wait at once.",
+     "fix": "can"
     },
     {
      "level": "different",
      "members": [
-      "sigqueue"
+      "getitimer"
      ],
-     "note": "At most 1024 wait at once."
+     "note": "As on Linux."
     }
    ]
   },
@@ -1250,15 +1407,7 @@
      "note": ""
     },
     {
-     "level": "different",
-     "members": [
-      "clock",
-      "times"
-     ],
-     "note": "Counts the time a thread is not blocked, so time spent waiting for a busy processor counts too."
-    },
-    {
-     "level": "different",
+     "level": "full",
      "members": [
       "localtime",
       "localtime_r",
@@ -1267,25 +1416,45 @@
       "mktime",
       "tzset"
      ],
-     "note": "The computer's time zone is not known, so local time is UTC."
+     "note": "Local time is that of the computer's time zone."
     },
     {
-     "level": "different",
+     "level": "partial",
+     "members": [
+      "clock",
+      "times"
+     ],
+     "note": "Counts the time a thread is not blocked, so time spent waiting for a busy processor counts too.",
+     "limit": "Processor time cannot be read: the time a thread is not blocked is counted, waiting for a busy processor included.",
+     "fix": "browser"
+    },
+    {
+     "level": "partial",
      "members": [
       "timer_create",
       "timer_settime",
-      "timer_delete",
-      "timer_gettime",
-      "timer_getoverrun"
+      "timer_delete"
      ],
-     "note": "A program that uses timers is interrupted even in a loop with no call; code loaded later as a library is not."
+     "note": "A program that uses timers is interrupted even in a loop with no call; code loaded later as a library is not.",
+     "limit": "A timer does not interrupt a loop in a library loaded with dlopen that makes no call.",
+     "fix": "can"
+    },
+    {
+     "level": "partial",
+     "members": [
+      "clock_getcpuclockid"
+     ],
+     "note": "Another thread's or process's clock does not read its own processor time: it reads the asking program's.",
+     "limit": "The processor time of another thread or process cannot be read: the clock reads the asking program's.",
+     "fix": "browser"
     },
     {
      "level": "different",
      "members": [
-      "clock_getcpuclockid"
+      "timer_gettime",
+      "timer_getoverrun"
      ],
-     "note": "Another thread's or process's clock does not read its own processor time: it reads the asking program's."
+     "note": "As on Linux."
     }
    ]
   },
@@ -1348,18 +1517,73 @@
      "note": ""
     },
     {
-     "level": "different",
+     "level": "full",
+     "members": [
+      "listen"
+     ],
+     "note": "Others on the network reach it over IPv4, and over IPv6 in Orivon 0.2.2 or newer."
+    },
+    {
+     "level": "full",
+     "members": [
+      "sendto"
+     ],
+     "note": "Datagrams to other computers go over IPv4, and over IPv6 in Orivon 0.2.2 or newer."
+    },
+    {
+     "level": "partial",
      "members": [
       "socket"
      ],
-     "note": "Unix, IPv4, IPv6 and netlink route; other families and raw sockets are refused."
+     "note": "Unix, IPv4, IPv6 and netlink route; other families and raw sockets are refused.",
+     "limit": "Socket families other than Unix, IPv4, IPv6 and netlink route are refused, and so are raw sockets.",
+     "fix": "browser"
     },
     {
-     "level": "different",
+     "level": "partial",
      "members": [
       "setsockopt"
      ],
-     "note": "Options that only tune are kept and read back; multicast groups reach the network with the udp.discovery grant."
+     "note": "Options that only tune are kept and read back; multicast groups reach the network with the udp.discovery grant.",
+     "limit": "Many options are kept and change nothing: Options and flags lists them.",
+     "fix": "browser"
+    },
+    {
+     "level": "partial",
+     "members": [
+      "ioctl"
+     ],
+     "note": "Terminal, socket, interface and descriptor requests are answered; others are ENOTTY.",
+     "limit": "Only terminal, socket, interface and descriptor requests are answered; others fail with ENOTTY.",
+     "fix": "unknown"
+    },
+    {
+     "level": "partial",
+     "members": [
+      "recvmsg",
+      "recvmmsg"
+     ],
+     "note": "Datagrams from outside carry no time to live or service type.",
+     "limit": "Datagrams from other computers carry no time to live or service type.",
+     "fix": "browser"
+    },
+    {
+     "level": "partial",
+     "members": [
+      "connect"
+     ],
+     "note": "Orivon 0.2.2 or newer keeps a bound port; before it the computer chooses one. A UDP socket is never told that the far port is closed.",
+     "limit": "The other side may see a port the system chose and not the one the program bound, and a UDP socket is never told that the far port is closed.",
+     "fix": "core"
+    },
+    {
+     "level": "partial",
+     "members": [
+      "sockatmark"
+     ],
+     "note": "No urgent data arrives, so the mark is never reached.",
+     "limit": "There is no urgent (out-of-band) data, so the mark is never reached.",
+     "fix": "browser"
     },
     {
      "level": "different",
@@ -1367,49 +1591,6 @@
       "getsockopt"
      ],
      "note": "Options that only tune are kept and read back."
-    },
-    {
-     "level": "different",
-     "members": [
-      "ioctl"
-     ],
-     "note": "Terminal, socket, interface and descriptor requests are answered; others are ENOTTY."
-    },
-    {
-     "level": "different",
-     "members": [
-      "recvmsg",
-      "recvmmsg"
-     ],
-     "note": "Datagrams from outside carry no time to live or service type."
-    },
-    {
-     "level": "different",
-     "members": [
-      "listen"
-     ],
-     "note": "Others on the network reach it over IPv4."
-    },
-    {
-     "level": "different",
-     "members": [
-      "connect"
-     ],
-     "note": "The other side sees a port the system chose. A UDP socket is never told that the far port is closed."
-    },
-    {
-     "level": "different",
-     "members": [
-      "sendto"
-     ],
-     "note": "Datagrams to and from other computers go over IPv4."
-    },
-    {
-     "level": "different",
-     "members": [
-      "sockatmark"
-     ],
-     "note": "No urgent data arrives, so the mark is never reached."
     }
    ]
   },
@@ -1484,21 +1665,25 @@
      "note": ""
     },
     {
-     "level": "different",
+     "level": "partial",
      "members": [
       "res_search",
       "res_query",
       "res_querydomain",
       "res_send"
      ],
-     "note": "Any record type where the browser resolves it, holding the answer section alone; a site asks only for hosts it was granted."
+     "note": "Any record type in Orivon 0.2.2 or newer, A and AAAA before it; the answer section alone. A site asks only for hosts it was granted.",
+     "limit": "A DNS answer holds the answer section alone (no authority or additional records), and any record type only in Orivon 0.2.2 or newer.",
+     "fix": "core"
     },
     {
-     "level": "different",
+     "level": "partial",
      "members": [
       "res_init"
      ],
-     "note": "The state passed in is not consulted; every query uses the same resolver."
+     "note": "The state passed in is not consulted; every query uses the same resolver.",
+     "limit": "A name server the program chooses is not used: every query goes to the same resolver.",
+     "fix": "can"
     }
    ]
   },
@@ -1507,7 +1692,7 @@
    "about": "Which cards the computer has, and their addresses",
    "rows": [
     {
-     "level": "different",
+     "level": "partial",
      "members": [
       "if_nametoindex",
       "getifaddrs",
@@ -1516,7 +1701,9 @@
       "if_freenameindex",
       "if_nameindex"
      ],
-     "note": "The cards are lo and eth0, with no hardware address; an outside address has a netmask of 32 bits."
+     "note": "The cards are lo and eth0, with no hardware address; an outside address has a netmask of 32 bits.",
+     "limit": "The real network cards are not listed: there are two, lo and eth0, with no hardware address and no true netmask.",
+     "fix": "rule"
     }
    ]
   },
@@ -1622,7 +1809,7 @@
    "about": "Who is logged in to the computer",
    "rows": [
     {
-     "level": "different",
+     "level": "partial",
      "members": [
       "endutxent",
       "setutxent",
@@ -1641,7 +1828,9 @@
       "getutid",
       "getutline"
      ],
-     "note": "There is no system login record, so reading gives no entries; a file the program names works."
+     "note": "There is no system login record, so reading gives no entries; a file the program names works.",
+     "limit": "Who is logged in to the computer cannot be read: there is no system login record.",
+     "fix": "rule"
     }
    ]
   },
@@ -1684,12 +1873,20 @@
      "note": ""
     },
     {
+     "level": "partial",
+     "members": [
+      "tcdrain"
+     ],
+     "note": "Says yes and does nothing.",
+     "limit": "It returns at once without waiting for output to be written.",
+     "fix": "can"
+    },
+    {
      "level": "different",
      "members": [
-      "tcdrain",
       "tcsendbreak"
      ],
-     "note": "Say yes and do nothing."
+     "note": "Says yes and does nothing, as on a Linux pseudo terminal."
     }
    ]
   },
@@ -1720,32 +1917,40 @@
      "note": ""
     },
     {
-     "level": "different",
+     "level": "partial",
      "members": [
       "sysconf"
      ],
-     "note": "Answers as Linux, with fewer thread keys and streams and typical cache sizes."
+     "note": "Answers as Linux, with fewer thread keys and streams and typical cache sizes.",
+     "limit": "There are fewer thread keys and streams than on Linux, and cache sizes are made up.",
+     "fix": "unknown"
     },
     {
-     "level": "different",
+     "level": "partial",
      "members": [
       "getauxval"
      ],
-     "note": "Page size, ticks, ids, random bytes and program name; entries about ELF files answer ENOENT."
+     "note": "Page size, ticks, ids, random bytes and program name; entries about ELF files answer ENOENT.",
+     "limit": "The entries that describe ELF files and the processor are not there.",
+     "fix": "browser"
     },
     {
-     "level": "different",
+     "level": "partial",
      "members": [
       "sysinfo"
      ],
-     "note": "Memory is what the browser says of the device; there is no swap."
+     "note": "Memory is what the browser says of the device; there is no swap.",
+     "limit": "Total and free memory are the browser's rough figure for the device, not the real ones.",
+     "fix": "core"
     },
     {
-     "level": "different",
+     "level": "partial",
      "members": [
       "getloadavg"
      ],
-     "note": "All three averages are the number of threads computing now."
+     "note": "All three averages are the number of threads computing now.",
+     "limit": "There are no load averages: all three numbers are the threads computing now.",
+     "fix": "can"
     }
    ]
   },
@@ -1766,11 +1971,13 @@
      "note": ""
     },
     {
-     "level": "different",
+     "level": "partial",
      "members": [
       "dladdr"
      ],
-     "note": "A statically linked program finds no symbol names, as on Linux without -rdynamic."
+     "note": "A statically linked program finds no symbol names, as on Linux without -rdynamic.",
+     "limit": "A statically linked program gets no symbol names.",
+     "fix": "can"
     }
    ]
   },
@@ -1797,12 +2004,14 @@
      "note": ""
     },
     {
-     "level": "different",
+     "level": "partial",
      "members": [
       "syslog",
       "vsyslog"
      ],
-     "note": "The message goes nowhere: there is no system log. With `LOG_PERROR` it is also printed."
+     "note": "The message goes nowhere: there is no system log. With `LOG_PERROR` it is also printed.",
+     "limit": "Messages are thrown away unless LOG_PERROR is set: there is no system log.",
+     "fix": "can"
     }
    ]
   },
@@ -1912,12 +2121,14 @@
      "note": ""
     },
     {
-     "level": "different",
+     "level": "partial",
      "members": [
       "strcoll",
       "strxfrm"
      ],
-     "note": "Order by code point, whatever the locale."
+     "note": "Order by code point, whatever the locale.",
+     "limit": "Text is ordered by code point whatever the locale.",
+     "fix": "can"
     }
    ]
   },
@@ -2080,11 +2291,13 @@
      "note": ""
     },
     {
-     "level": "different",
+     "level": "partial",
      "members": [
       "bind_textdomain_codeset"
      ],
-     "note": "UTF-8 is the one codeset; another is refused with EINVAL."
+     "note": "UTF-8 is the one codeset; another is refused with EINVAL.",
+     "limit": "Translations can be asked for in UTF-8 only.",
+     "fix": "can"
     }
    ]
   },
@@ -2432,11 +2645,10 @@
      "note": ""
     },
     {
-     "level": "different",
+     "level": "partial",
      "members": [
       "feclearexcept",
       "fetestexcept",
-      "fegetround",
       "fegetenv",
       "fesetenv",
       "feholdexcept",
@@ -2444,18 +2656,22 @@
       "fegetexceptflag",
       "fesetexceptflag"
      ],
-     "note": "Rounding is to nearest and no floating-point exception is raised: these say yes and change nothing."
+     "note": "Rounding is to nearest and no floating-point exception is raised: these say yes and change nothing.",
+     "limit": "No floating-point exception is ever raised, so a program cannot detect overflow or an invalid operation this way.",
+     "fix": "browser"
     },
     {
-     "level": "different",
+     "level": "partial",
      "members": [
       "feraiseexcept",
       "fesetround"
      ],
-     "note": "Rounding is to nearest only and no exception can be raised: another mode, or raising one, is refused."
+     "note": "Rounding is to nearest only and no exception can be raised: another mode, or raising one, is refused.",
+     "limit": "Rounding is to nearest only and no exception can be raised: another mode, or raising one, is refused.",
+     "fix": "browser"
     },
     {
-     "level": "different",
+     "level": "partial",
      "members": [
       "atan2",
       "atan2f",
@@ -2497,7 +2713,16 @@
       "tgamma",
       "tgammaf"
      ],
-     "note": "The result is as on Linux, but `errno` stays 0 for some arguments where Linux sets EDOM or ERANGE."
+     "note": "The result is as on Linux, but `errno` stays 0 for some arguments where Linux sets EDOM or ERANGE.",
+     "limit": "errno is not set to EDOM or ERANGE for some arguments.",
+     "fix": "can"
+    },
+    {
+     "level": "different",
+     "members": [
+      "fegetround"
+     ],
+     "note": "Answers round to nearest, the only mode."
     }
    ]
   },
@@ -2513,26 +2738,41 @@
      "note": ""
     },
     {
-     "level": "different",
+     "level": "partial",
      "members": [
       "syscall"
      ],
-     "note": "Every number answers: as the C library's function, by the host, or as a kernel without that call. A 64-bit argument is one argument."
+     "note": "Every number answers: as the C library's function, by the host, or as a kernel without that call. A 64-bit argument is one argument.",
+     "limit": "A system call the C library and the host do not have fails as on a kernel without it.",
+     "fix": "unknown"
     },
     {
-     "level": "different",
+     "level": "partial",
      "members": [
       "prctl"
      ],
-     "note": "Names, parent death signal and subreaper work; seccomp answers EINVAL, as a Linux built without it."
+     "note": "Names, parent death signal and subreaper work; seccomp answers EINVAL, as a Linux built without it.",
+     "limit": "seccomp and some other options are refused.",
+     "fix": "unknown"
     },
     {
-     "level": "different",
+     "level": "partial",
      "members": [
       "process_vm_readv",
       "process_vm_writev"
      ],
-     "note": "Copies within the calling program; another program's memory is EPERM."
+     "note": "Copies within the calling program; another program's memory is EPERM.",
+     "limit": "Another program's memory cannot be read or written: EPERM.",
+     "fix": "unknown"
+    },
+    {
+     "level": "partial",
+     "members": [
+      "clone"
+     ],
+     "note": "Only the forms that act as fork or vfork, in the build with fork; namespaces are EPERM.",
+     "limit": "Only the forms that act as fork or vfork work, in the build with fork; namespaces are refused.",
+     "fix": "browser"
     },
     {
      "level": "different",
@@ -2546,14 +2786,9 @@
      "members": [
       "ptrace"
      ],
-     "note": "EPERM: a program cannot trace its children, so debuggers and strace cannot work."
-    },
-    {
-     "level": "none",
-     "members": [
-      "clone"
-     ],
-     "note": "Only the forms that act as fork or vfork, in the build with fork; namespaces are EPERM."
+     "note": "EPERM: a program cannot trace its children, so debuggers and strace cannot work.",
+     "limit": "A program cannot trace its children, so debuggers and strace do not work.",
+     "fix": "browser"
     }
    ]
   },
@@ -2630,14 +2865,22 @@
      "note": "A signal is sent when a pipe or socket gets input or room."
     },
     {
+     "level": "partial",
+     "members": [
+      "O_DIRECT"
+     ],
+     "note": "Accepted; no alignment is asked.",
+     "limit": "O_DIRECT is accepted and ignored.",
+     "fix": "browser"
+    },
+    {
      "level": "different",
      "members": [
       "O_NDELAY",
-      "O_DIRECT",
       "O_LARGEFILE",
       "O_NOATIME"
      ],
-     "note": "Accepted; access times are not skipped and no alignment is asked."
+     "note": "Accepted; O_NDELAY is O_NONBLOCK, and reading never moves the access time."
     },
     {
      "level": "different",
@@ -2672,7 +2915,7 @@
      "note": ""
     },
     {
-     "level": "different",
+     "level": "partial",
      "members": [
       "F_GETLK",
       "F_OFD_GETLK",
@@ -2681,14 +2924,18 @@
       "F_SETLK",
       "F_SETLKW"
      ],
-     "note": "Shared among a program and those it starts. Started apart, one holds a file at a time, readers too."
+     "note": "Shared among a program and those it starts. Started apart, one holds a file at a time, readers too.",
+     "limit": "Programs the page starts with separate spawn calls cannot hold a read lock on one file at the same time: one of them holds the file at a time.",
+     "fix": "can"
     },
     {
-     "level": "different",
+     "level": "partial",
      "members": [
       "F_GETLEASE"
      ],
-     "note": "As on Linux; the holder is signalled and the other open is not delayed. A program started apart breaks none."
+     "note": "As on Linux; the holder is signalled and the other open is not delayed. A program started apart breaks none.",
+     "limit": "A lease does not hold back another program's open, and programs started apart do not break it.",
+     "fix": "can"
     }
    ]
   },
@@ -2719,23 +2966,19 @@
     {
      "level": "full",
      "items": [
-      "A change to a shared file is seen by `read` after `msync`"
-     ],
-     "note": ""
-    },
-    {
-     "level": "different",
-     "items": [
-      "Two views of one shared file see each other's changes"
-     ],
-     "note": "Both get one address, so changes show at once. A mirrored ring buffer, needing two addresses, is refused with ENOMEM."
-    },
-    {
-     "level": "full",
-     "items": [
+      "A change to a shared file is seen by `read` after `msync`",
       "A change to a shared file is seen by `read` before `msync`"
      ],
      "note": ""
+    },
+    {
+     "level": "partial",
+     "items": [
+      "Two views of one shared file see each other's changes"
+     ],
+     "note": "Both get one address, so changes show at once. A mirrored ring buffer, needing two addresses, is refused with ENOMEM.",
+     "limit": "One part of a file has one address: a mirrored ring buffer, which needs two, is refused.",
+     "fix": "browser"
     },
     {
      "level": "none",
@@ -2743,7 +2986,9 @@
       "PROT_EXEC",
       "PROT_NONE"
      ],
-     "note": "Accepted and not enforced: a write does not fault, and memory cannot be run."
+     "note": "Accepted and not enforced: a write does not fault, and memory cannot be run.",
+     "limit": "They are accepted and not enforced: no page can be made unreadable or executable.",
+     "fix": "browser"
     }
    ]
   },
@@ -2909,19 +3154,23 @@
      "note": "EAFNOSUPPORT, as a Linux built without it."
     },
     {
-     "level": "different",
+     "level": "partial",
      "members": [
       "AF_NETLINK",
       "AF_ROUTE"
      ],
-     "note": "Lists lo and eth0, their addresses and routes, with a default route on eth0 that names no gateway."
+     "note": "Lists lo and eth0, their addresses and routes, with a default route on eth0 that names no gateway.",
+     "limit": "Only route listings for the cards lo and eth0 and a silent uevent socket are there.",
+     "fix": "unknown"
     },
     {
-     "level": "different",
+     "level": "none",
      "members": [
       "AF_VSOCK"
      ],
-     "note": "EAFNOSUPPORT: there is no virtual machine to reach."
+     "note": "EAFNOSUPPORT: there is no virtual machine to reach.",
+     "limit": "There are no vsock sockets: EAFNOSUPPORT.",
+     "fix": "browser"
     }
    ]
   },
@@ -3005,25 +3254,29 @@
      "note": "Time of arrival, on datagram sockets."
     },
     {
-     "level": "different",
+     "level": "partial",
      "members": [
       "SO_BUSY_POLL",
       "SO_PRIORITY",
       "SO_INCOMING_NAPI_ID",
       "SO_INCOMING_CPU"
      ],
-     "note": "Kept and read back; it only tunes speed."
+     "note": "Kept and read back; it only tunes speed.",
+     "limit": "The option is kept and has no effect, and the incoming CPU and queue are not known.",
+     "fix": "browser"
     },
     {
-     "level": "different",
+     "level": "partial",
      "members": [
       "SO_BINDTODEVICE",
       "SO_BINDTOIFINDEX"
      ],
-     "note": "Kept and read back; the computer chooses the card."
+     "note": "Kept and read back; the computer chooses the card.",
+     "limit": "A socket cannot be kept to one network card: the computer chooses.",
+     "fix": "browser"
     },
     {
-     "level": "different",
+     "level": "partial",
      "members": [
       "SO_LOCK_FILTER",
       "SO_MAX_PACING_RATE",
@@ -3034,28 +3287,36 @@
       "SO_WIFI_STATUS",
       "SO_ZEROCOPY"
      ],
-     "note": "Kept and read back; nothing on the network reads or acts on it."
+     "note": "Kept and read back; nothing on the network reads or acts on it.",
+     "limit": "The option is kept and read back, and nothing acts on it.",
+     "fix": "browser"
     },
     {
-     "level": "different",
+     "level": "partial",
      "members": [
       "SO_TIMESTAMPING"
      ],
-     "note": "Kept and read back; no timestamps are added."
+     "note": "Kept and read back; no timestamps are added.",
+     "limit": "No timestamps are added to messages.",
+     "fix": "browser"
     },
     {
-     "level": "different",
+     "level": "partial",
      "members": [
       "SO_TXTIME"
      ],
-     "note": "Accepted for the monotonic clock; nothing is sent later than it would be."
+     "note": "Accepted for the monotonic clock; nothing is sent later than it would be.",
+     "limit": "A datagram is not held until its time.",
+     "fix": "browser"
     },
     {
      "level": "none",
      "members": [
       "SO_ATTACH_FILTER"
      ],
-     "note": "Attaching a packet filter fails with ENOPROTOOPT; a program that requires one stops."
+     "note": "Attaching a packet filter fails with ENOPROTOOPT; a program that requires one stops.",
+     "limit": "A packet filter cannot be attached to a socket.",
+     "fix": "unknown"
     }
    ]
   },
@@ -3080,6 +3341,85 @@
      "note": "Reads 0 and takes nothing, as for a socket that is not raw."
     },
     {
+     "level": "partial",
+     "members": [
+      "IP_TTL"
+     ],
+     "note": "Sent with each datagram in Orivon 0.2.2 or newer, one value for both IP versions; kept and read back on a stream.",
+     "limit": "A TCP connection does not take the TTL, and one value serves both IP versions; Orivon before 0.2.2 ignores it on datagrams too.",
+     "fix": "browser"
+    },
+    {
+     "level": "partial",
+     "members": [
+      "IP_MTU_DISCOVER",
+      "IP_TOS",
+      "IP_MINTTL"
+     ],
+     "note": "Kept and read back; packets leave with the computer's own settings.",
+     "limit": "The setting is not applied: packets leave with the computer's own.",
+     "fix": "browser"
+    },
+    {
+     "level": "partial",
+     "members": [
+      "IP_BIND_ADDRESS_NO_PORT",
+      "IP_CHECKSUM",
+      "IP_FREEBIND",
+      "IP_MULTICAST_ALL",
+      "IP_PASSSEC",
+      "IP_RECVERR",
+      "IP_RECVERR_RFC4884",
+      "IP_RECVFRAGSIZE",
+      "IP_RECVOPTS",
+      "IP_RECVRETOPTS",
+      "IP_RETOPTS",
+      "IP_UNICAST_IF"
+     ],
+     "note": "Kept and read back.",
+     "limit": "The option is kept and read back, and what it asks for never happens.",
+     "fix": "browser"
+    },
+    {
+     "level": "partial",
+     "members": [
+      "IP_OPTIONS"
+     ],
+     "note": "Kept and read back; nothing is sent in the header.",
+     "limit": "No IP header options are sent.",
+     "fix": "browser"
+    },
+    {
+     "level": "partial",
+     "members": [
+      "IP_ORIGDSTADDR",
+      "IP_PKTINFO",
+      "IP_RECVORIGDSTADDR"
+     ],
+     "note": "Told with datagrams; an outside address is told as this computer's first one.",
+     "limit": "The address a datagram from outside was sent to is not known: the computer's first address is told.",
+     "fix": "browser"
+    },
+    {
+     "level": "partial",
+     "members": [
+      "IP_RECVTOS",
+      "IP_RECVTTL"
+     ],
+     "note": "Told for datagrams within the program family; those from the network carry none.",
+     "limit": "Datagrams from other computers carry no time to live or service type.",
+     "fix": "browser"
+    },
+    {
+     "level": "partial",
+     "members": [
+      "IPV6_JOIN_GROUP"
+     ],
+     "note": "As IP_ADD_MEMBERSHIP, on a socket that speaks IPv6. Datagrams to a group leave by the default card.",
+     "limit": "Datagrams to an IPv6 group leave by the default card whichever was chosen, and groups outside the site need Orivon 0.2.2.",
+     "fix": "core"
+    },
+    {
      "level": "different",
      "members": [
       "IP_MULTICAST_LOOP"
@@ -3096,22 +3436,6 @@
     {
      "level": "different",
      "members": [
-      "IP_TTL"
-     ],
-     "note": "Sent with each datagram, one value for both IP versions; kept and read back on a stream."
-    },
-    {
-     "level": "different",
-     "members": [
-      "IP_MTU_DISCOVER",
-      "IP_TOS",
-      "IP_MINTTL"
-     ],
-     "note": "Kept and read back; packets leave with the computer's own settings."
-    },
-    {
-     "level": "different",
-     "members": [
       "IP_MULTICAST_IF"
      ],
      "note": "Chooses the card for groups by its address or index, with the udp.discovery grant."
@@ -3119,58 +3443,9 @@
     {
      "level": "different",
      "members": [
-      "IP_BIND_ADDRESS_NO_PORT",
-      "IP_CHECKSUM",
-      "IP_FREEBIND",
-      "IP_MULTICAST_ALL",
-      "IP_PASSSEC",
-      "IP_RECVERR",
-      "IP_RECVERR_RFC4884",
-      "IP_RECVFRAGSIZE",
-      "IP_RECVOPTS",
-      "IP_RECVRETOPTS",
-      "IP_RETOPTS",
-      "IP_UNICAST_IF"
-     ],
-     "note": "Kept and read back."
-    },
-    {
-     "level": "different",
-     "members": [
-      "IP_OPTIONS"
-     ],
-     "note": "Kept and read back; nothing is sent in the header."
-    },
-    {
-     "level": "different",
-     "members": [
-      "IP_ORIGDSTADDR",
-      "IP_PKTINFO",
-      "IP_RECVORIGDSTADDR"
-     ],
-     "note": "Told with datagrams; an outside address is told as this computer's first one."
-    },
-    {
-     "level": "different",
-     "members": [
-      "IP_RECVTOS",
-      "IP_RECVTTL"
-     ],
-     "note": "Told for datagrams within the program family; those from the network carry none."
-    },
-    {
-     "level": "different",
-     "members": [
       "IP_ADD_MEMBERSHIP"
      ],
      "note": "Needs the udp.discovery grant, else only programs of one start hear each other."
-    },
-    {
-     "level": "different",
-     "members": [
-      "IPV6_JOIN_GROUP"
-     ],
-     "note": "As IP_ADD_MEMBERSHIP, on a socket that speaks IPv6. Datagrams to a group leave by the default card."
     }
    ]
   },
@@ -3203,11 +3478,17 @@
      "note": "Set answers EPERM, as for an ordinary user."
     },
     {
-     "level": "different",
+     "level": "partial",
      "members": [
-      "IPV6_MULTICAST_LOOP",
-      "IPV6_MULTICAST_HOPS",
-      "IPV6_MULTICAST_IF",
+      "IPV6_MULTICAST_IF"
+     ],
+     "note": "Kept and read back; the default card sends.",
+     "limit": "A datagram to an IPv6 group cannot be sent by a chosen card: the default one is used.",
+     "fix": "core"
+    },
+    {
+     "level": "partial",
+     "members": [
       "IPV6_RECVPATHMTU",
       "IPV6_AUTOFLOWLABEL",
       "IPV6_FREEBIND",
@@ -3217,19 +3498,23 @@
       "IPV6_RECVFRAGSIZE",
       "IPV6_ROUTER_ALERT_ISOLATE"
      ],
-     "note": "Kept and read back."
+     "note": "Kept and read back.",
+     "limit": "The option is kept and read back, and what it asks for never happens.",
+     "fix": "browser"
     },
     {
-     "level": "different",
+     "level": "partial",
      "members": [
       "IPV6_DONTFRAG",
       "IPV6_MTU_DISCOVER",
       "IPV6_TCLASS"
      ],
-     "note": "Kept and read back; packets leave with the computer's own settings."
+     "note": "Kept and read back; packets leave with the computer's own settings.",
+     "limit": "The setting is not applied: packets leave with the computer's own.",
+     "fix": "browser"
     },
     {
-     "level": "different",
+     "level": "partial",
      "members": [
       "IPV6_2292DSTOPTS",
       "IPV6_2292HOPLIMIT",
@@ -3237,40 +3522,58 @@
       "IPV6_2292PKTINFO",
       "IPV6_2292RTHDR"
      ],
-     "note": "Accepted; data under these old names does not arrive, use the RECV forms."
+     "note": "Accepted; data under these old names does not arrive, use the RECV forms.",
+     "limit": "The data asked for under these old names never arrives; the RECV forms work.",
+     "fix": "can"
     },
     {
-     "level": "different",
+     "level": "partial",
      "members": [
       "IPV6_2292PKTOPTIONS"
      ],
-     "note": "Accepted on setting; reading it answers ENOPROTOOPT."
+     "note": "Accepted on setting; reading it answers ENOPROTOOPT.",
+     "limit": "Reading it answers ENOPROTOOPT.",
+     "fix": "unknown"
     },
     {
-     "level": "different",
+     "level": "partial",
      "members": [
       "IPV6_ORIGDSTADDR",
       "IPV6_RECVORIGDSTADDR",
       "IPV6_RECVPKTINFO"
      ],
-     "note": "An outside address is told as this computer's first one."
+     "note": "An outside address is told as this computer's first one.",
+     "limit": "The address a datagram from outside was sent to is not known: the computer's first address is told.",
+     "fix": "browser"
     },
     {
-     "level": "different",
+     "level": "partial",
      "members": [
       "IPV6_RECVDSTOPTS",
       "IPV6_RECVHOPOPTS",
       "IPV6_RECVRTHDR"
      ],
-     "note": "Kept and read back; no extension header is received."
+     "note": "Kept and read back; no extension header is received.",
+     "limit": "No IPv6 extension header is ever received.",
+     "fix": "browser"
     },
     {
-     "level": "different",
+     "level": "partial",
      "members": [
       "IPV6_RECVHOPLIMIT",
       "IPV6_RECVTCLASS"
      ],
-     "note": "Told for datagrams within the program family; those from the network carry none."
+     "note": "Told for datagrams within the program family; those from the network carry none.",
+     "limit": "Datagrams from other computers carry no hop limit or traffic class.",
+     "fix": "browser"
+    },
+    {
+     "level": "different",
+     "members": [
+      "IPV6_MULTICAST_LOOP",
+      "IPV6_MULTICAST_HOPS"
+     ],
+     "note": "The hop limit goes out with the datagram in Orivon 0.2.2 or newer; on Windows the receiving program's own loop setting counts."
     }
    ]
   },
@@ -3293,10 +3596,9 @@
      "note": "EPERM, as for an ordinary user."
     },
     {
-     "level": "different",
+     "level": "partial",
      "members": [
       "TCP_CONGESTION",
-      "TCP_CORK",
       "TCP_FASTOPEN",
       "TCP_NOTSENT_LOWAT",
       "TCP_QUICKACK",
@@ -3309,27 +3611,41 @@
       "TCP_THIN_LINEAR_TIMEOUTS",
       "TCP_TX_DELAY"
      ],
-     "note": "Kept and read back; it only tunes speed."
+     "note": "Kept and read back; it only tunes speed.",
+     "limit": "The option is kept and read back, and the connection behaves as without it.",
+     "fix": "browser"
     },
     {
-     "level": "different",
+     "level": "partial",
      "members": [
       "TCP_KEEPCNT",
-      "TCP_KEEPIDLE",
       "TCP_KEEPINTVL"
      ],
-     "note": "Kept and read back; keepalive is only on or off."
+     "note": "Kept and read back; keepalive is only on or off.",
+     "limit": "The number and spacing of keepalive probes cannot be set: keepalive is only on or off.",
+     "fix": "browser"
     },
     {
-     "level": "different",
+     "level": "partial",
+     "members": [
+      "TCP_KEEPIDLE"
+     ],
+     "note": "Kept and read back; keepalive is only on or off.",
+     "limit": "The time before the first keepalive probe cannot be set: keepalive is only on or off.",
+     "fix": "can"
+    },
+    {
+     "level": "partial",
      "members": [
       "TCP_CC_INFO",
       "TCP_SAVED_SYN"
      ],
-     "note": "Reads empty."
+     "note": "Reads empty.",
+     "limit": "Reading them gives nothing.",
+     "fix": "browser"
     },
     {
-     "level": "different",
+     "level": "partial",
      "members": [
       "TCP_DEFER_ACCEPT",
       "TCP_LINGER2",
@@ -3337,21 +3653,34 @@
       "TCP_USER_TIMEOUT",
       "TCP_WINDOW_CLAMP"
      ],
-     "note": "Kept and read back; the computer's own TCP timing stands."
+     "note": "Kept and read back; the computer's own TCP timing stands.",
+     "limit": "The setting is not applied: the computer's own TCP timing and sizes stand.",
+     "fix": "browser"
     },
     {
-     "level": "different",
+     "level": "partial",
      "members": [
       "TCP_FASTOPEN_KEY"
      ],
-     "note": "Reads empty; a key of 16 or 32 bytes is accepted."
+     "note": "Reads empty; a key of 16 or 32 bytes is accepted.",
+     "limit": "A key is accepted and not used, and reads back empty.",
+     "fix": "browser"
+    },
+    {
+     "level": "partial",
+     "members": [
+      "TCP_INFO"
+     ],
+     "note": "The state and connect round trip are true; retransmits and losses read 0.",
+     "limit": "Retransmits, losses and most other figures read 0.",
+     "fix": "browser"
     },
     {
      "level": "different",
      "members": [
-      "TCP_INFO"
+      "TCP_CORK"
      ],
-     "note": "The state and connect round trip are true; retransmits and losses read 0."
+     "note": "Held bytes leave with what ends them, when the cork comes out, at close, or after 200 ms."
     },
     {
      "level": "different",
@@ -3361,18 +3690,22 @@
      "note": "Reads the time of the program in milliseconds; setting it is EPERM."
     },
     {
-     "level": "different",
+     "level": "none",
      "members": [
       "TCP_ULP"
      ],
-     "note": "ENOENT, as a kernel without the module: kernel TLS is not there."
+     "note": "ENOENT, as a kernel without the module: kernel TLS is not there.",
+     "limit": "There is no kernel TLS: ENOENT.",
+     "fix": "browser"
     },
     {
-     "level": "different",
+     "level": "none",
      "members": [
       "TCP_ZEROCOPY_RECEIVE"
      ],
-     "note": "Reading answers EINVAL; the program reads with recv instead."
+     "note": "Reading answers EINVAL; the program reads with recv instead.",
+     "limit": "There is no zero-copy receive: EINVAL. recv works.",
+     "fix": "browser"
     }
    ]
   },
@@ -3395,20 +3728,24 @@
      "note": ""
     },
     {
-     "level": "different",
-     "members": [
-      "UDP_ENCAP"
-     ],
-     "note": "Turning it on answers ENOPROTOOPT: there is no IPsec."
-    },
-    {
-     "level": "different",
+     "level": "partial",
      "members": [
       "UDP_GRO",
       "UDP_NO_CHECK6_RX",
       "UDP_NO_CHECK6_TX"
      ],
-     "note": "Kept and read back; it only tunes speed."
+     "note": "Kept and read back; it only tunes speed.",
+     "limit": "The option is kept and has no effect.",
+     "fix": "browser"
+    },
+    {
+     "level": "none",
+     "members": [
+      "UDP_ENCAP"
+     ],
+     "note": "Turning it on answers ENOPROTOOPT: there is no IPsec.",
+     "limit": "There is no UDP encapsulation for IPsec: ENOPROTOOPT.",
+     "fix": "browser"
     }
    ]
   },
@@ -3517,18 +3854,22 @@
      "note": ""
     },
     {
-     "level": "different",
-     "members": [
-      "SIOCGIFBR"
-     ],
-     "note": "ENOPKG, as on a Linux with no bridge module."
-    },
-    {
-     "level": "different",
+     "level": "partial",
      "members": [
       "SIOCGIFCONF"
      ],
-     "note": "Lists lo and eth0, with no hardware address."
+     "note": "Lists lo and eth0, with no hardware address.",
+     "limit": "Only two cards, lo and eth0, are listed, with no hardware address.",
+     "fix": "rule"
+    },
+    {
+     "level": "none",
+     "members": [
+      "SIOCGIFBR"
+     ],
+     "note": "ENOPKG, as on a Linux with no bridge module.",
+     "limit": "There are no network bridges: ENOPKG.",
+     "fix": "browser"
     }
    ]
   }
@@ -3539,13 +3880,6 @@
    "about": "What a file keeps, and what a lock or a link does",
    "rows": [
     {
-     "level": "different",
-     "items": [
-      "A file belongs to the user the program runs as"
-     ],
-     "note": "A file the site serves is root's and cannot be changed."
-    },
-    {
      "level": "full",
      "items": [
       "Every file has an inode number of its own",
@@ -3553,7 +3887,13 @@
       "A deleted file stays usable while it is open",
       "A file can be renamed over one that is open",
       "The modification time can be set and read back",
-      "Hard links"
+      "Hard links",
+      "The mode given to `open` is kept",
+      "`chmod` changes the permission bits",
+      "`chmod 000` blocks access",
+      "`access` with `X_OK` says no to a file that is not a program",
+      "`umask` applies to new files",
+      "The space a file takes (`st_blocks`) is told"
      ],
      "note": ""
     },
@@ -3565,23 +3905,29 @@
      "note": "Files have no holes: one hole at the end."
     },
     {
-     "level": "different",
+     "level": "partial",
      "items": [
       "`Name` and `name` are two files"
      ],
-     "note": "One file on the disks of Windows and macOS, as for every program there. git notices it by itself."
+     "note": "One file on the disks of Windows and macOS, as for every program there. git notices it by itself.",
+     "limit": "On Windows and macOS, names that differ only in case are one file.",
+     "fix": "unknown"
     },
     {
-     "level": "full",
+     "level": "partial",
      "items": [
-      "The mode given to `open` is kept",
-      "`chmod` changes the permission bits",
-      "`chmod 000` blocks access",
-      "`access` with `X_OK` says no to a file that is not a program",
-      "`umask` applies to new files",
-      "The space a file takes (`st_blocks`) is told"
+      "Locking a file with `lockf`"
      ],
-     "note": ""
+     "note": "Works within a program and those it starts; of programs started apart, one holds a file at a time.",
+     "limit": "Programs the page starts with separate spawn calls cannot hold a read lock on one file at the same time.",
+     "fix": "can"
+    },
+    {
+     "level": "different",
+     "items": [
+      "A file belongs to the user the program runs as"
+     ],
+     "note": "A file the site serves is root's and cannot be changed."
     },
     {
      "level": "different",
@@ -3589,13 +3935,6 @@
       "The free space, from `statvfs`"
      ],
      "note": "The room the browser allows the site."
-    },
-    {
-     "level": "different",
-     "items": [
-      "Locking a file with `lockf`"
-     ],
-     "note": "Works within a program and those it starts; of programs started apart, one holds a file at a time."
     }
    ]
   },
@@ -3624,30 +3963,28 @@
       "A host name",
       "The system's name and version, from `uname`",
       "The number of processors",
-      "The most files a program may open, from `getrlimit`"
-     ],
-     "note": ""
-    },
-    {
-     "level": "different",
-     "items": [
-      "Setting a limit with `setrlimit`"
-     ],
-     "note": "`RLIMIT_AS` and `RLIMIT_DATA` are kept and read back; no memory is refused for them."
-    },
-    {
-     "level": "full",
-     "items": [
+      "The most files a program may open, from `getrlimit`",
       "How much memory the program has used, from `getrusage`"
      ],
      "note": ""
     },
     {
-     "level": "different",
+     "level": "partial",
+     "items": [
+      "Setting a limit with `setrlimit`"
+     ],
+     "note": "`RLIMIT_AS` and `RLIMIT_DATA` are kept and read back; no memory is refused for them.",
+     "limit": "RLIMIT_AS and RLIMIT_DATA are kept and not enforced.",
+     "fix": "can"
+    },
+    {
+     "level": "partial",
      "items": [
       "How much memory the computer has"
      ],
-     "note": "What the browser says of the device."
+     "note": "What the browser says of the device.",
+     "limit": "The memory is the browser's rough figure for the device, not the real one.",
+     "fix": "core"
     }
    ]
   },
@@ -3668,11 +4005,13 @@
      "note": ""
     },
     {
-     "level": "different",
+     "level": "partial",
      "items": [
       "A Unix socket with a path, which another program connects to"
      ],
-     "note": "Programs started apart and the page's `net` connect too, by stream sockets alone; no file passes between them."
+     "note": "Programs started apart and the page's `net` connect too, by stream sockets alone; no file passes between them.",
+     "limit": "Between programs started apart, only stream sockets connect and no open file can be passed.",
+     "fix": "can"
     }
    ]
   },
@@ -3683,20 +4022,7 @@
     {
      "level": "full",
      "items": [
-      "Starting a thread and waiting for it"
-     ],
-     "note": ""
-    },
-    {
-     "level": "different",
-     "items": [
-      "A thread with a stack of 64 MB"
-     ],
-     "note": "Recursion in a tab ends near 8,000 small calls, whatever the stack size."
-    },
-    {
-     "level": "full",
-     "items": [
+      "Starting a thread and waiting for it",
       "Naming a thread and reading the name back",
       "A robust lock whose owner ends",
       "Asking for a lock that passes on priority (accepted, no effect)",
@@ -3711,6 +4037,15 @@
       "Cancelling a thread with `pthread_cancel`"
      ],
      "note": "C++ destructors run in builds with exceptions."
+    },
+    {
+     "level": "partial",
+     "items": [
+      "A thread with a stack of 64 MB"
+     ],
+     "note": "Recursion in a tab ends near 8,000 small calls, whatever the stack size.",
+     "limit": "Recursion ends near 8,000 small calls, whatever the stack size.",
+     "fix": "browser"
     }
    ]
   },
@@ -3728,20 +4063,30 @@
      "note": ""
     },
     {
-     "level": "different",
+     "level": "partial",
      "items": [
       "Using 3 GB of memory"
      ],
-     "note": "In blocks of just under 2 GiB each, as on 32-bit Linux."
+     "note": "In blocks of just under 2 GiB each, as on 32-bit Linux.",
+     "limit": "One block holds just under 2 GiB.",
+     "fix": "unknown"
+    },
+    {
+     "level": "partial",
+     "items": [
+      "Reading a null pointer gives a value instead of a crash"
+     ],
+     "note": "",
+     "limit": "A null pointer is read without a crash; ORIVON_NULL_CHECKS=1 turns reads below address 1024 into SIGSEGV.",
+     "fix": "browser"
     },
     {
      "level": "different",
      "items": [
       "A pointer has 32 bits",
-      "`long` has 32 bits",
-      "Reading a null pointer gives a value instead of a crash"
+      "`long` has 32 bits"
      ],
-     "note": ""
+     "note": "As on 32-bit Linux."
     }
    ]
   },
@@ -3754,31 +4099,29 @@
      "items": [
       "Holding a signal back and finding it waiting",
       "`SIGPIPE` when nobody reads a pipe",
-      "A stack of its own for a handler, with `sigaltstack`"
-     ],
-     "note": ""
-    },
-    {
-     "level": "full",
-     "items": [
+      "A stack of its own for a handler, with `sigaltstack`",
       "A sleep ends early when a signal arrives"
      ],
      "note": ""
     },
     {
-     "level": "different",
+     "level": "partial",
      "items": [
       "A handler for `SIGSEGV` on a bad pointer"
      ],
-     "note": "A bad pointer usually reads or writes without a fault; ORIVON_NULL_CHECKS=1 makes those below address 1024 SIGSEGV."
+     "note": "A bad pointer usually reads or writes without a fault; ORIVON_NULL_CHECKS=1 makes those below address 1024 SIGSEGV.",
+     "limit": "A bad pointer usually does not raise SIGSEGV, so the handler does not run.",
+     "fix": "browser"
     },
     {
-     "level": "different",
+     "level": "partial",
      "items": [
       "A timer that fires once, with `setitimer`",
       "`alarm`"
      ],
-     "note": "Interrupts even a loop with no call; code loaded later as a library is not interrupted."
+     "note": "Interrupts even a loop with no call; code loaded later as a library is not interrupted.",
+     "limit": "A timer does not interrupt a loop in a library loaded with dlopen that makes no call.",
+     "fix": "can"
     }
    ]
   },
@@ -3806,21 +4149,9 @@
      "level": "full",
      "items": [
       "A UTF-8 locale",
-      "Turning Latin-1 into UTF-8 with `iconv`"
-     ],
-     "note": ""
-    },
-    {
-     "level": "full",
-     "items": [
-      "`tcgetattr` on a pipe says it is not a terminal"
-     ],
-     "note": ""
-    },
-    {
-     "level": "different",
-     "items": [
-      "Local time is UTC: the computer's time zone is not known"
+      "Turning Latin-1 into UTF-8 with `iconv`",
+      "`tcgetattr` on a pipe says it is not a terminal",
+      "Local time is that of the computer's time zone"
      ],
      "note": ""
     }
@@ -3861,28 +4192,44 @@
      "note": ""
     },
     {
-     "level": "different",
+     "level": "partial",
      "members": [
       "/proc/self/maps"
      ],
-     "note": "Program, stack, heap and shared mappings with their files; a private mapping of a file is part of the heap."
+     "note": "Program, stack, heap and shared mappings with their files; a private mapping of a file is part of the heap.",
+     "limit": "Private file mappings show as part of the heap.",
+     "fix": "can"
     },
     {
-     "level": "different",
+     "level": "partial",
      "members": [
       "/proc/self/status",
       "/proc/self/cmdline"
      ],
-     "note": "Only the program family is listed; figures a browser cannot measure read 0."
+     "note": "Only the program family is listed; figures a browser cannot measure read 0.",
+     "limit": "Only the site's own programs are listed, and figures a browser cannot measure read 0.",
+     "fix": "browser"
     },
     {
-     "level": "different",
+     "level": "partial",
      "members": [
       "/proc/cpuinfo",
       "/proc/meminfo",
       "/proc/stat"
      ],
-     "note": "A virtual processor for each core the browser reports; processor time is the family's."
+     "note": "A virtual processor for each core the browser reports; processor time is the family's.",
+     "limit": "They do not describe the real processor or memory use.",
+     "fix": "core"
+    },
+    {
+     "level": "partial",
+     "members": [
+      "/proc/net/route",
+      "/sys/class/net"
+     ],
+     "note": "The cards lo and eth0, with made-up hardware addresses.",
+     "limit": "The real cards and routes are not shown: two cards, with made-up hardware addresses.",
+     "fix": "rule"
     },
     {
      "level": "different",
@@ -3890,14 +4237,6 @@
       "/proc/mounts"
      ],
      "note": "The site's files, proc, sysfs, the devices and /dev/shm."
-    },
-    {
-     "level": "different",
-     "members": [
-      "/proc/net/route",
-      "/sys/class/net"
-     ],
-     "note": "The cards lo and eth0, with made-up hardware addresses."
     }
    ]
   },
@@ -3934,6 +4273,34 @@
      "note": "dash, where the site ships no shell of its own."
     },
     {
+     "level": "partial",
+     "members": [
+      "/etc/localtime",
+      "/usr/share/zoneinfo/Europe/Rome"
+     ],
+     "note": "Made from the browser's zone data, 1970 to 2037.",
+     "limit": "Time zone files cover 1970 to 2037 only.",
+     "fix": "can"
+    },
+    {
+     "level": "partial",
+     "members": [
+      "/etc/machine-id"
+     ],
+     "note": "One for each site and person, never the computer's.",
+     "limit": "The computer's identifier cannot be read: each site and person gets another one.",
+     "fix": "rule"
+    },
+    {
+     "level": "partial",
+     "members": [
+      "/usr/share/fonts"
+     ],
+     "note": "One font, DejaVu Sans, for every family; the fonts of the computer are out of reach.",
+     "limit": "One font, DejaVu Sans, stands for every family: the computer's fonts are not there.",
+     "fix": "core"
+    },
+    {
      "level": "different",
      "members": [
       "/etc/passwd",
@@ -3949,28 +4316,6 @@
       "/etc/resolv.conf"
      ],
      "note": "Names 127.0.0.53; names are resolved by the computer."
-    },
-    {
-     "level": "different",
-     "members": [
-      "/etc/localtime",
-      "/usr/share/zoneinfo/Europe/Rome"
-     ],
-     "note": "Made from the browser's zone data, 1970 to 2037."
-    },
-    {
-     "level": "different",
-     "members": [
-      "/etc/machine-id"
-     ],
-     "note": "One for each site and person, never the computer's."
-    },
-    {
-     "level": "different",
-     "members": [
-      "/usr/share/fonts"
-     ],
-     "note": "One font, DejaVu Sans, for every family; the fonts of the computer are out of reach."
     }
    ]
   }
@@ -4046,30 +4391,36 @@
      "note": ""
     },
     {
-     "level": "different",
+     "level": "partial",
      "members": [
       "sys/cachectl.h"
      ],
-     "note": "Compiles; the cache calls have no effect."
+     "note": "Compiles; the cache calls have no effect.",
+     "limit": "The cache calls do nothing.",
+     "fix": "browser"
     },
     {
-     "level": "different",
+     "level": "partial",
      "members": [
       "sys/kd.h",
       "sys/mtio.h",
       "sys/soundcard.h",
       "sys/vt.h"
      ],
-     "note": "The constants compile; there is no such device, so opening one fails."
+     "note": "The constants compile; there is no such device, so opening one fails.",
+     "limit": "There are no such devices: opening one fails.",
+     "fix": "browser"
     },
     {
-     "level": "different",
+     "level": "partial",
      "members": [
       "sys/procfs.h",
       "sys/ucontext.h",
       "sys/user.h"
      ],
-     "note": "Compiles without register structures: there are no registers to read."
+     "note": "Compiles without register structures: there are no registers to read.",
+     "limit": "The register structures are not there, so code that reads registers does not compile.",
+     "fix": "browser"
     }
    ]
   },
@@ -4112,13 +4463,15 @@
    "about": "`scsi/`",
    "rows": [
     {
-     "level": "different",
+     "level": "partial",
      "members": [
       "scsi/scsi.h",
       "scsi/scsi_ioctl.h",
       "scsi/sg.h"
      ],
-     "note": "The constants compile; there is no such device, so opening one fails."
+     "note": "The constants compile; there is no such device, so opening one fails.",
+     "limit": "There are no such devices: opening one fails.",
+     "fix": "browser"
     }
    ]
   },
@@ -4221,11 +4574,13 @@
      "note": ""
     },
     {
-     "level": "different",
+     "level": "partial",
      "members": [
       "ucontext.h"
      ],
-     "note": "A context goes on only in the thread it was left in; in another, `setcontext` and `swapcontext` fail with EINVAL. `swapcontext` is a macro, as `getcontext` is."
+     "note": "A context goes on only in the thread it was left in; in another, `setcontext` and `swapcontext` fail with EINVAL. `swapcontext` is a macro, as `getcontext` is.",
+     "limit": "A context cannot be resumed in another thread.",
+     "fix": "browser"
     }
    ]
   }
@@ -4252,33 +4607,39 @@
      "note": ""
     },
     {
-     "level": "different",
-     "members": [
-      "stdio"
-     ],
-     "note": "Every form works past the third entry too; a file or a stream is carried through the page, so the program cannot seek in it."
-    },
-    {
-     "level": "different",
-     "members": [
-      "shell"
-     ],
-     "note": "The line runs in a shell written in JavaScript, with the usual utilities. It starts the programs the site ships, and none of the computer."
-    },
-    {
-     "level": "different",
-     "members": [
-      "detached"
-     ],
-     "note": "Starts a group that `process.kill(-pid)` reaches. Nothing outlives the app's last page."
-    },
-    {
-     "level": "different",
+     "level": "full",
      "members": [
       "windowsHide",
       "windowsVerbatimArguments"
      ],
      "note": "Accepted, and change nothing."
+    },
+    {
+     "level": "partial",
+     "members": [
+      "stdio"
+     ],
+     "note": "Every form works past the third entry too; a file or a stream is carried through the page, so the program cannot seek in it.",
+     "limit": "A file or a stream given to the child cannot be seeked in.",
+     "fix": "can"
+    },
+    {
+     "level": "partial",
+     "members": [
+      "shell"
+     ],
+     "note": "The line runs in a shell written in JavaScript, with the usual utilities. It starts the programs the site ships, and none of the computer.",
+     "limit": "The line runs in a small shell written in JavaScript, not /bin/sh, and cannot start the computer's programs.",
+     "fix": "rule"
+    },
+    {
+     "level": "partial",
+     "members": [
+      "detached"
+     ],
+     "note": "Starts a group that `process.kill(-pid)` reaches. Nothing outlives the app's last page.",
+     "limit": "No program outlives the app's last page.",
+     "fix": "core"
     }
    ]
   },
@@ -4308,11 +4669,13 @@
    "about": "Starting Node as a program",
    "rows": [
     {
-     "level": "different",
+     "level": "partial",
      "members": [
       "spawn('node', ...)"
      ],
-     "note": "Runs the script in a Web Worker, as `fork` does. Most Node flags do nothing; `--test`, `--run` and unknown ones are refused."
+     "note": "Runs the script in a Web Worker, as `fork` does. Most Node flags do nothing; `--test`, `--run` and unknown ones are refused.",
+     "limit": "Most Node flags do nothing, and --test, --run and unknown flags are refused.",
+     "fix": "unknown"
     }
    ]
   }

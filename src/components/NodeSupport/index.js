@@ -1,6 +1,7 @@
 import React from 'react';
 import {RUNTIMES, STATUSES, namesOf, countByStatus} from './data';
 import {WASIX_GROUPS, WASIX_VERSION} from './wasix-data';
+import Fix from '../Limits/Fix';
 import styles from './styles.module.css';
 
 const STATUS = Object.fromEntries(STATUSES.map((s) => [s.key, s]));
@@ -128,7 +129,8 @@ export function countRows(rows) {
   return countByStatus(rows.flatMap((row) => (row.names ?? row.items).map(() => ({status: row.status}))));
 }
 
-/* The rows of a line that is open: {status, names or items, note}. `items` are sentences. */
+/* The rows of a line that is open: {status, names or items, note, limit, fix}. `items` are sentences.
+   A row with a `limit` shows it as its line, and keeps the note behind "More". */
 export function Rows({rows, uses}) {
   return (
     <div className={styles.rows}>
@@ -147,10 +149,23 @@ export function Rows({rows, uses}) {
                 ))}
               </ul>
             )}
-            {row.note && (
+            {row.limit && (
+              <p className={styles.limit}>
+                <Rich text={row.limit} /> <Fix fix={row.fix} />
+              </p>
+            )}
+            {row.note && !row.limit && (
               <p className={styles.note}>
                 <Rich text={row.note} />
               </p>
+            )}
+            {row.note && row.limit && (
+              <details className={styles.more}>
+                <summary>More</summary>
+                <p className={styles.note}>
+                  <Rich text={row.note} />
+                </p>
+              </details>
             )}
           </div>
         </div>
@@ -194,7 +209,7 @@ function RuntimeModules({runtime}) {
             key={mod.name}
             title={runtime.topics ? mod.name : <code>{mod.name}</code>}
             about={mod.about}
-            rows={mod.rows.map((row) => ({status: row[0], names: namesOf(row), note: row[2]}))}
+            rows={mod.rows.map((row) => ({status: row[0], names: namesOf(row), note: row[2], limit: row[3], fix: row[4]}))}
             without={runtime.without}
           />
         ))}
