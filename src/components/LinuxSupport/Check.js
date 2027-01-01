@@ -6,7 +6,7 @@ import shared from '@site/src/components/NodeSupport/styles.module.css';
 import table from './table.json';
 import styles from './styles.module.css';
 
-const LABELS = {full: 'full', partial: 'partial', different: 'different', none: 'unsupported'};
+const LABELS = {full: 'full', partial: 'limited', different: 'different', none: 'unsupported'};
 
 const INDEX = new Map();
 for (const part of ['functions', 'options', 'paths', 'headers']) {
