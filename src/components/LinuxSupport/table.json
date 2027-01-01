@@ -29,6 +29,7 @@
  "uses": {
   "clone": 8,
   "mprotect": 64,
+  "name_to_handle_at": 9,
   "ptrace": 17
  },
  "limits": [
@@ -4148,7 +4149,7 @@
       "A UTF-8 locale",
       "Turning Latin-1 into UTF-8 with `iconv`",
       "`tcgetattr` on a pipe says it is not a terminal",
-      "Local time is UTC: the computer's time zone is not known"
+      "Local time is that of the computer's time zone"
      ],
      "note": ""
     }
