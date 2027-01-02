@@ -40,6 +40,7 @@ const moduleName = (name) => name.replace(/^electron\./, '').replace(/^webview\b
 
 // More names than this are folded.
 const MANY = 40;
+const functionCount = (functions) => functions.reduce((n, [, list]) => n + list.length, 0);
 
 function Functions({functions, part, open}) {
   const names = functions.map(([modules, list]) => (
@@ -51,7 +52,7 @@ function Functions({functions, part, open}) {
       ))}
     </span>
   ));
-  const count = functions.reduce((n, [, list]) => n + list.length, 0);
+  const count = functionCount(functions);
   if (count <= MANY) return names;
   return (
     <details className={styles.many} open={open || undefined}>
@@ -64,18 +65,25 @@ function Functions({functions, part, open}) {
 function Entry({entry: [id, functions, text, limit, fix, instead, example, packages = []], part, hidden, wanted}) {
   // While searching, a long list of packages shows those that were asked for.
   const asked = packages.filter(([names, other]) => wanted.some((word) => plain([...names, other]).includes(word)));
+  const many = functionCount(functions) > MANY;
+  const names = <Functions functions={functions} part={part} open={wanted.length > 0} />;
+  const anchor = (
+    <a className={styles.anchor} href={`#${id}`} aria-label={`Address of this limit: ${text[0] ?? functions[0][1][0]}`}>
+      #
+    </a>
+  );
   return (
     <li id={id} className={styles.entry} hidden={hidden}>
       <div className={styles.what}>
-        <Functions functions={functions} part={part} open={wanted.length > 0} />
-        {text.length > 0 && (
+        {!many && names}
+        {text.length > 0 ? (
           <span>
-            <Rich text={text.join(', ')} />
+            <Rich text={text.join(', ')} /> {anchor}
           </span>
+        ) : (
+          anchor
         )}
-        <a className={styles.anchor} href={`#${id}`} aria-label={`Address of this limit: ${text[0] ?? functions[0][1][0]}`}>
-          #
-        </a>
+        {many && names}
       </div>
       <p className={styles.limit}>
         <Rich text={limit} /> <Fix fix={fix} />
@@ -91,7 +99,11 @@ function Entry({entry: [id, functions, text, limit, fix, instead, example, packa
         </p>
       )}
       {packages.length > 0 && (
-        <dl className={styles.packages} aria-label="Packages, and what to use instead">
+        <dl className={styles.packages}>
+          <div className={styles.head}>
+            <dt>Package</dt>
+            <dd>Instead</dd>
+          </div>
           {(asked.length > 0 ? asked : packages).map(([names, other]) => (
             <div key={names[0]}>
               <dt>

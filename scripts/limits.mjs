@@ -149,7 +149,7 @@ function recordItems(records) {
 function rulesOf(same) {
   const rules = new Map();
   same.forEach((rule, i) => {
-    checkRecord(rule, ['group', 'limit', 'fix', 'from', 'sub', 'instead', 'example'], `same.json, rule ${i + 1}`);
+    checkRecord(rule, ['group', 'limit', 'fix', 'from', 'sub', 'what', 'instead', 'example'], `same.json, rule ${i + 1}`);
     for (const said of new Set([rule.limit, ...(rule.from ?? [])].map(words))) {
       const key = `${rule.group} ${said}`;
       rules.set(key, [...(rules.get(key) ?? []), rule]);
@@ -173,7 +173,7 @@ export function entries(items, same = [], unused = []) {
     const key = JSON.stringify([item.group, fix, words(limit)]);
     let entry = merged.get(key);
     if (!entry) {
-      entry = { group: item.group, sub, limit, fix, functions: [], text: [], instead: '', example: '', packages: [] };
+      entry = { group: item.group, sub, limit, fix, what: rule?.what, functions: [], text: [], instead: '', example: '', packages: [] };
       merged.set(key, entry);
     }
     // No name is ever dropped: what two things lose alike is one entry that names both.
@@ -185,7 +185,7 @@ export function entries(items, same = [], unused = []) {
       if (!list) entry.functions.push((list = [module, []]));
       for (const name of item.code) if (!list[1].includes(name)) list[1].push(name);
     }
-    for (const name of item.text ?? []) if (!entry.text.includes(name)) entry.text.push(name);
+    for (const name of [...(rule?.what ? [rule.what] : []), ...(item.text ?? [])]) if (!entry.text.includes(name)) entry.text.push(name);
     for (const field of ['instead', 'example']) entry[field] ||= rule?.[field] ?? item[field] ?? '';
     entry.packages.push(...(item.packages ?? []));
   };
@@ -206,7 +206,7 @@ export function entries(items, same = [], unused = []) {
 
   const ids = new Set();
   return [...merged.values()].map((entry) => {
-    const first = entry.functions[0]?.[1][0] ?? entry.text[0];
+    const first = entry.what ?? entry.functions[0]?.[1][0] ?? entry.text[0];
     // The address follows from what the entry says, so it stays when other entries come and go.
     const hash = createHash('sha256').update(JSON.stringify([entry.group, entry.sub, entry.limit])).digest('hex').slice(0, 6);
     let id = `${entry.group}-${slug(first)}-${hash}`;

@@ -87,6 +87,13 @@ test('same.json: a limit that says two things is two entries, and each names its
   assert.deepEqual(all.map((e) => [e.limit, e.functions[0][1]]), [['No x.', ['a']], ['No y.', ['a', 'b']]]);
 });
 
+test('same.json: a rule that takes many modules has a title of its own, above the parts', () => {
+  const same = [{ group: 'node', limit: 'No x.', fix: 'can', sub: '', what: 'All of x' }];
+  const { all } = build(tables([row('partial', ['a'], 'No x.', 'can')], { same }));
+  assert.deepEqual([all[0].part, all[0].text, all[0].functions], ['', ['All of x'], [[['fs'], ['a']]]]);
+  assert.match(all[0].id, /^node-all-of-x-/);
+});
+
 test('same.json: a wording no table has any more is told, and a rule takes its own group only', () => {
   const same = [{ group: 'linux', limit: 'No z.', fix: 'can', from: ['No x.'] }];
   const { all, unused } = build(tables([row('partial', ['a'], 'No x.', 'can')], { same }));
