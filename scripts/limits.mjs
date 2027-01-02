@@ -173,9 +173,12 @@ export function entries(items, same = [], unused = []) {
     const key = JSON.stringify([item.group, fix, words(limit)]);
     let entry = merged.get(key);
     if (!entry) {
-      entry = { group: item.group, sub, limit, fix, what: rule?.what, functions: [], text: [], instead: '', example: '', packages: [] };
+      entry = { group: item.group, sub, limit, fix, address: undefined, functions: [], text: [], instead: '', example: '', packages: [] };
       merged.set(key, entry);
     }
+    // The address is that of the first row with the very words of the entry, or else of the first row.
+    const exact = item.limit === limit;
+    if (!entry.address || (exact && !entry.address.exact)) entry.address = { exact, sub, name: rule?.what ?? item.code?.[0] ?? item.text[0] };
     // No name is ever dropped: what two things lose alike is one entry that names both.
     if (item.code) {
       const perModule = item.group === 'node' || item.group === 'electron';
@@ -206,10 +209,10 @@ export function entries(items, same = [], unused = []) {
 
   const ids = new Set();
   return [...merged.values()].map((entry) => {
-    const first = entry.what ?? entry.functions[0]?.[1][0] ?? entry.text[0];
     // The address follows from what the entry says, so it stays when other entries come and go.
-    const hash = createHash('sha256').update(JSON.stringify([entry.group, entry.sub, entry.limit])).digest('hex').slice(0, 6);
-    let id = `${entry.group}-${slug(first)}-${hash}`;
+    const { sub, name } = entry.address;
+    const hash = createHash('sha256').update(JSON.stringify([entry.group, sub, entry.limit])).digest('hex').slice(0, 6);
+    let id = `${entry.group}-${slug(name)}-${hash}`;
     while (ids.has(id)) id += 'x';
     ids.add(id);
     // Modules that lose the same functions are named together.

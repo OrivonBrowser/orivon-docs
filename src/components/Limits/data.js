@@ -232,7 +232,7 @@ export const GROUPS = [
       ["node-rename-cd5638",[[["fs","fs/promises"],["rename"]]],[],"On Windows, renaming a file fails while another Worker or program holds it open, as do renameSync and a rename over an openSync descriptor.","unknown"],
       ["node-accesssync-e6570a",[[["fs"],["accessSync","existsSync","mkdirSync","mkdtempSync","readlinkSync","realpathSync","renameSync","rmdirSync","unlinkSync","rmSync","writeFileSync","readdirSync","opendirSync","globSync","cpSync"]]],[],"After 200 calls at once, and then 100 a second, the page freezes until the rest are done.","core"],
       ["node-accesssync-012f41",[[["fs"],["accessSync","existsSync","mkdirSync","mkdtempSync","readlinkSync","realpathSync","renameSync","rmdirSync","unlinkSync","rmSync","copyFileSync","readFileSync","globSync","cpSync"]]],[],"A file or folder the person picked fails with ENOSYS.","core"],
-      ["node-accesssync-f7d576",[[["fs"],["accessSync","existsSync","mkdirSync","mkdtempSync","readlinkSync","realpathSync","renameSync","rmdirSync","unlinkSync","writeFileSync","appendFileSync","openSync","readSync","writeSync","writevSync","fstatSync","fchmodSync","closeSync","readdirSync","opendirSync","statSync","lstatSync","futimesSync","truncateSync","ftruncateSync","fsyncSync","fdatasyncSync","mkdtempDisposableSync","globSync","readvSync"]]],[],"A Worker can use it only on a crossOriginIsolated site.","browser"],
+      ["node-closesync-f7d576",[[["fs"],["accessSync","existsSync","mkdirSync","mkdtempSync","readlinkSync","realpathSync","renameSync","rmdirSync","unlinkSync","writeFileSync","appendFileSync","openSync","readSync","writeSync","writevSync","fstatSync","fchmodSync","closeSync","readdirSync","opendirSync","statSync","lstatSync","futimesSync","truncateSync","ftruncateSync","fsyncSync","fdatasyncSync","mkdtempDisposableSync","globSync","readvSync"]]],[],"A Worker can use it only on a crossOriginIsolated site.","browser"],
       ["node-appendfile-734f88",[[["fs"],["appendFile","mkdir","open","writeFileSync","appendFileSync","openSync","readSync","writeSync","writevSync","fstatSync","fchmodSync","writeFile","createReadStream","createWriteStream","ReadStream","WriteStream","FileReadStream","FileWriteStream"]],[["fs/promises"],["appendFile","mkdir","writeFile"]]],[],"The mode given for a new file or folder is not enforced.","can"],
       ["node-cp-1ef876",[[["fs"],["cp","cpSync"]],[["fs/promises"],["cp"]]],[],"Permission bits are not copied, and preserved times can show only to this site's own stat.","can"],
       ["node-open-91f223",[[["fs"],["open"]]],[],"O_DIRECT is ignored, and reading input synchronously waits only in a Worker of a crossOriginIsolated site.","can"],
@@ -285,7 +285,7 @@ export const GROUPS = [
     ["http, _http_agent, _http_client, _http_server, _http_common", [
       ["node-request-e88be1",[[["http"],["request","get","Agent","ClientRequest","globalAgent"]],[["_http_agent"],["Agent","globalAgent"]],[["_http_client"],["ClientRequest"]]],[],"Sockets have no parser or native handle, and socketPath reaches only a server of this app.","rule"],
       ["node-createserver-04e1d6",[[["http"],["createServer","Server"]]],[],"A site with a content security policy must allow wasm-unsafe-eval.","can"],
-      ["node-createserver-cb9f29",[[["http"],["createServer","Server"]],[["_http_server"],["Server"]]],[],"After close() the port stays open until requests end, and a connection made meanwhile is accepted and dropped.","can"],
+      ["node-server-2a3b32",[[["http"],["createServer","Server"]],[["_http_server"],["Server"]]],[],"After close() the port stays open until requests end, and a connection made meanwhile is accepted and dropped.","can"],
       ["node-connectionlistener-111004",[[["http","_http_server"],["_connectionListener"]]],[],"socket.parser is not set, and some options are ignored on an emitter that is not an http.Server.","can"],
       ["node-websocket-735ec0",[[["http"],["WebSocket"]]],[],"No compression extension, the dispatcher option is ignored, messages over 128 MiB fail, and connecting has no timeout.","can"],
       ["node-setmaxidlehttpparsers-e74f0e",[[["http"],["setMaxIdleHTTPParsers"]]],[],"It does nothing: there is no parser pool.","unknown"],
@@ -307,7 +307,7 @@ export const GROUPS = [
       ["node-hmac-ab769c",[[["crypto"],["Hmac","createHmac","pbkdf2","pbkdf2Sync","Cipheriv","Decipheriv","createCipheriv","createDecipheriv","Sign","Verify","createSign","createVerify","DiffieHellman","DiffieHellmanGroup","createDiffieHellman","createDiffieHellmanGroup","getDiffieHellman","createECDH","publicEncrypt","publicDecrypt","privateEncrypt","privateDecrypt","timingSafeEqual","generateKey","generateKeySync","generateKeyPair","generateKeyPairSync","KeyObject","createSecretKey","createPublicKey","createPrivateKey","scrypt","scryptSync","argon2","argon2Sync","hkdfSync","hkdf","generatePrime","generatePrimeSync","checkPrime","checkPrimeSync","sign","verify","diffieHellman","Certificate","encapsulate","decapsulate","X509Certificate","ECDH"]]],[],"Constant time is not guaranteed with a secret key.","can"],
       ["node-pbkdf2-e057ed",[[["crypto"],["pbkdf2","pbkdf2Sync","scrypt","scryptSync","argon2","argon2Sync"]]],[],"A very large key or memory cost fails, such as a key of 512 MiB.","can"],
       ["node-sign-94697f",[[["crypto"],["Sign","Verify","createSign","createVerify","sign","verify","diffieHellman"]]],[],"X9.31 padding, the SHAKE, MD4, MDC2 and Whirlpool digests and a key of the page's crypto.subtle are refused.","can"],
-      ["node-diffiehellman-a90494",[[["crypto"],["DiffieHellman","DiffieHellmanGroup","createDiffieHellman","createDiffieHellmanGroup","getDiffieHellman","createECDH","ECDH","getCurves"]]],[],"Only 6 of Node's 82 elliptic curves exist.","can"],
+      ["node-getcurves-a90494",[[["crypto"],["DiffieHellman","DiffieHellmanGroup","createDiffieHellman","createDiffieHellmanGroup","getDiffieHellman","createECDH","ECDH","getCurves"]]],[],"Only 6 of Node's 82 elliptic curves exist.","can"],
       ["node-diffiehellman-84cfb9",[[["crypto"],["DiffieHellman","DiffieHellmanGroup","createDiffieHellman","createDiffieHellmanGroup","getDiffieHellman","createECDH","generatePrime","generatePrimeSync","checkPrime","checkPrimeSync"]]],[],"Making or testing a large prime is several times slower than in Node, and holds the page's thread.","can"],
       ["node-constants-8217ca",[[["crypto"],["constants"]]],[],"Assigning defaultCipherList changes no connection.","can"],
       ["node-subtle-e19863",[[["crypto"],["subtle","webcrypto"]]],[],"Keys computed in JavaScript cannot be cloned or stored, some RSA keys Node accepts are refused, and those algorithms are not constant-time.","unknown"],
@@ -473,7 +473,7 @@ export const GROUPS = [
       ["node-readstream-3cfbc9",[[["tty"],["ReadStream","WriteStream"]]],[],"Neither can be made: every constructor throws, as there is no terminal.","browser"],
     ]],
     ["repl", [
-      ["node-start-5fae8f",[[["repl"],["start","REPLServer","writer"]]],[],"A Promise or Proxy prints without its contents.","browser"],
+      ["node-writer-5fae8f",[[["repl"],["start","REPLServer","writer"]]],[],"A Promise or Proxy prints without its contents.","browser"],
       ["node-start-6fe92f",[[["repl"],["start","REPLServer"]]],[],"Input preview and breakEvalOnSigint do nothing.","browser"],
     ]],
   ]],
@@ -503,7 +503,7 @@ export const GROUPS = [
       ["electron-register-eb1078",[[["electron.globalShortcut"],["register","isRegistered","registerAll","unregister","unregisterAll","setSuspended","isSuspended"]]],[],"No system-wide shortcut can be registered: a key is heard only while the page has the focus.","core"],
     ]],
     ["electron.net", [
-      ["electron-clientrequest-chunkedencoding-17fd44",[[["electron.net"],["ClientRequest.chunkedEncoding","request"]]],[],"The request body is read whole before it leaves, so it cannot be streamed, and the browser's own headers such as `Accept-Language` are not added.","can"],
+      ["electron-request-17fd44",[[["electron.net"],["ClientRequest.chunkedEncoding","request"]]],[],"The request body is read whole before it leaves, so it cannot be streamed, and the browser's own headers such as `Accept-Language` are not added.","can"],
       ["electron-fetch-5a7d99",[[["electron.net","electron.session"],["fetch"]]],[],"The request body is read whole before it leaves, `cache`, `integrity` and `keepalive` are ignored, and a redirect to another origin drops `Authorization`.","can"],
       ["electron-resolvehost-4b15cd",[[["electron.net","electron.session"],["resolveHost"]]],[],"Only `A` and `AAAA` queries work, and the cache and source options are ignored.","core"],
     ]],
@@ -760,13 +760,13 @@ export const GROUPS = [
       ["linux-the-computer-s-own-libraries-8f7be1",[],["The computer's own libraries"],"The computer's native libraries cannot be loaded.","rule","","a jar's library for Linux, Windows or macOS: it is built again from its source."],
     ]],
     ["32-bit memory", [
-      ["linux-malloc-eade5e",[[[],["malloc","calloc","realloc","reallocarray","aligned_alloc","posix_memalign"]]],["4 GiB of memory at most"],"A program has less than 4 GiB of memory, 3 GiB where it can fork or load libraries.","unknown","","the heap of Java ends at 1,900 MB."],
-      ["linux-malloc-a1310d",[[[],["malloc","calloc","realloc","reallocarray","aligned_alloc","posix_memalign"]]],["Just under 2 GiB in one block","Using 3 GB of memory"],"One block holds just under 2 GiB.","unknown"],
+      ["linux-4-gib-of-memory-at-most-eade5e",[[[],["malloc","calloc","realloc","reallocarray","aligned_alloc","posix_memalign"]]],["4 GiB of memory at most"],"A program has less than 4 GiB of memory, 3 GiB where it can fork or load libraries.","unknown","","the heap of Java ends at 1,900 MB."],
+      ["linux-just-under-2-gib-in-one-block-a1310d",[[[],["malloc","calloc","realloc","reallocarray","aligned_alloc","posix_memalign"]]],["Just under 2 GiB in one block","Using 3 GB of memory"],"One block holds just under 2 GiB.","unknown"],
       ["linux-long-and-pointers-take-4-bytes-0d7360",[],["`long` and pointers take 4 bytes"],"`long` and pointers are 4 bytes: code that assumes 8 breaks without a message.","browser","","`java.lang.foreign` and JNA see pointers of 32 bits, and `sodium-native` encrypts at most 4 GB less 17 bytes in one call."],
     ]],
     ["Crashes", [
       ["linux-reading-a-null-pointer-gives-a-value-ins-270c0d",[],["Reading a null pointer gives a value instead of a crash"],"A null pointer is read without a crash.","browser","`ORIVON_NULL_CHECKS=1` turns reads below address 1024 into SIGSEGV."],
-      ["linux-sigaction-c2c186",[[[],["sigaction"]]],["A handler for a bad memory access","A handler for `SIGSEGV` on a bad pointer"],"A bad pointer usually does not fault, and a handler that does run cannot go on.","browser"],
+      ["linux-a-handler-for-a-bad-memory-access-c2c186",[[[],["sigaction"]]],["A handler for a bad memory access","A handler for `SIGSEGV` on a bad pointer"],"A bad pointer usually does not fault, and a handler that does run cannot go on.","browser"],
     ]],
     ["Linux without the C library", [
       ["linux-syscall-af67ae",[[[],["syscall()","syscall"]]],[],"A system call the C library and the host do not have fails as on a kernel without it.","unknown"],
@@ -784,9 +784,9 @@ export const GROUPS = [
       ["linux-usb-6c3bb5",[],["USB","Serial ports"],"A program finds no device of the computer, such as a USB device, a serial port or a camera. Gamepads are there.","can","","the capture devices of FFmpeg."],
     ]],
     ["Speed and numbers", [
-      ["linux-proc-spawn-7fe491",[[[],["proc_spawn","proc_spawn2","proc_spawn3"]]],["64 programs at once"],"Past 64 programs (more if the manifest asks), or when the tab has no memory for another, a start fails.","rule"],
-      ["linux-thread-spawn-92623f",[[[],["thread-spawn","thread_spawn_v2"]]],["512 threads at once"],"Past 512 threads (more if the manifest asks), or when the tab has no room, a thread is refused.","rule","","a tab on a computer of 16 GB holds some 350, and some 200 of Java, whose threads take more room."],
-      ["linux-pthread-attr-setstacksize-6aed7a",[[[],["pthread_attr_setstacksize"]]],["About 8,000 calls deep in one thread","A thread with a stack of 64 MB"],"Recursion deeper than about 8,000 calls in one thread ends with SIGSEGV.","browser"],
+      ["linux-64-programs-at-once-7fe491",[[[],["proc_spawn","proc_spawn2","proc_spawn3"]]],["64 programs at once"],"Past 64 programs (more if the manifest asks), or when the tab has no memory for another, a start fails.","rule"],
+      ["linux-512-threads-at-once-92623f",[[[],["thread-spawn","thread_spawn_v2"]]],["512 threads at once"],"Past 512 threads (more if the manifest asks), or when the tab has no room, a thread is refused.","rule","","a tab on a computer of 16 GB holds some 350, and some 200 of Java, whose threads take more room."],
+      ["linux-about-8-000-calls-deep-in-one-thread-6aed7a",[[[],["pthread_attr_setstacksize"]]],["About 8,000 calls deep in one thread","A thread with a stack of 64 MB"],"Recursion deeper than about 8,000 calls in one thread ends with SIGSEGV.","browser"],
       ["linux-6-gib-for-a-tab-s-programs-together-96ca10",[],["6 GiB for a tab's programs together"],"All programs of a tab share about 6 GiB (more on a computer with more memory); past it a start, a thread or memory fails.","rule"],
     ]],
     ["Functions: Files and folders", [
@@ -806,7 +806,7 @@ export const GROUPS = [
     ["Functions: Memory", [
       ["linux-remap-file-pages-265a3b",[[[],["remap_file_pages","mmap","shmat"]]],["Two views of one shared file see each other's changes"],"One part of a file, or of shared memory, has one address in a program: a second mapping of it, as a mirrored ring buffer needs, is refused.","browser"],
       ["linux-remap-file-pages-f6cf08",[[[],["remap_file_pages"]]],[],"remap_file_pages is refused in a program that shares memory between processes.","browser"],
-      ["linux-mmap-371ad9",[[[],["mmap","mprotect","shmat","PROT_EXEC","PROT_NONE"]]],[],"Memory cannot be made read-only, unreadable or executable.","browser","","`mprotect-native`, the `sodium_mprotect` calls of `sodium-native` and the guarded memory of `secure-prompt-native` protect nothing."],
+      ["linux-mprotect-371ad9",[[[],["mmap","mprotect","shmat","PROT_EXEC","PROT_NONE"]]],[],"Memory cannot be made read-only, unreadable or executable.","browser","","`mprotect-native`, the `sodium_mprotect` calls of `sodium-native` and the guarded memory of `secure-prompt-native` protect nothing."],
       ["linux-madvise-dd57c2",[[[],["madvise"]]],[],"MADV_DONTNEED on a private file mapping keeps the changes where Linux drops them.","can"],
       ["linux-mlock-6688d5",[[[],["mlock","munlock","mlockall","munlockall","mlock2"]]],[],"Memory is not locked: the computer can still write it to swap.","browser","","`sodium_mlock` of `sodium-native` answers yes and does nothing."],
       ["linux-membarrier-0fca42",[[[],["membarrier"]]],[],"membarrier offers no command, so a program cannot use it in place of memory fences.","browser"],
@@ -819,7 +819,7 @@ export const GROUPS = [
       ["linux-pipe2-a5c43e",[[[],["pipe2"]]],[],"Packet mode (O_DIRECT) is refused with EINVAL.","can"],
       ["linux-setrlimit-05a316",[[[],["setrlimit","prlimit"]]],["Setting a limit with `setrlimit`"],"RLIMIT_AS and RLIMIT_DATA are kept and not enforced.","can"],
       ["linux-getrusage-67eb18",[[[],["getrusage"]]],[],"Only processor time and memory are counted: page faults and context switches read 0.","browser"],
-      ["linux-posix-spawnattr-getschedparam-e08cb1",[[[],["posix_spawnattr_getschedparam","posix_spawnattr_setschedparam","posix_spawnattr_getschedpolicy","posix_spawnattr_setschedpolicy","setpriority","nice"]]],[],"Priority is kept and read back, and nothing is scheduled by it.","browser"],
+      ["linux-setpriority-948664",[[[],["posix_spawnattr_getschedparam","posix_spawnattr_setschedparam","posix_spawnattr_getschedpolicy","posix_spawnattr_setschedpolicy","setpriority","nice"]]],[],"Priority is kept and read back, and nothing is scheduled by it.","browser"],
     ]],
     ["Functions: Scheduling and priority", [
       ["linux-sched-getcpu-e00c82",[[[],["sched_getcpu"]]],[],"The processor a thread runs on is not known: the answer is made up.","browser"],

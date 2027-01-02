@@ -78,6 +78,15 @@ test('same.json: two wordings of one limit are one entry, with its words and lab
   assert.deepEqual(unused, []);
 });
 
+test('same.json: an entry that takes the words of one row keeps the address that row had', () => {
+  const rows = [row('partial', ['a'], 'No x, and no y.', 'can'), row('partial', ['b'], 'No y.', 'can')];
+  const before = build(tables(rows)).all.find((e) => e.limit === 'No y.');
+  const same = [{ group: 'node', limit: 'No y.', fix: 'can', from: ['No x, and no y.'] }];
+  const [after] = build(tables(rows, { same })).all;
+  assert.deepEqual(after.functions[0][1], ['a', 'b']);
+  assert.equal(after.id, before.id);
+});
+
 test('same.json: a limit that says two things is two entries, and each names its functions', () => {
   const same = [
     { group: 'node', limit: 'No x.', fix: 'can', from: ['No x, and no y.'] },
