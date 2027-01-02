@@ -106,28 +106,30 @@ Each of these is a default
 
 ```text
 Node and Electron support
-  ◐ partial    child_process.spawn                        src/main/externalPlayer.js:193   runs node, WebAssembly and a shell, not installed programs
-  ◐ partial    electron.BrowserWindow                     src/main/index.js:1011           the tab, then windows painted in it or of the system
-  ◐ partial    electron.contextBridge.exposeInMainWorld   src/preload/main.js:3            no context isolation: the page gets live objects
-  ◐ partial    electron.protocol.handle                   src/main/index.js:673            a page of the app's scheme has the site's origin
-  ◐ partial    electron.Tray                              src/main/index.js:1091           does nothing: a tab has no tray icon
-  ! security   electron.session.setProxy                  src/main/index.js:553            the shim's requests go through it; the browser's own do not
+  Limitations:
+  ! security   electron.session.setProxy                  src/main/index.js:553            The browser's own requests (the page's files, images, navigations, workers, WebRTC) do not use the proxy, and some kinds of request are refused behind it. (needs a change in Orivon)
+  ◐ partial    child_process.spawn                        src/main/externalPlayer.js:193   Only node, the built-in shell and WebAssembly programs of the site run: no program installed on the computer. (Orivon refuses it on purpose)
+  ◐ partial    electron.BrowserWindow                     src/main/index.js:1011           The first window is the tab: its size, frame and most other options are ignored, and a window cannot leave the tab except as a browser window the person allows. (needs a change in Orivon)
+  ◐ partial    electron.contextBridge.exposeInMainWorld   src/preload/main.js:3            There is no context isolation: the page's own code receives the live objects and can change them. (needs a change in Orivon)
+  ◐ partial    electron.protocol.handle                   src/main/index.js:673            Schemes are not separate origins, media plays only after the whole answer has come, and some loads (views of other sites, SharedWorker, some scripts) never reach the handler. (needs a change in Orivon)
+  ◐ partial    electron.Tray                              src/main/index.js:1091           There is no tray icon: nothing is shown. (needs a change in Orivon)
 ```
 
-None of these lines stops FreeTube from starting  
-Each one says what will be missing in Orivon:
+None of these lines stops FreeTube from starting: the report ends with `0 functions stop the app, 6 limited`  
+Each line says what is lost and, in brackets, whether that can be lifted
 
 | Level | What it means for the port |
 |---|---|
-| Different, partial or security | The call runs. Its note says what changes: FreeTube's proxy setting covers the requests the app's code sends, not the images, scripts and pages the browser loads itself |
+| Partial or security | The call runs. Its note says what is lost: FreeTube's proxy setting covers the requests the app's code sends, not the images, scripts and pages the browser loads itself |
+| Different | The call does the whole job another way. Nothing is lost, so it is counted and not listed |
 | Unsupported | The call fails, and only when it runs. A Node module Orivon has none of, such as `quic`, fails the build where your own code imports it |
 | Unknown | The table has no row for it, so the report cannot say what the call does. Check it by hand |
 
 A call that fails when the app starts is the one to act on: if it throws, or rejects where the app awaits it, before the first window opens, the app stops there and the page shows the error  
 A call the app catches, or a rejection nobody awaits, does not stop it, and only the console says so
 
-The app's own code is listed in full, and so is every function that does not work at all, wherever it is  
-For the rest of each package the report prints one line, such as `ws: 4 functions work slightly differently`, and `--full` prints every line
+What stops the app comes first, wherever it is, then each limitation of the app's own code once, then one line for each package, such as `ws: 4 functions limited`. A long list is cut short and says how much it left out  
+The app's own code is listed in full with `--full`, which prints a line for every use, in the app and in its packages
 
 ### Change what the app does in Orivon
 
@@ -267,7 +269,7 @@ This works from orivon-shim 0.17.0, which orivon-sdk 0.10.2 installs
 
 A tab cannot do everything a desktop program does:
 
-- **Native addons / programs without a WebAssembly build.** A Linux program whose source you have can be [built into a Web3site](./linux-programs).
+- **Native addons / programs without a WebAssembly build.** A Linux program whose source you have can be [built into a Web3site](./linux-programs). A package built with napi-rs is not one of these where its `-wasm32-wasi` package is installed, at the same version, and `orivon.json` says `"crossOriginIsolated": true`.
 - **A window outside the tab that no click or key press made.** It is painted in the tab.
 - **Running while Orivon is closed**, or starting at login.
 - **A server on a port below 1024.**
@@ -287,7 +289,28 @@ orivon-sdk finds the plugin and the plugin finds the workers, so there is nothin
 
 An app with no worker, which runs HyperDHT, Hyperswarm, Hypercore or Corestore in its main process or its page, needs the same two packages and nothing else: they run in the page, and the build adds the network and file permissions they need. A store that reads or adds many blocks one at a time is much faster in a worker.
 
+Pictures, sound and video through `bare-media` and the other media add-ons need nothing installed or written. The first build that loads one fetches a program with them, 9 or 19 MB, from the release page of orivon-bare-wasm, checks it and keeps it for later builds. The visitor gets it as a file of the site.
+
 [Limitations](./limitations) lists what a Bare worker and these packages cannot do in a tab.
+
+## Programs of Bare that run in a terminal
+
+A command, a full-screen program or a service that runs under [Bare](https://github.com/holepunchto/bare) in a terminal can be a Web3site too, with no change of its code. The project is one whose `package.json` has `bare` run one file, in `start` or in `bin`, and that has no pages of its own:
+
+```bash
+npm install -D orivon-sdk orivon-bare-wasm
+npx orivon-sdk init
+npx orivon-sdk start
+npx orivon-sdk build
+```
+
+The page is a terminal with the program in it. A command has a line for its arguments above the terminal, a full-screen program takes the whole tab, and a service runs in one tab of the site at a time. Its files are the site's own: it reads none of the person's.
+
+A link can carry arguments, as `?args=` in the address. **A link never runs a command by itself**: the line is shown and waits for Enter.
+
+**A service ends with its tab.** It runs on in a hidden tab, and stops when the tab closes, with no signal. To stay reachable, keep the tab open, or run the program natively on a computer that is on.
+
+[A Bare program with no window](https://github.com/OrivonBrowser/orivon-sdk/blob/main/docs/site-bare.md) says what `init` writes, what the terminal does with keys, and what such a site does not do.
 
 ## Someone else's app
 
