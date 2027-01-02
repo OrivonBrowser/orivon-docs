@@ -1,0 +1,102 @@
+---
+title: Node.js projects
+sidebar_label: Node.js
+description: A Web3site can ship a Node.js project nobody changed, node_modules included, and run it in the visitor's tab with real sockets and files. Node.js 27 compiled to WebAssembly.
+---
+
+A Web3site can ship an ordinary Node.js project, `node_modules` included and nothing changed, and run it in the visitor's tab  
+It is Node.js 27 with the real V8 inside, built as one WebAssembly program, with the sockets and files the visitor allows the site. The source is [orivon-node-wasm](https://github.com/OrivonBrowser/orivon-node-wasm)
+
+:::warning[Young, and an alpha of Node.js]
+
+The Node.js in it is 27.0.0-alpha.0.5.0, which calls itself v27.0.0. It starts slowly and it is large: read [how long a visitor waits](#how-long-a-visitor-waits) first.
+
+:::
+
+## Do it
+
+In your project's folder, with its packages installed:
+
+```bash
+npm install orivon-node-wasm orivon-sdk
+npx orivon-sdk build       # dist-orivon/ is the site
+npx orivon-sdk preview     # serves it on this computer: open the address in Orivon
+```
+
+To start from nothing, `npx orivon-sdk init my-app --template node` writes a small server with its page.
+
+The site starts what `npm start` starts, else the `main` file, else `server.js` or `index.js`, else `npm run dev`. The [plugin's page](https://github.com/OrivonBrowser/orivon-node-wasm/blob/main/plugin/README.md) says how to start something else, and which options name the ports and servers the program uses.
+
+:::caution[Every visitor can read what you ship]
+
+The folder ships as it is. Files with keys and `.env` files stay out, but the build does not know every secret, such as a password in a settings file or a token in your code. Look at what `build` lists.
+
+:::
+
+## What it needs
+
+| What | Version |
+|---|---|
+| `orivon-sdk`, which builds the site | 0.11.0 or later |
+| `orivon-shim`, the host that runs the program. It comes with the SDK | 0.16.3 or later |
+| [Orivon](https://github.com/OrivonBrowser/orivon-mvp/releases), for whoever opens the site | 0.2.2 or later |
+| Node.js on your computer, for the build | 22.18 or later |
+
+## What works
+
+A project on Express, Fastify, NestJS, Next.js or Vite starts as it is. `http`, `net`, `fs`, `child_process`, `worker_threads`, `vm` and `node:sqlite` are Node's own code, and npm and npx are in it. `process.platform` is `linux` and `process.arch` is `wasm32`.
+
+Of the tests of Node's own suite that pass on Linux, 7,546 of 7,581 pass in Orivon's engine. The JavaScript language tests, test262, all answer as on Linux.
+
+It was tried in depth on Linux on x64. In a tab of Orivon two small servers, one of them Express with a child process, answer on Windows on x64 and on a Mac with an Apple chip too. Phones and Intel Macs have not been tried.
+
+## What does not work
+
+| What | What to know |
+|---|---|
+| Programs that are machine code: TypeScript 7's compiler, Turbopack, `oxlint`, a database server | Use TypeScript 5 or 6 and `next` with webpack, or reach a server elsewhere over the network |
+| `bash`, `python3` | Not there: `/bin/sh` is `dash` |
+| `yarn` and `pnpm` in a script | `not found`, unless the package is in `node_modules` |
+| Memory | One program has 4 GB at most. All programs of one tab have 8 GB together, on a computer with 16 GB |
+| Programs at once | 64 at most |
+| Files the site shipped in `node_modules` | They can not be changed. Your own project's files can, and `npm install` of a new package works |
+| Network | No address of the computer's network. A server or a port the site was not granted answers `EACCES` |
+
+[What differs from Node.js on Linux](https://github.com/OrivonBrowser/orivon-node-wasm/blob/main/docs/limits.md) has all of it, with what to do instead.
+
+## Native add-ons
+
+A package with a WebAssembly build of its machine code, such as `esbuild`, `rollup` or `sharp`, gets it: the build fetches it.
+
+Any other add-on in C or C++ loads once you compile it for this Node.js, on your computer:
+
+```bash
+npx orivon-node-wasm rebuild
+```
+
+It needs the orivon-wasix compiler kit, Python and `make`. An add-on with assembly of another processor, or one that calls `fork`, does not compile unless the package has a switch to plain C. The [plugin's page](https://github.com/OrivonBrowser/orivon-node-wasm/blob/main/plugin/README.md#native-add-ons) has the steps.
+
+## How long a visitor waits
+
+A visitor downloads about 40 MB before your project's own files, 19.8 MB of them Node.js.
+
+Across 16 real projects, `next build` aside, a first visit takes 3 to 39 s until the first right answer and a later one 2 to 23 s, where Node.js on the same computer takes 0.2 to 5.8 s. A tab holds 0.5 to 3 GB of memory. Measured on Linux on x64.
+
+| Project | First visit | A later visit |
+|---|---|---|
+| Express with 18 usual packages | 5.1 s | 3.4 s |
+| Next.js, `next start` | 9.5 s | 7.7 s |
+| NestJS, `nest start` | 15.1 s | 13.3 s |
+| Ghost | 38.6 s | 23.2 s |
+
+Once it runs, hot JavaScript is 2 to 3 times slower than in Node.js, and compiling much new code 7 to 8 times slower.
+
+## The licence
+
+:::info[AGPL]
+
+The program, `node.wasm`, is under the GNU Affero General Public License, version 3 or later, as a whole. A site that serves it owes its visitors the source. Your own project keeps the licence you give it.
+
+:::
+
+The build puts the offer of the source and the licence papers into your site, in `orivon-plugins/orivon-node-wasm/` (`SOURCE.txt`, `COPYING.AGPL-3.0`, `THIRD-PARTY-NOTICES`), and the page shows the link "Source and licences". Leave all of it in place. A site that ships a `node.wasm` it has changed owes the source of its change.
