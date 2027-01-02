@@ -124,8 +124,8 @@ export function entries(items) {
   const said = new Set();
   for (const item of items) {
     const perModule = item.group === 'node' || item.group === 'electron';
-    // What to do instead is part of a package's entry: two that fail alike may have two ways round.
-    const key = JSON.stringify([item.group, perModule ? item.sub : '', item.fix, words(item.limit), item.group === 'packages' ? (item.instead ?? '') : '']);
+    // What to do instead is part of the entry of a package or an add-on: two that fail alike may have two ways round.
+    const key = JSON.stringify([item.group, perModule ? item.sub : '', item.fix, words(item.limit), item.group === 'packages' || item.group === 'bare' ? (item.instead ?? '') : '']);
     const record = item.sub === '';
     if (record && !merged.has(key) && said.has(words(item.limit))) continue;
     if (!record) said.add(words(item.limit));

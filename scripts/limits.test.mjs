@@ -75,6 +75,8 @@ test('no name is lost: packages that fail alike are one entry that names each, a
     { area: 'packages', does: 'Depends on one', limit, fix: 'can', measured: 'seen' },
     { area: 'packages', does: 'Depends on @a/two', limit, fix: 'can', measured: 'seen' },
     { area: 'packages', does: 'Depends on three', limit, fix: 'can', measured: 'seen', workaround: 'Use four.' },
+    { area: 'bare', does: 'Opens a database', limit, fix: 'can', measured: 'seen', workaround: 'Use five.' },
+    { area: 'bare', does: 'Opens a picture', limit, fix: 'can', measured: 'seen', workaround: 'Use six.' },
     { area: 'network', does: 'Sends a ping', limit: 'Refused.', fix: 'core', measured: 'seen' },
     { area: 'network', does: 'Opens a raw socket', limit: 'Refused.', fix: 'core', measured: 'seen' },
   ];
@@ -83,4 +85,6 @@ test('no name is lost: packages that fail alike are one entry that names each, a
   const names = all.flatMap((entry) => [...entry.code, ...entry.text]);
   for (const name of ['one', '@a/two', 'three', 'Sends a ping', 'Opens a raw socket']) assert.ok(names.includes(name), name);
   assert.equal(all.filter((entry) => entry.group === 'packages').length, 2);
+  // Each keeps its own way round.
+  assert.deepEqual(all.filter((entry) => entry.group === 'bare').map((entry) => entry.instead), ['Use five.', 'Use six.']);
 });
