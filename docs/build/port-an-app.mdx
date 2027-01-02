@@ -285,6 +285,10 @@ npm install orivon-sdk orivon-bare-wasm
 
 orivon-sdk finds the plugin and the plugin finds the workers, so there is nothing to write for them. [Porting a Pear desktop app](https://github.com/OrivonBrowser/orivon-sdk/blob/main/docs/pear-desktop.md) says what a worker can do.
 
+An app with no worker, which runs HyperDHT, Hyperswarm, Hypercore or Corestore in its main process or its page, needs the same two packages and nothing else: they run in the page, and the build adds the network and file permissions they need. A store that reads or adds many blocks one at a time is much faster in a worker.
+
+[Limitations](./limitations) lists what a Bare worker and these packages cannot do in a tab.
+
 ## Someone else's app
 
 - **Its licence comes with it.** A Web3site built from someone else's app is a copy of that app, under its licence.
