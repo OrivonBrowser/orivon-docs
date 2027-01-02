@@ -289,7 +289,7 @@ orivon-sdk finds the plugin and the plugin finds the workers, so there is nothin
 
 An app with no worker, which runs HyperDHT, Hyperswarm, Hypercore or Corestore in its main process or its page, needs the same two packages and nothing else: they run in the page, and the build adds the network and file permissions they need. A store that reads or adds many blocks one at a time is much faster in a worker.
 
-Pictures, sound and video through `bare-media` and the other media add-ons need nothing installed or written. The first build that loads one fetches a program with them, 9 or 19 MB, from the release page of orivon-bare-wasm, checks it and keeps it for later builds. The visitor gets it as a file of the site.
+Pictures, sound and video through `bare-media` and the other media add-ons work in a Bare worker, with nothing more to install or write. The first build that loads one fetches a program with them, 9 or 19 MB, from the release page of orivon-bare-wasm, checks it and keeps it for later builds. The visitor gets it as a file of the site.
 
 [Limitations](./limitations) lists what a Bare worker and these packages cannot do in a tab.
 
