@@ -153,7 +153,7 @@ What it cannot see, you add in `orivon.json`, as for [any Web3site](./web3sites#
 The hosts a server answers with, such as the images and videos of a feed, are added there too, and may be a sub-domain wildcard: `*.example.com:443`.  
 In Orivon, a listen, a bind or a connect your permissions do not cover fails with Node's `EACCES` error, which names the key to add, and the port or the host it asked for.
 
-A port that lists `files` declares `fs`: its files are written into the Web3site's private folder before the main process runs, so it starts only once the Web3site may keep files. Where no line of the app asks for it, the permissions `start` and `build` print show it at the `electron` block of `orivon.json`. Any other port declares `fs` where its own code uses files.
+A port declares `fs` where its own code uses files, and wherever it lists `files`. [The files packed with it](#files-the-app-reads) are written into the Web3site's private folder before the main process runs, so it starts only once the Web3site may keep files. Where no line of the app asks for `fs`, the permissions `start` and `build` print show it at the `electron` block of `orivon.json`.
 
 An app that finds devices on the local network by multicast or broadcast needs the `net.udp.discovery` permission. Detection does not add it, so you write it in `orivon.json`:
 
@@ -165,17 +165,18 @@ An app that finds devices on the local network by multicast or broadcast needs t
 }
 ```
 
-FreeTube's thumbnails come from `i.ytimg.com` and its channel pictures from `yt3.ggpht.com`, hosts YouTube's answers name, so `build` cannot see them. Its `orivon.json` lists them, and detection adds the three its code writes: `www.youtube.com`, `api.github.com` and `api.invidious.io`:
+FreeTube's thumbnails come from `i.ytimg.com`, its channel pictures from `yt3.ggpht.com` and its videos from names under `googlevideo.com`, hosts YouTube's answers name, so `build` cannot see them. The person may also choose an Invidious server, at any address. Detection finds only the three hosts its code writes, `www.youtube.com`, `api.github.com` and `api.invidious.io`, so its `orivon.json` asks for every host. It also names YouTube's own address, which [its videos need](#freetubes-videos):
 
 ```json title="orivon.json"
 {
   "capabilities": {
-    "net": { "https": { "connect": ["i.ytimg.com:443", "yt3.ggpht.com:443"] } }
+    "net": { "https": { "connect": ["*:*"] } },
+    "web": { "contexts": ["https://www.youtube.com"] }
   }
 }
 ```
 
-An app that lets the person choose the server it loads videos from, so that address is not in the code:
+An app that lets the person choose the server it loads videos from, when that server always answers on port 443, asks for that port alone:
 
 ```json title="orivon.json"
 {
@@ -195,31 +196,71 @@ npx orivon-sdk build
 
 The [five rules](./frameworks#five-rules-for-any-framework) for any framework hold for a port as well.
 
+## Publish it from GitHub
+
+In the app's repository on GitHub, run:
+
+```bash
+npx orivon-sdk release github-ipns
+```
+
+It says what it will do and asks one question, `Put the key online, on GitHub?`, which is No unless you say yes  
+Then it makes the key of your Web3site's address, sends it to the repository as the secret `ORIVON_IPNS_KEY` with GitHub's command line, [`gh`](https://cli.github.com), writes `.github/workflows/orivon.yml`, and writes a first `.orivon-console.zip` to upload at [launch.orivon.eth.limo](https://launch.orivon.eth.limo)  
+Commit `orivon.json` and the workflow, and push: from then on each GitHub release makes its own package
+
+**The key is kept online, by GitHub**  
+Whoever can change the repository can publish your Web3site  
+`npx orivon-sdk release ipns` keeps the key on your own computer instead: you run it for each release, and upload the file it writes
+
+[orivon-publish](https://github.com/OrivonBrowser/orivon-publish) holds the same workflow, to copy into a fork or to propose in a pull request  
+For a pull request, `npx orivon-sdk release github-ipns --pull-request` writes the workflow alone and makes no key
+
 ## Apps with more parts
 
-An app with more parts names them in three more keys of `electron`. FreeTube needs one of them, `files`, for its external player and for the script its PO token runs in a `WebContentsView`:
+An app with more parts names them in three more keys of `electron`. FreeTube needs none of them:
 
 | The app | Add to `electron` | What orivon-sdk does |
 |---|---|---|
 | Opens a hidden window that works beside the main one, as WebTorrent does | `"page": ["static/main.html", "static/webtorrent.html"]` | The first page is the tab. The others are the pages of its later windows, each with its own Node modules and `process`, as each window of Electron has: painted inside the tab, or run unseen where `show` is `false`. What a window and main send each other arrives as Electron's IPC copies it: an instance of a class as a plain object of its own data, a `Buffer` as a `Uint8Array`, and a function or a DOM node throws `An object could not be cloned.` when a window sends it and `Failed to serialize arguments` when main does |
 | Starts a process of its own, as Actual Budget does with `utilityProcess.fork` | `"processes": ["server.ts", "build/loot-core/lib-dist/electron/bundle.desktop.js"]` | Bundles each file as `main` is bundled and runs it as a Worker. A file a process loads by a path its code builds is listed too, as Actual Budget's backend is. A process that opens a SQLite database needs `"crossOriginIsolated": true` at the top of `orivon.json` |
-| Reads files from its own install folder while it runs, as FreeTube does | `"files": ["dist/static/external-player-map.json", "dist/botGuardScript.js"]` | Ships them with the Web3site, where the app looks for them |
+| Reads files of its own folder that `build` does not [pack by itself](#files-the-app-reads), as Actual Budget does | `"files": ["build/loot-core/default-db.sqlite", "build/loot-core/migrations"]` | Ships them with the Web3site, where the app looks for them |
 
 `init` cannot find these, so you add them yourself  
-For `files`, `build` names each file main, the preload or a process reads by a path written in its own code, with the entry to add, as it names FreeTube's two  
 For `processes`, `build` warns at each `utilityProcess.fork` in main, the preload or a process whose file the key does not list, with the line of the fork and the key to add  
-A file a page or a package reads, or one read by a path the code builds, is not named: WebTorrent lists `static` by hand, and Actual Budget `build/loot-core/default-db.sqlite` and `build/loot-core/migrations`  
 A page that calls `require()` itself needs no key: orivon-sdk bundles its scripts  
 The plain copies of main, the preload and the processes are left out of the site unless a page names, imports or writes one  
 A file listed in `files` stays beside its packed copy  
 A page of the folder that `page` does not list is a file of the site and runs without the main process: its scripts carry the Node modules they load  
 A later window that loads one fails to load, with an error that names it
 
-FreeTube searches and shows its thumbnails in Orivon, and its videos do not play  
+### Files the app reads
+
+`build` and `start` pack each file of the project that main, the preload, a process or a page reads by a path written in the app's own code, without `files` naming it  
+They print a hint at the line that reads it, as they do for the two files FreeTube reads, its list of external players and the script that makes its PO token:
+
+```text
+hint src/main/poTokenGenerator.js:141: reads "dist/botGuardScript.js", packed as if electron.files listed it
+```
+
+Anybody can read a Web3site, so a file that may be private is never packed this way: a key, a file with a token written in it, settings or credentials kept to one computer, a database, a log, or a file git ignores that your build did not write  
+`build` warns at the line that reads it and says why: list the file in `files` only if it is meant to be public  
+The app's `package.json` is packed as a copy, without its scripts, its build settings and its passwords
+
+`files` is for the rest:
+
+- **A file `build` holds back**, as the database Actual Budget starts from.
+- **A name the code works out as it runs**, such as a language's file. `build` warns at the line, with the folder to add.
+- **A file a package reads**, or one whose path `build` cannot follow. Nothing is printed for these, so list them by hand.
+
+### FreeTube's videos
+
+FreeTube searches, shows its thumbnails and plays its videos in Orivon  
 Its main process makes YouTube's PO token in a `WebContentsView` whose page, in Electron, has YouTube's address  
-In Orivon that page is [a frame of the tab](./supported-functions#what-holds-for-electron), not a page at YouTube's address  
-YouTube answers without a token, and the video page shows `Could not get integrity token`  
-No permission in `orivon.json` changes it, `*.googlevideo.com:443` and `www.google.com:443` included
+In Orivon that page stands at YouTube's address too, once the person allows the site `https://www.youtube.com`, which `orivon.json` names under [`capabilities.web.contexts`](#permissions)  
+The person reads it as [*Run code as www.youtube.com, in a private, empty session*](../using/permissions)  
+Without it the page is a frame with an origin of its own, YouTube answers without a token, and the video page shows `Could not get integrity token`
+
+This works from orivon-shim 0.17.0, which orivon-sdk 0.10.2 installs
 
 ## What stays behind
 
