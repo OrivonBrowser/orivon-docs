@@ -10,30 +10,70 @@ import styles from './styles.module.css';
 const ALL = GROUPS.flatMap(([, , parts]) => parts.flatMap(([, list]) => list));
 const COUNT = Object.fromEntries(FIXES.map((f) => [f.key, ALL.filter((e) => e[4] === f.key).length]));
 
-// The text an entry is searched in, with the titles it stands under.
+const plain = (words) => words.join(' ').toLowerCase().replace(/`/g, '');
+
+// The text an entry is searched in, with the titles it stands under. A function is found as `name` and as `module.name`.
 const haystack = new Map(
   GROUPS.flatMap(([, title, parts]) =>
     parts.flatMap(([part, list]) =>
-      list.map(([id, code, text, limit, , instead]) => [id, [title, part, ...code, ...text, limit, instead].join(' ').toLowerCase().replace(/`/g, '')]),
+      list.map(([id, functions, text, limit, , instead, example, packages = []]) => [
+        id,
+        plain([
+          title,
+          part,
+          ...functions.flatMap(([modules, names]) => (modules.length ? modules.flatMap((module) => names.map((name) => `${module}.${name}`)) : names)),
+          ...text,
+          limit,
+          instead,
+          example,
+          ...packages.flatMap(([names, other]) => [...names, other]),
+        ]),
+      ]),
     ),
   ),
 );
 
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
-function Entry({entry: [id, code, text, limit, fix, instead], hidden}) {
+// As a module reads in code: `app`, not `electron.app`, and `<webview>` for the tag.
+const moduleName = (name) => name.replace(/^electron\./, '').replace(/^webview\b/, '<webview>');
+
+// More names than this are folded.
+const MANY = 40;
+
+function Functions({functions, part, open}) {
+  const names = functions.map(([modules, list]) => (
+    <span key={modules.join()} className={styles.functions}>
+      {/* The part says the module where it is the whole part. */}
+      {modules.length > 0 && modules.join(', ') !== part && <span className={styles.module}>{modules.map(moduleName).join(', ')}:</span>}
+      {list.map((name) => (
+        <code key={name}>{name}</code>
+      ))}
+    </span>
+  ));
+  const count = functions.reduce((n, [, list]) => n + list.length, 0);
+  if (count <= MANY) return names;
+  return (
+    <details className={styles.many} open={open || undefined}>
+      <summary>{count} functions</summary>
+      {names}
+    </details>
+  );
+}
+
+function Entry({entry: [id, functions, text, limit, fix, instead, example, packages = []], part, hidden, wanted}) {
+  // While searching, a long list of packages shows those that were asked for.
+  const asked = packages.filter(([names, other]) => wanted.some((word) => plain([...names, other]).includes(word)));
   return (
     <li id={id} className={styles.entry} hidden={hidden}>
       <div className={styles.what}>
-        {code.map((name) => (
-          <code key={name}>{name}</code>
-        ))}
+        <Functions functions={functions} part={part} open={wanted.length > 0} />
         {text.length > 0 && (
           <span>
             <Rich text={text.join(', ')} />
           </span>
         )}
-        <a className={styles.anchor} href={`#${id}`} aria-label={`Address of this limit: ${code[0] ?? text[0]}`}>
+        <a className={styles.anchor} href={`#${id}`} aria-label={`Address of this limit: ${text[0] ?? functions[0][1][0]}`}>
           #
         </a>
       </div>
@@ -44,6 +84,27 @@ function Entry({entry: [id, code, text, limit, fix, instead], hidden}) {
         <p className={styles.instead}>
           Instead: <Rich text={instead} />
         </p>
+      )}
+      {example && (
+        <p className={styles.instead}>
+          For example: <Rich text={example} />
+        </p>
+      )}
+      {packages.length > 0 && (
+        <dl className={styles.packages} aria-label="Packages, and what to use instead">
+          {(asked.length > 0 ? asked : packages).map(([names, other]) => (
+            <div key={names[0]}>
+              <dt>
+                {names.map((name) => (
+                  <code key={name}>{name}</code>
+                ))}
+              </dt>
+              <dd>
+                <Rich text={other} />
+              </dd>
+            </div>
+          ))}
+        </dl>
       )}
     </li>
   );
@@ -127,7 +188,7 @@ export default function Limits() {
                 const body = (
                   <ul className={styles.entries}>
                     {list.map((entry) => (
-                      <Entry key={entry[0]} entry={entry} hidden={!matches(entry)} />
+                      <Entry key={entry[0]} entry={entry} part={part} hidden={!matches(entry)} wanted={wanted} />
                     ))}
                   </ul>
                 );
@@ -135,7 +196,7 @@ export default function Limits() {
                   <details key={part} className={styles.part} hidden={found === 0} {...fold(`${key}/${part}`)}>
                     <summary>
                       <span>
-                        <Rich text={part} />
+                        <Rich text={part.split(', ').map(moduleName).join(', ')} />
                       </span>
                       <span className={styles.count}>{found}</span>
                     </summary>

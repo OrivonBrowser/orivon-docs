@@ -2,14 +2,16 @@
 title: Limitations
 sidebar_label: Limitations
 sidebar_position: 6
-description: The limits of Orivon that a developer can meet, what is missing in each, and whether it can be fixed.
+description: The limits of Orivon's own parts that a developer can meet, what is missing in each, and whether it can be fixed.
 ---
 
 import Limits from '@site/src/components/Limits';
 
-This page lists what Orivon gives you less of than you would expect: functions, page features, packages and programs. If something does not work and is not here, [report it](https://github.com/OrivonBrowser/orivon-mvp/issues/new): it belongs here.
+This page lists the limits of Orivon's own parts: the browser, `orivon-shim` (the functions of Node and Electron), its host for programs compiled to WebAssembly, and `orivon-sdk`. An app, a package or a plugin is named only as an example of a limit.
 
-The list is still growing: what a test finds is added. The entries about Bare and Pear are those of `orivon-bare-wasm` 0.4.0, those about what a build does of `orivon-sdk` 0.12.0, and those about functions of Node and Electron of `orivon-shim` 0.17.4.
+What a plugin lacks by itself is in its own documentation: [orivon-bare-wasm](https://github.com/OrivonBrowser/orivon-bare-wasm/blob/main/docs/limits.md), [Java](./java#limits) and [orivon-node-wasm](https://github.com/OrivonBrowser/orivon-node-wasm/blob/main/docs/limits.md).
+
+The entries describe Orivon 0.2.2, `orivon-shim` 0.17.4 and `orivon-sdk` 0.12.0. What a test finds is added. If something does not work and is not here, [report it](https://github.com/OrivonBrowser/orivon-mvp/issues/new): it belongs here.
 
 ## How to read it
 
@@ -21,7 +23,7 @@ Each entry says what is missing and carries one label:
 - **No way today**: neither the web engine nor Electron offers a way to do it.
 - **Blocked on purpose**: Orivon refuses it to protect the person using your site. The line says what.
 
-The limits were found by reading the code, or by trying them in Orivon 0.2.2 in January 2027. One that is marked "Not measured" was not tried.
+The limits were found by reading the code, or by trying them in January 2027. One that is marked "Not measured" was not tried.
 
 Each entry has its own address: use the `#` beside it to point at it in a report.
 
