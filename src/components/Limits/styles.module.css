@@ -177,6 +177,33 @@
   min-width: 0;
 }
 
+.functions {
+  display: contents;
+}
+
+.module {
+  font-weight: 400;
+  font-size: 0.86rem;
+  color: var(--orv-ink-dim);
+}
+
+.many {
+  flex: 1 1 100%;
+  min-width: 0;
+}
+
+.many > summary {
+  cursor: pointer;
+}
+
+.many .functions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.3rem;
+  margin-top: 0.5rem;
+}
+
 .anchor {
   padding: 0 0.4rem;
   font-weight: 400;
@@ -199,4 +226,57 @@
 .limit code,
 .instead code {
   font-size: 0.82rem;
+}
+
+.packages {
+  margin: 0.5rem 0 0;
+  border-top: 1px solid var(--orv-line);
+  font-size: 0.9rem;
+}
+
+.packages > div {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 0.2rem 1rem;
+  padding: 0.4rem 0;
+  border-bottom: 1px solid var(--orv-line);
+}
+
+.packages dt,
+.packages dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.packages dt {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: start;
+  gap: 0.3rem;
+  font-weight: 400;
+}
+
+.packages dd {
+  color: var(--orv-ink-dim);
+}
+
+.packages code {
+  font-size: 0.82rem;
+}
+
+.packages .head dt,
+.packages .head dd {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--orv-ink-dim);
+}
+
+@media (max-width: 640px) {
+  .packages > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .packages > .head {
+    display: none;
+  }
 }

@@ -155,6 +155,29 @@ The programs in the project's tests run here and print what desktop Java 27 prin
 
 The start adds `-Xmx512m -Xss1m -XX:-UsePerfData`; your own options win, those in `JAVA_TOOL_OPTIONS` and `JDK_JAVA_OPTIONS` too.
 
+## Limits
+
+These limits are of Java itself as it is built here. The last column uses the labels of [Limitations](./limitations#how-to-read-it).
+
+| What | What is missing | Can it be fixed |
+|---|---|---|
+| Garbage collectors | ZGC and Shenandoah are not there. | Can be fixed |
+| Options of the virtual machine | The options of C1, C2, class archives and Flight Recorder end Java, and AOT caches are not read. | Not looked into yet |
+| Virtual threads | Each virtual thread is a real thread, under the same limits. | Can be fixed |
+| Recursion | About 12,000 frames by default, fewer than desktop Java. | Not looked into yet |
+| `Math` | A function of `Math` can differ from desktop Java in the last bit. | Not looked into yet |
+| Desktop features | There is no `WebView`, media, 3D, printing, sound, system tray or `Robot`, and nothing can be dragged in from other programs. | Can be fixed |
+| `JAVA_HOME` from a shell | A shell script or another program cannot start the `java` in the page's `JAVA_HOME`. | Not looked into yet |
+| Parent process | `ProcessHandle.current().parent()` is empty. | No way today |
+| Debuggers | Dropping a frame and forcing a return do not work, and a hot swap makes everything much slower. | Not looked into yet |
+| Tools of the JDK | There is no `jps`, `jcmd`, Flight Recorder, `jlink` or `jpackage`. | Not looked into yet |
+| Bean of the compiler | `getCompilationMXBean()` is `null`. | Can be fixed |
+| Locales | Formats of languages other than English need 30 MB more of modules. | Not looked into yet |
+| Modules by name | A class loaded by a name built while running is not found unless its module is named. | Not looked into yet |
+| Other browsers | In another browser than Orivon the site has no sockets and Java does not start. | No way today |
+
+The other limits that a Java program meets come from Orivon and are the same for every program: its memory, its threads, its speed, libraries in machine code, multicast groups, ports below 1024, urgent data, mapped files, small reads and writes, and the size of a file and of the download. They are on [Limitations](./limitations), with Java as an example.
+
 ## Speed
 
 Measured in Node 24 on a 4-core cloud machine with little else to do, by `notes/checks/speeds.sh`: the middle one of three runs; the loops are `notes/checks/Speed.java`, the best of ten rounds in each. A tab of Orivon gave the same within a third.

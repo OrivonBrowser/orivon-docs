@@ -1,7 +1,8 @@
 // Run with: node --test scripts/limits.test.mjs
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { LimitsError, build, dataSource, pageRecords } from './limits.mjs';
+import { readFileSync } from 'node:fs';
+import { LimitsError, build, dataSource } from './limits.mjs';
 
 const none = { limits: [], functions: [], options: [], behaviour: [], paths: [], headers: [], spawn: [] };
 const tables = (rows, more = {}) => ({
@@ -9,13 +10,14 @@ const tables = (rows, more = {}) => ({
   wasix: { groups: [] },
   linux: none,
   pages: [],
+  same: [],
   ...more,
 });
 const row = (level, members, limit, fix) => ({ level, members, ...(limit && { limit }), ...(fix && { fix }) });
 
 test('a limited row is listed, and rows with one limit are one entry', () => {
   const { all } = build(tables([row('partial', ['a'], 'No x.', 'can'), row('unsupported', ['b'], 'No x.', 'can'), row('full', ['c'])]));
-  assert.deepEqual(all.map((e) => [e.group, e.code]), [['node', ['a', 'b']]]);
+  assert.deepEqual(all.map((e) => [e.group, e.functions]), [['node', [[['fs'], ['a', 'b']]]]]);
 });
 
 test('a limited row with no limit or no fix stops it', () => {
@@ -39,27 +41,7 @@ test('inert with no level is a limit', () => {
 
 test('a security row counts only when it says what is lost', () => {
   const { all } = build(tables([row('security', ['a']), row('security', ['b'], 'No y.', 'rule')]));
-  assert.deepEqual(all.map((e) => e.code), [['b']]);
-});
-
-test('record files: on a support page, stale, unmeasured, packages, twice the same', () => {
-  const records = pageRecords([
-    { name: 'docs', json: [{ area: 'Network', what: 'Multicast', limit: 'This is stale.', fix: 'can' }, { area: 'Network', what: 'Ports', limit: 'No low ports.', fix: 'rule' }] },
-    {
-      name: 'unlisted',
-      json: [
-        { id: 'a', area: 'page', does: 'Runs a blob: script', sees: 'Refused', on_page: null, measured: 'not measured: needs a device' },
-        { id: 'b', area: 'page', does: 'Already listed', sees: 'Refused too', on_page: 'P1 x' },
-        { id: 'c', area: 'network', does: 'Ports', sees: 'No low ports', measured: 'refused' },
-      ],
-    },
-    { name: 'ecosystem', json: [{ name: 'bare-x', limit: 'Not linked', fix: 'core' }, { name: 'bare-y' }] },
-  ]);
-  assert.deepEqual(records.map((r) => [r.group, r.what, r.limit, r.fix]), [
-    ['network', 'Ports', 'No low ports.', 'rule'],
-    ['page', 'Runs a blob: script', 'Refused. Not measured.', 'unknown'],
-    ['bare', '`bare-x`', 'Not linked.', 'core'],
-  ]);
+  assert.deepEqual(all.map((e) => e.functions), [[[['fs'], ['b']]]]);
 });
 
 test('the same tables give the same bytes, and an entry keeps its address', () => {
@@ -69,22 +51,97 @@ test('the same tables give the same bytes, and an entry keeps its address', () =
   assert.equal(two[1].id, one[0].id);
 });
 
-test('no name is lost: packages that fail alike are one entry that names each, and two things with one sentence are both there', () => {
-  const limit = 'It does not build.';
-  const json = [
-    { area: 'packages', does: 'Depends on one', limit, fix: 'can', measured: 'seen' },
-    { area: 'packages', does: 'Depends on @a/two', limit, fix: 'can', measured: 'seen' },
-    { area: 'packages', does: 'Depends on three', limit, fix: 'can', measured: 'seen', workaround: 'Use four.' },
-    { area: 'bare', does: 'Opens a database', limit, fix: 'can', measured: 'seen', workaround: 'Use five.' },
-    { area: 'bare', does: 'Opens a picture', limit, fix: 'can', measured: 'seen', workaround: 'Use six.' },
-    { area: 'network', does: 'Sends a ping', limit: 'Refused.', fix: 'core', measured: 'seen' },
-    { area: 'network', does: 'Opens a raw socket', limit: 'Refused.', fix: 'core', measured: 'seen' },
+const modules = (...list) => ({ support: { missing: { node: [], electron: [] }, modules: list.map(([runtime, name, rows]) => ({ runtime, name, rows })) } });
+
+test('one limit under two names of a module is one entry, which keeps the address of the first', () => {
+  const rows = [row('partial', ['stat', 'lstat'], 'No x.', 'can')];
+  const alone = build(tables([], modules(['node', 'fs', rows]))).all;
+  const { all } = build(tables([], modules(['node', 'fs', rows], ['node', 'fs/promises', rows], ['node', 'net', [row('partial', ['connect'], 'No x.', 'can')]])));
+  assert.equal(all.length, 1);
+  assert.deepEqual(all[0].functions, [[['fs', 'fs/promises'], ['stat', 'lstat']], [['net'], ['connect']]]);
+  assert.equal(all[0].part, 'fs, fs/promises');
+  assert.equal(all[0].id, alone[0].id);
+});
+
+test('two labels on one limit stay two entries', () => {
+  const { all } = build(tables([row('partial', ['a'], 'No x.', 'can'), row('partial', ['b'], 'No x.', 'core')]));
+  assert.deepEqual(all.map((e) => e.fix), ['can', 'core']);
+});
+
+test('same.json: two wordings of one limit are one entry, with its words and label, and an example', () => {
+  const same = [{ group: 'node', limit: 'No x at all.', fix: 'core', from: ['No x.', 'There is no x.'], example: 'the package `p`.' }];
+  const { all, unused } = build(tables([row('partial', ['a'], 'No x.', 'can'), row('partial', ['b'], 'There is no x.', 'core'), row('partial', ['c'], 'No y.', 'can')], { same }));
+  assert.deepEqual(all.map((e) => [e.limit, e.fix, e.functions[0][1], e.example]), [
+    ['No x at all.', 'core', ['a', 'b'], 'the package `p`.'],
+    ['No y.', 'can', ['c'], ''],
+  ]);
+  assert.deepEqual(unused, []);
+});
+
+test('same.json: an entry that takes the words of one row keeps the address that row had', () => {
+  const rows = [row('partial', ['a'], 'No x, and no y.', 'can'), row('partial', ['b'], 'No y.', 'can')];
+  const before = build(tables(rows)).all.find((e) => e.limit === 'No y.');
+  const same = [{ group: 'node', limit: 'No y.', fix: 'can', from: ['No x, and no y.'] }];
+  const [after] = build(tables(rows, { same })).all;
+  assert.deepEqual(after.functions[0][1], ['a', 'b']);
+  assert.equal(after.id, before.id);
+});
+
+test('same.json: a limit that says two things is two entries, and each names its functions', () => {
+  const same = [
+    { group: 'node', limit: 'No x.', fix: 'can', from: ['No x, and no y.'] },
+    { group: 'node', limit: 'No y.', fix: 'browser', from: ['No x, and no y.'] },
   ];
-  const records = pageRecords([{ name: 'unlisted.json', json }]);
-  const { all } = build(tables([], { pages: records }));
-  const names = all.flatMap((entry) => [...entry.code, ...entry.text]);
-  for (const name of ['one', '@a/two', 'three', 'Sends a ping', 'Opens a raw socket']) assert.ok(names.includes(name), name);
-  assert.equal(all.filter((entry) => entry.group === 'packages').length, 2);
-  // Each keeps its own way round.
-  assert.deepEqual(all.filter((entry) => entry.group === 'bare').map((entry) => entry.instead), ['Use five.', 'Use six.']);
+  const { all } = build(tables([row('partial', ['a'], 'No x, and no y.', 'can'), row('partial', ['b'], 'No y.', 'browser')], { same }));
+  assert.deepEqual(all.map((e) => [e.limit, e.functions[0][1]]), [['No x.', ['a']], ['No y.', ['a', 'b']]]);
+});
+
+test('same.json: a rule that takes many modules has a title of its own, above the parts', () => {
+  const same = [{ group: 'node', limit: 'No x.', fix: 'can', sub: '', what: 'All of x' }];
+  const { all } = build(tables([row('partial', ['a'], 'No x.', 'can')], { same }));
+  assert.deepEqual([all[0].part, all[0].text, all[0].functions], ['', ['All of x'], [[['fs'], ['a']]]]);
+  assert.match(all[0].id, /^node-all-of-x-/);
+});
+
+test('same.json: a wording no table has any more is told, and a rule takes its own group only', () => {
+  const same = [{ group: 'linux', limit: 'No z.', fix: 'can', from: ['No x.'] }];
+  const { all, unused } = build(tables([row('partial', ['a'], 'No x.', 'can')], { same }));
+  assert.equal(all[0].limit, 'No x.');
+  assert.deepEqual(unused, ['No x.']);
+});
+
+test('a <webview> row that holds for a page of the app says so beside its name', () => {
+  const same = [{ group: 'electron', limit: 'It cannot stop.', fix: 'can', from: ["In a page of the app's own, it cannot stop."] }];
+  const { all } = build(
+    tables([], {
+      ...modules(['electron', 'electron.webContents', [row('partial', ['stop'], 'It cannot stop.', 'can')]], ['electron', 'webview', [row('partial', ['stop'], "In a page of the app's own, it cannot stop.", 'can')]]),
+      same,
+    }),
+  );
+  assert.deepEqual(all[0].functions, [[['electron.webContents', "webview, for a page of the app's own"], ['stop']]]);
+});
+
+test('pages.json: packages and examples reach the page, and a field nobody reads stops it', () => {
+  const record = { group: 'packages', what: 'Opens a device', limit: 'No device.', fix: 'core', packages: [{ names: ['usb', '@a/usb'], instead: 'navigator.hid' }] };
+  const { all } = build(tables([], { pages: [record] }));
+  assert.deepEqual(all[0].packages, record.packages);
+  assert.match(dataSource(all), /\[\["usb","@a\/usb"\],"navigator.hid"\]/);
+  assert.throws(() => build(tables([], { pages: [{ ...record, exmaple: 'x' }] })), LimitsError);
+  assert.throws(() => build(tables([], { pages: [{ ...record, packages: [{ names: ['usb'] }] }] })), LimitsError);
+  assert.throws(() => build(tables([], { pages: [{ ...record, group: 'bare' }] })), LimitsError);
+});
+
+test('what no part holds comes first in its group', () => {
+  const pages = [{ group: 'node', what: 'Hashes much', limit: 'Slow.', fix: 'can' }];
+  const source = dataSource(build(tables([row('partial', ['a'], 'No x.', 'can')], { pages })).all);
+  assert.ok(source.indexOf('Hashes much') < source.indexOf('No x.'));
+});
+
+test('the real files: every name of the tables is on the page once its row is limited, and no address is there twice', () => {
+  const read = (file) => JSON.parse(readFileSync(new URL(`../src/components/${file}`, import.meta.url), 'utf8'));
+  const real = { support: read('NodeSupport/support.json'), wasix: read('NodeSupport/wasix-support.json'), linux: read('LinuxSupport/table.json'), pages: read('Limits/pages.json'), same: read('Limits/same.json') };
+  const { all } = build(real);
+  assert.equal(new Set(all.map((e) => e.id)).size, all.length);
+  const named = new Set(all.flatMap((e) => e.functions.flatMap(([list, names]) => list.flatMap((module) => names.map((name) => `${module.split(', ')[0]} ${name}`)))));
+  for (const mod of real.support.modules) for (const r of mod.rows) if (r.limit) for (const name of r.members) assert.ok(named.has(`${mod.name} ${name}`), `${mod.name}.${name}`);
 });
