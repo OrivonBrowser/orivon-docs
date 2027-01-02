@@ -106,11 +106,12 @@ Each of these is a default
 
 ```text
 Node and Electron support
-  ≠ different   child_process.spawn         src/main/externalPlayer.js:193   runs node, WebAssembly and a shell, not installed programs
-  ≠ different   electron.BrowserWindow      src/main/index.js:1011           the tab, then windows painted in it or of the system
-  ≠ different   electron.protocol.handle    src/main/index.js:673            a page of the app's scheme has the site's origin
-  ≠ different   electron.Tray               src/main/index.js:1091           does nothing: a tab has no tray icon
-  ! security    electron.session.setProxy   src/main/index.js:553            the shim's requests go through it; the browser's own do not
+  ◐ partial    child_process.spawn                        src/main/externalPlayer.js:193   runs node, WebAssembly and a shell, not installed programs
+  ◐ partial    electron.BrowserWindow                     src/main/index.js:1011           the tab, then windows painted in it or of the system
+  ◐ partial    electron.contextBridge.exposeInMainWorld   src/preload/main.js:3            no context isolation: the page gets live objects
+  ◐ partial    electron.protocol.handle                   src/main/index.js:673            a page of the app's scheme has the site's origin
+  ◐ partial    electron.Tray                              src/main/index.js:1091           does nothing: a tab has no tray icon
+  ! security   electron.session.setProxy                  src/main/index.js:553            the shim's requests go through it; the browser's own do not
 ```
 
 None of these lines stops FreeTube from starting  
