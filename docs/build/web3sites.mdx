@@ -124,7 +124,7 @@ What the manifest does not declare, the site can never get.
 You rarely write the manifest by hand  
 Each time you run `start` or `build`, orivon-sdk reads your code, works out the permissions it needs and writes the manifest for you
 
-It reads a script a component starts with `child_process.fork` as well, written as `fork('/child.js')` or `fork(new URL('./child.js', import.meta.url))`, and lists what that script uses with the line of the fork  
+It reads a script a component starts with `child_process.fork` as well, written as `fork('/child.js')` or `fork(new URL('./child.js', import.meta.url))`, or as `fork(path.join(__dirname, 'child.js'))` where Vite or orivon-sdk builds the page, and lists what that script uses with the line of the fork  
 A path counts from the site's root: the framework's public folder, which the build copies into the site, or the folder of a site of plain pages  
 It bundles that script for Orivon too, with the Node modules and packages it imports, at the address the fork writes
 
@@ -241,23 +241,28 @@ Not every Node or Electron function works in a page the way it does in Node or E
 
 ```text
 Node and Electron support
-  ✕ unsupported   electron.dialog.showOpenDialogSync   src/api.ts:8        throws: a page cannot wait for a pick
-  ◐ partial       fs.readFileSync                      src/settings.ts:4   large files need the helper listed in assets
-  ◐ partial       os.hostname                          src/About.tsx:9     answers a fixed placeholder
-  ! security      tls.connect                          src/mail.ts:21      the browser checks the certificate, not your code
+  Stops the app where it is called:
+  ✕ unsupported   electron.dialog.showOpenDialogSync   src/api.ts:8   It throws: a page cannot wait for a file pick, so use `showOpenDialog`. (needs a change in Orivon)
+  Limitations:
+  ! security   tls.connect       src/mail.ts:21      Without options that move TLS into the page, getCipher, getSession, getProtocol and getFinished answer nothing. (needs a change in Orivon)
+  ◐ partial    fs.readFileSync   src/settings.ts:4   A file over 2 MiB needs the sync helper in assets and can be refused before the page first returns to its event loop; a picked folder fails ENOSYS. (no browser can do it)
+  ◐ partial    os.hostname       src/About.tsx:9     Platform, architecture, release and host name are fixed (linux, x64, localhost) on every computer. (not known whether it can be lifted)
 
-1 unsupported, 3 to review
+1 function stops the app, 3 limited
 ```
 
 | Level | Meaning |
 |---|---|
 | Unsupported | The function is missing. Calling it throws an error that names it, rejects with one, or reads `undefined` |
 | Partial | Works, and you lose something: the line says what. A few throw, as `process.exit` does after emitting `exit` |
-| Different | Does the whole job another way. You lose nothing |
+| Different | Does the whole job another way. You lose nothing, so the report counts it and does not list it |
 | Security | It works, but something other than your code does the sensitive part, such as the browser negotiating TLS. Check that your assumptions still hold |
 
-Your own code is listed in full, and so is every function that does not work at all, wherever it is  
-For the rest of each package the report prints one line, such as `ws: 4 functions work slightly differently`, and `--full` prints a line for each
+What stops the app comes first, wherever it is: in your code or in a package  
+Then each limitation of your own code, once: the functions it is of, the first place that calls them, what is lost and whether it can be lifted  
+Then one line for each package, such as `ws: 4 functions limited`  
+A long list is cut short and says how much it left out  
+Your own code is listed in full with `--full`, which prints a line for every use, in your code and in the packages
 
 You learn before anyone opens the site which imported package may fail, which of your own calls may, and why.  
 The report never stops a build, a package often carries a function it never calls
